@@ -70,9 +70,12 @@ export function Desktop() {
       <main data-desktop data-shell={mounted ? shell : undefined} className="fixed inset-0 select-none overflow-hidden overscroll-none">
         <div inert={busy} className="absolute inset-0">
           <div data-wall={wallpaper} className="absolute inset-0" />
-          {mounted && shell !== "phone" && <DesktopIcons shell={shell} />}
-          {/* Rendered on the server too, so the first paint already has the hero. */}
-          <div className="pointer-events-none absolute inset-0 max-sm:hidden">{(!mounted || shell !== "phone") && <Hero />}</div>
+          {/* Its own layer: the icons lie on top of the title, and both stay under the windows. */}
+          <div className="absolute inset-0 isolate max-sm:hidden">
+            {mounted && shell !== "phone" && <DesktopIcons shell={shell} />}
+            {/* Rendered on the server too, so the first paint already has the hero. */}
+            <div className="pointer-events-none absolute inset-0">{(!mounted || shell !== "phone") && <Hero />}</div>
+          </div>
           {mounted && (shell === "phone" ? <Phone /> : <Mac shell={shell} />)}
           {mounted && <Notices />}
           {mounted && <Burst />}

@@ -111,6 +111,7 @@ Other commands:
 - `npm run stack` prints your skills by category.
 - `npm run github` saves a copy of your public GitHub activity, shown when GitHub is busy.
 - `npm run map` redraws the map in Find My.
+- `npm run world` redraws the world map in Clock. The cities are in `lib/cities.ts`.
 
 ## Where things are
 
@@ -119,7 +120,7 @@ app/                 pages, link previews and the three server routes
 content/             everything you write
 components/system/   the desktop: windows, Dock, menu bar, search, phone home screen
 components/apps/     one file for each app, loaded when it is first opened
-components/icons/    the icon set, drawn for this site
+components/icons/    the icon set, drawn for this site (the VS Code logo is Microsoft's own file)
 components/figures/  the working models in the case studies
 lib/                 window positions, links, search, the assistant and other logic
 tests/               tests for the logic

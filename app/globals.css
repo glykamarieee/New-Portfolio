@@ -521,3 +521,35 @@ html[data-booted] [data-boot] {
 :is(button, a):is(:hover, :focus-visible) .folder-clap {
   transform: rotate(0deg);
 }
+
+/* The moving parts of the title. */
+.hero-play {
+  animation: hero-play 9s linear infinite;
+}
+@keyframes hero-play {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(536px); }
+}
+.hero-wave {
+  animation: hero-wave 4s linear infinite;
+}
+@keyframes hero-wave {
+  to { transform: translateX(160px); }
+}
+.hero-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-pulse 2.6s ease-out infinite;
+}
+@keyframes hero-pulse {
+  from { transform: scale(0.5); opacity: 0.9; }
+  75%, to { transform: scale(1.7); opacity: 0; }
+}
+.hero-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-rays 48s linear infinite;
+}
+@keyframes hero-rays {
+  to { transform: rotate(360deg); }
+}

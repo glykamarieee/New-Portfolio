@@ -297,7 +297,7 @@ export function DesktopIcons({ shell }: { shell: Shell }) {
                 e.preventDefault();
                 walk(item.id, e.key);
               }}
-              className={`absolute left-0 top-0 flex touch-none flex-col items-center rounded-[10px] pt-[6px] text-ink outline-offset-0 ${tidy && !calm ? "transition-transform duration-300 ease-out-soft" : ""}`}
+              className={`absolute left-0 top-0 z-[1] flex touch-none flex-col items-center rounded-[10px] pt-[6px] text-ink outline-offset-0 ${tidy && !calm ? "transition-transform duration-300 ease-out-soft" : ""}`}
               style={{ width: CELL.w, height: CELL.h, transform: `translate3d(${x}px,${y}px,0)` }}
             >
               <motion.span

@@ -163,6 +163,7 @@ export default function VSCode() {
     () => [
       { title: "File", items: [{ label: "Go to File...", hint: "Ctrl+P", run: () => setAsking("") }, "divider", ...entries("File:")] },
       { title: "View", items: [{ label: "Show All Commands", hint: "F1", run: () => setAsking(">") }, "divider", ...entries("View:")] },
+      { title: "Help", items: [{ label: "Get the Real VS Code", run: () => void window.open("https://code.visualstudio.com", "_blank", "noreferrer") }] },
     ],
     [side, panel, minimap, wrapped, current, page, compact],
   );
