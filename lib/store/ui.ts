@@ -29,7 +29,8 @@ export type Overlay = "launchpad" | "spotlight" | "control" | "battery" | "wifi"
 interface UI {
   phase: "boot" | "lock" | "ready";
   overlay: Overlay;
-  context: { x: number; y: number; label: string; items: MenuEntry[] } | null;
+  /** `up`: the menu grows upward from the point, as it does over the Dock. */
+  context: { x: number; y: number; up?: boolean; label: string; items: MenuEntry[] } | null;
   notices: Notice[];
   /** Menus supplied by open windows, keyed by window id. */
   menus: Record<string, MenuSpec[]>;

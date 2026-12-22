@@ -16,7 +16,7 @@ export function welcome() {
   useUI.getState().notify({
     id: "welcome",
     title: `Hi, I'm ${profile.firstName}`,
-    body: "Double-click a folder to see a project, or start with one of these.",
+    body: `${window.matchMedia("(pointer: coarse)").matches ? "Tap" : "Double-click"} a folder to see a project, or start with one of these.`,
     actions: [
       ...(apps.safari.visible ? [{ label: "Projects", run: () => openApp("safari") }] : []),
       ...(apps.preview.visible ? [{ label: "Resume", run: () => openApp("preview") }] : []),

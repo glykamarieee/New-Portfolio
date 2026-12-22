@@ -36,6 +36,7 @@ interface Windows {
   zoom: (id: string) => void;
   tile: (id: string, side: "left" | "right") => void;
   setParams: (id: string, params: Params) => void;
+  setTitle: (id: string, title: string) => void;
   refit: () => void;
 }
 
@@ -113,6 +114,9 @@ export const useWindows = create<Windows>()((set, get) => {
     },
 
     setParams: (id, params) => patch(id, { params }),
+    setTitle: (id, title) => {
+      if (get().list.some((w) => w.id === id && w.title !== title)) patch(id, { title });
+    },
 
     /** After the browser is resized, pull every window back within reach. */
     refit: () =>

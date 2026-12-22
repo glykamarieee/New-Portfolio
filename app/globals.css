@@ -99,6 +99,7 @@
   --fill-2: rgb(0 0 0 / 0.1);
   --control: #ffffff;
   --edge: rgb(255 255 255 / 0.7);
+  --light-off: #d9d9d7;
 
   --good: #1c7d3a;
   --warn: #9a5b00;
@@ -136,6 +137,7 @@
   --fill-2: rgb(255 255 255 / 0.14);
   --control: #4a4b51;
   --edge: rgb(255 255 255 / 0.13);
+  --light-off: #505157;
 
   --good: #72d68e;
   --warn: #ffbe5c;
@@ -227,47 +229,49 @@
 
 /* -------------------------------------------------------------------- base */
 
-html {
-  height: 100%;
-  -webkit-text-size-adjust: 100%;
-}
-body {
-  min-height: 100%;
-  background: var(--paper);
-  color: var(--label);
-  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", sans-serif;
-  font-size: 13px;
-  line-height: 18px;
-  font-feature-settings: "cv05", "cv11", "ss03";
-  -webkit-font-smoothing: antialiased;
-}
-[data-desktop] {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-button,
-[role="button"] {
-  cursor: default;
-}
-a {
-  cursor: pointer;
-}
-::selection {
-  background: var(--accent-soft);
-}
+@layer base {
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100%;
+    background: var(--paper);
+    color: var(--label);
+    font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    font-feature-settings: "cv05", "cv11", "ss03";
+    -webkit-font-smoothing: antialiased;
+  }
+  [data-desktop] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  [role="button"] {
+    cursor: default;
+  }
+  a {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
 
-/* One focus ring everywhere, only for keyboard users. */
-:focus {
-  outline: none;
-}
-:focus-visible {
-  outline: 2.5px solid var(--accent-text);
-  outline-offset: 2px;
-}
-/* These show focus with their own highlight. */
-[data-window]:focus-visible,
-[role="menu"] [role^="menuitem"]:focus-visible {
-  outline: none;
+  /* One focus ring everywhere, only for keyboard users. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  /* These show focus with their own highlight. */
+  [data-window]:focus-visible,
+  [role="menu"] [role^="menuitem"]:focus-visible {
+    outline: none;
+  }
 }
 
 @layer utilities {
@@ -310,6 +314,29 @@ a {
   .shadow-control {
     box-shadow: var(--shadow-control);
   }
+}
+
+[data-drag] {
+  touch-action: none;
+}
+
+/* "Don't Look": hovering lifts the lid. */
+.trash-eyes {
+  transform: translateY(9px);
+  opacity: 0;
+  transition: transform 0.22s var(--ease-out-soft), opacity 0.12s;
+}
+.trash-lid {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  transition: transform 0.26s var(--ease-out-soft);
+}
+button:is(:hover, :focus-visible) .trash-eyes {
+  transform: none;
+  opacity: 1;
+}
+button:is(:hover, :focus-visible) .trash-lid {
+  transform: rotate(17deg) translate(2px, -5px);
 }
 
 /* The browser's own slider, dressed to match. */

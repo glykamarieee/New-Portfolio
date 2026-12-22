@@ -4,15 +4,23 @@ import { MotionConfig } from "motion/react";
 import { useEffect } from "react";
 import { openApp } from "@/lib/actions";
 import { isAppId } from "@/lib/apps";
-import { useCalm, useMounted, useShell } from "@/lib/hooks";
+import { useCalm, useMounted, useShell, type Shell } from "@/lib/hooks";
 import { parseLink } from "@/lib/links";
 import { applySettings, useSettings } from "@/lib/store/settings";
 import { useDesktop } from "@/lib/store/desktop";
 import { useUI } from "@/lib/store/ui";
+import { IconDefs } from "../icons/app-icons";
+import { DesktopIcons } from "./desktop-icons";
+import { Dock } from "./dock";
 import { Hero } from "./hero";
 import { MenuBar } from "./menu-bar";
 import { Notices, welcome } from "./notices";
+import { Overlays } from "./overlays";
+import { Phone } from "./phone";
 import { Startup } from "./startup";
+import { Stickies } from "./stickies";
+import { useAddress, useShortcuts } from "./use-desktop";
+import { WindowLayer } from "./windows";
 
 export function Desktop() {
   const mounted = useMounted();
@@ -57,16 +65,15 @@ export function Desktop() {
 
   return (
     <MotionConfig reducedMotion={calm ? "always" : "never"}>
+      <IconDefs />
       <main data-desktop data-shell={mounted ? shell : undefined} className="fixed inset-0 select-none overflow-hidden overscroll-none">
         <div inert={busy} className="absolute inset-0">
           <div data-wall={wallpaper} className="absolute inset-0" />
-          <Hero />
-          {mounted && (
-            <>
-              {shell !== "phone" && <MenuBar />}
-              <Notices />
-            </>
-          )}
+          {mounted && shell !== "phone" && <DesktopIcons shell={shell} />}
+          {/* Rendered on the server too, so the first paint already has the hero. */}
+          <div className="pointer-events-none absolute inset-0 max-sm:hidden">{(!mounted || shell !== "phone") && <Hero />}</div>
+          {mounted && (shell === "phone" ? <Phone /> : <Mac shell={shell} />)}
+          {mounted && <Notices />}
         </div>
         <Startup />
         {brightness < 100 && (
@@ -74,5 +81,20 @@ export function Desktop() {
         )}
       </main>
     </MotionConfig>
+  );
+}
+
+function Mac({ shell }: { shell: Shell }) {
+  useShortcuts();
+  useAddress();
+  return (
+    <>
+      <Stickies />
+      <WindowLayer />
+      <div data-genie className="pointer-events-none absolute inset-0 z-[490]" />
+      <Dock shell={shell} />
+      <MenuBar />
+      <Overlays />
+    </>
   );
 }

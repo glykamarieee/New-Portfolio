@@ -89,8 +89,10 @@ export interface Project {
   /** Video file in /public, or a direct link to one. */
   video: string;
   images: ProjectImage[];
-  /** Two colors for the case study header and folder mark. */
+  /** Two colors for the case study header. */
   color: { base: string; ink: string };
+  /** The mark on its folder: person, pin, watch, bottle, film, window, code or star. */
+  emblem: string;
 }
 
 export interface Certificate {

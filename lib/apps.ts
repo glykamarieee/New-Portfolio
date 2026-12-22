@@ -54,7 +54,7 @@ const rows: Row[] = [
   { id: "github", name: "GitHub", about: "Recent public activity", keywords: "commits contributions code repositories", size: [760, 480], min: [420, 380], chrome: "titled", place: "launchpad", ready: has.github },
   { id: "game", name: "Hard Cut", about: "A small game about cutting on the beat", keywords: "play game fun", size: [720, 480], min: [420, 380], chrome: "titled", place: "launchpad" },
   { id: "about", name: "About This Portfolio", about: "What this is and how it was built", keywords: "about version", size: [320, 460], min: [320, 460], chrome: "unified", place: "system" },
-  { id: "info", name: "Info", about: "Details about one item", keywords: "", size: [280, 420], min: [280, 420], chrome: "titled", place: "system" },
+  { id: "info", name: "Info", about: "Details about one item", keywords: "", size: [300, 480], min: [300, 480], chrome: "titled", place: "system" },
 ];
 
 export const apps = Object.fromEntries(

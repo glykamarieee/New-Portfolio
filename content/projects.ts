@@ -36,6 +36,7 @@ export const projects: Project[] = [
     video: "",
     images: [],
     color: { base: "#0f5c8f", ink: "#ffffff" },
+    emblem: "pin",
   },
   {
     slug: "safetrack-watch",
@@ -64,6 +65,7 @@ export const projects: Project[] = [
     video: "",
     images: [],
     color: { base: "#24424f", ink: "#ffffff" },
+    emblem: "watch",
   },
   {
     slug: "restocksense",
@@ -107,6 +109,7 @@ export const projects: Project[] = [
       },
     ],
     color: { base: "#1d6b45", ink: "#ffffff" },
+    emblem: "bottle",
   },
   {
     slug: "first-portfolio",
@@ -147,6 +150,7 @@ export const projects: Project[] = [
       },
     ],
     color: { base: "#3b3a78", ink: "#ffffff" },
+    emblem: "film",
   },
   {
     slug: "new-portfolio",
@@ -166,5 +170,6 @@ export const projects: Project[] = [
     video: "",
     images: [],
     color: { base: "#2b2d31", ink: "#ffffff" },
+    emblem: "window",
   },
 ];
