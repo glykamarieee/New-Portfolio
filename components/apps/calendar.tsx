@@ -264,7 +264,9 @@ function Timeline({ events, now, picked, onPick }: { events: CalendarEvent[]; no
 
 const DOT = 10;
 /** Close enough to lay labels out before they are drawn. */
-const textWidth = (text: string) => text.length * 7.4 + 24;
+const textWidth = (text: string) => text.length * 7 + 14;
+/** Spare room for a title beside its bar, where it would otherwise be cut short. */
+const BESIDE = 20;
 
 interface Placed {
   event: CalendarEvent;
@@ -287,7 +289,7 @@ function pack(events: CalendarEvent[], at: (d: Date) => number, w: number): Plac
     const mark = day ? DOT : Math.max(18, (at(event.to) - at(event.from)) * w - 2);
     const x = day ? start - DOT / 2 : start;
     const inside = !day && textWidth(event.title) <= mark;
-    const width = inside ? mark : mark + textWidth(event.title);
+    const width = inside ? mark : mark + textWidth(event.title) + BESIDE;
     const flip = !inside && x + width > w - 4;
     const left = Math.max(8, flip ? x + mark - width : x);
     const range: [number, number] = [left, left + width];
