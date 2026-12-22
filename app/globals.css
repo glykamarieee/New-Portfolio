@@ -437,3 +437,36 @@ html[data-booted] [data-boot] {
   0%, 60%, 100% { opacity: 0.35; transform: none; }
   30% { opacity: 0.95; transform: translateY(-2.5px); }
 }
+
+/* The simple view, printed: black on white, no buttons, links spelled out. */
+@media print {
+  [data-simple] {
+    --label: #000;
+    --label-2: #333;
+    --label-3: #444;
+    --hairline: #bbb;
+    --accent-text: #000;
+    max-width: none;
+    padding: 0;
+    font-size: 11pt;
+    line-height: 1.45;
+    color: #000;
+  }
+  html:has([data-simple]),
+  body:has([data-simple]) {
+    color-scheme: light;
+    background: #fff;
+  }
+  [data-simple] [data-screen] {
+    display: none;
+  }
+  [data-simple] [data-links] a::after {
+    content: ": " attr(href);
+  }
+  [data-simple] :is(h2, h3, h4) {
+    break-after: avoid;
+  }
+  [data-simple] figure {
+    break-inside: avoid;
+  }
+}

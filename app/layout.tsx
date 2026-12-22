@@ -1,19 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import localFont from "next/font/local";
 import { site, SITE_URL } from "@/lib/content";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-
-// Playfair, cut down to the letters in "portfolio." It is used for that word only.
-const playfair = localFont({
-  src: "./fonts/playfair-hero.woff2",
-  variable: "--font-playfair",
-  style: "italic",
-  weight: "400",
-  display: "block",
-});
 
 const { profile, about } = site;
 const title = `${profile.name}, ${profile.role.toLowerCase()}`;
@@ -50,7 +40,7 @@ if(sessionStorage.getItem("gm.entered")||/[?&]app=/.test(location.search))d.data
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
       </head>

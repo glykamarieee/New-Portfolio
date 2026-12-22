@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type RefObject } from "react";
+import { createContext, useContext, useLayoutEffect, useState, type RefObject } from "react";
 import type { AppId } from "@/lib/apps";
 import type { Shell } from "@/lib/hooks";
 import type { Params } from "@/lib/links";
@@ -27,16 +27,23 @@ export function useWindow(): WindowInfo {
   return info;
 }
 
-/** The live size of an element. */
+/**
+ * The live size of an element, without its padding. The first reading is taken
+ * before anything is painted, so a layout is never shown at the wrong width.
+ */
 export function useSize(ref: RefObject<HTMLElement | null>): { w: number; h: number } {
   const [size, setSize] = useState({ w: 0, h: 0 });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ w: Math.round(width), h: Math.round(height) });
-    });
+    const put = (width: number, height: number) => {
+      const w = Math.round(width);
+      const h = Math.round(height);
+      setSize((old) => (old.w === w && old.h === h ? old : { w, h }));
+    };
+    const { paddingLeft, paddingRight, paddingTop, paddingBottom } = getComputedStyle(el);
+    put(el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight), el.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom));
+    const observer = new ResizeObserver(([entry]) => put(entry.contentRect.width, entry.contentRect.height));
     observer.observe(el);
     return () => observer.disconnect();
   }, [ref]);

@@ -483,8 +483,9 @@ export function AppIcon({ id, size = 48, className }: { id: AppId; size?: number
       <path d={TILE} fill={`url(#ico-${id})`} />
       <g clipPath="url(#ico-tile)">
         {id === "calendar" ? <CalendarArt date={new Date()} /> : id === "clock" ? <ClockArt date={new Date()} /> : art[id]}
+        {/* Twice as wide as it looks: the clip takes the outer half, which keeps the corners smooth. */}
+        <path d={TILE} fill="none" stroke="url(#ico-rim)" strokeWidth="3" />
       </g>
-      <path d={TILE} fill="none" stroke="url(#ico-rim)" strokeWidth="1.5" transform="translate(.75 .75) scale(.985)" />
     </svg>
   );
 }

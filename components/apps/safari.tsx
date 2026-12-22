@@ -97,7 +97,7 @@ export default function Safari() {
         </div>
       )}
       <div ref={page} role={phone ? undefined : "tabpanel"} aria-label={project?.title ?? START} tabIndex={-1} className="scroll selectable min-h-0 flex-1 bg-window outline-none">
-        {project ? <CaseStudy key={project.slug} project={project} go={go} zoom={setZoomed} /> : slug ? <Missing go={go} /> : <StartPage go={go} />}
+        {project ? <CaseStudy key={project.slug} project={project} go={go} zoom={setZoomed} viewing={zoomed !== null} /> : slug ? <Missing go={go} /> : <StartPage go={go} />}
       </div>
       {phone && bar}
       {project && <Lightbox pictures={project.images} at={zoomed} group={project.slug} onChange={setZoomed} />}
@@ -326,7 +326,7 @@ function Missing({ go }: { go: (slug: string) => void }) {
 
 /* ------------------------------------------------------------- case study */
 
-function CaseStudy({ project: p, go, zoom }: { project: Project; go: (slug: string) => void; zoom: (at: number) => void }) {
+function CaseStudy({ project: p, go, zoom, viewing }: { project: Project; go: (slug: string) => void; zoom: (at: number) => void; viewing: boolean }) {
   const box = useRef<HTMLElement>(null);
   const { w } = useSize(box);
   const wide = w >= 700;
@@ -342,7 +342,7 @@ function CaseStudy({ project: p, go, zoom }: { project: Project; go: (slug: stri
   ) : leadImage ? (
     <figure>
       <div className="rounded-[10px] shadow-[0_20px_44px_-20px_rgb(0_0_0/.7)]">
-        <Thumb picture={leadImage} group={p.slug} onOpen={() => zoom(0)} sizes="(min-width: 780px) 520px, 92vw" rounded={10} />
+        <Thumb eager viewing={viewing} picture={leadImage} group={p.slug} onOpen={() => zoom(0)} sizes="(min-width: 780px) 520px, 92vw" rounded={10} />
       </div>
     </figure>
   ) : null;
@@ -429,7 +429,7 @@ function CaseStudy({ project: p, go, zoom }: { project: Project; go: (slug: stri
             <div className={`mt-5 ${wide ? "flex items-start gap-6" : "space-y-7"}`}>
               {gallery.map((image) => (
                 <figure key={image.src} style={wide ? { flex: `${image.width / image.height} 1 0` } : { maxWidth: image.height > image.width ? 260 : undefined }}>
-                  <Thumb picture={image} group={p.slug} onOpen={() => zoom(p.images.indexOf(image))} sizes="(min-width: 780px) 560px, 92vw" className="shadow-[0_0_0_1px_var(--hairline)] [border-radius:8px]" />
+                  <Thumb viewing={viewing} picture={image} group={p.slug} onOpen={() => zoom(p.images.indexOf(image))} sizes="(min-width: 780px) 560px, 92vw" className="shadow-[0_0_0_1px_var(--hairline)] [border-radius:8px]" />
                   <figcaption className="mt-2 text-label-2">{image.caption}</figcaption>
                 </figure>
               ))}

@@ -197,7 +197,7 @@ function WallpaperPage() {
   return (
     <>
       <div data-wall={s.wallpaper} className="relative grid h-[190px] place-items-center overflow-hidden rounded-[10px] shadow-[0_0_0_0.5px_var(--hairline-2)] phone:h-[170px]">
-        <span aria-hidden="true" className="font-[family-name:var(--font-hero)] text-[54px] italic leading-none text-ink">
+        <span aria-hidden="true" className="font-hero text-[54px] italic leading-none text-ink">
           portfolio.
         </span>
       </div>

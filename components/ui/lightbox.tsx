@@ -18,7 +18,7 @@ const spring = { type: "spring", visualDuration: 0.34, bounce: 0.12 } as const;
 
 /** The small version. It hands its place over to the large one when opened. */
 export function Thumb({
-  picture, group, onOpen, sizes, className = "", rounded = 8, eager,
+  picture, group, onOpen, sizes, className = "", rounded = 8, eager, viewing,
 }: {
   picture: Picture;
   group: string;
@@ -28,12 +28,15 @@ export function Thumb({
   rounded?: number;
   /** For pictures that are on screen from the start. */
   eager?: boolean;
+  /** True while the viewer is open. It moves only then, not when the page is laid out again. */
+  viewing: boolean;
 }) {
   const calm = useCalm();
   return (
     <button type="button" aria-label={`Enlarge: ${picture.alt}`} onClick={onOpen} className={`block w-full cursor-zoom-in ${className}`}>
       <motion.span
         layoutId={calm ? undefined : `${group}-${picture.src}`}
+        layoutDependency={viewing}
         transition={spring}
         className="relative block w-full overflow-hidden bg-fill"
         style={{ aspectRatio: `${picture.width} / ${picture.height}`, borderRadius: rounded }}

@@ -85,6 +85,7 @@ export default function Photos() {
                       <Thumb
                         picture={photo}
                         group="photos"
+                        viewing={large !== null}
                         rounded={4}
                         eager={index < 8}
                         sizes={`${Math.ceil(width)}px`}

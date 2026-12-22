@@ -18,7 +18,7 @@ export const skills: Skill[] = [
     category: "Frontend",
     level: 4,
     projects: ["first-portfolio", "new-portfolio"],
-    usedFor: "Interfaces with a lot of state, like the windows on this desktop.",
+    usedFor: "Interfaces with a lot of state, like the windows on this site.",
     file: {
       folder: "frontend",
       name: "react.tsx",

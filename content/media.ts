@@ -30,6 +30,20 @@ export const albums: Album[] = [
     name: "Design work",
     photos: [
       {
+        src: "/media/projects/desktop-light.webp",
+        alt: "This portfolio as a desktop, with a Dock of apps",
+        caption: "New Portfolio, desktop",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/desktop-phone.webp",
+        alt: "This portfolio on a phone, as a home screen",
+        caption: "New Portfolio on a phone",
+        width: 780,
+        height: 1688,
+      },
+      {
         src: "/media/projects/portfolio-home.webp",
         alt: "Home page of the first portfolio",
         caption: "First Portfolio, opening screen",
