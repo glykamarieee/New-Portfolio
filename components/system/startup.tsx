@@ -25,6 +25,15 @@ function show(phase: "lock" | "boot") {
   useUI.getState().setPhase(phase);
 }
 
+/** Whether someone clicked the lock screen before this script had arrived. app/layout.tsx notes it. */
+function knocked() {
+  (window as { gmEarly?: AbortController }).gmEarly?.abort();
+  const { dataset } = document.documentElement;
+  const early = "knock" in dataset;
+  delete dataset.knock;
+  return early;
+}
+
 export const lockScreen = () => show("lock");
 
 /** Shut down and start again, from the logo. */
@@ -45,7 +54,7 @@ export function Startup() {
   useLayoutEffect(() => {
     if (phase !== "boot") return;
     const { start } = document.documentElement.dataset;
-    if (start === "desktop") return enterDesktop();
+    if (knocked() || start === "desktop") return enterDesktop();
     if (start === "lock") return useUI.getState().setPhase("lock");
     // The bar started with the page, so count from there and not from hydration.
     const left = Math.max(150, BOOT_MS - (performance.now() < 6000 ? performance.now() : 0));
@@ -87,7 +96,7 @@ export function Startup() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.36 }}
+            transition={{ duration: calm ? 0.12 : 0.36 }}
             className="absolute inset-0 z-[890]"
           >
             <LockScreen opening={opening} calm={calm} onOpen={open} />

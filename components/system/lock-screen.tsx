@@ -20,7 +20,7 @@ export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: 
   const battery = useBattery();
   const online = useOnline();
   const ref = useRef<HTMLButtonElement>(null);
-  // The server does not know what time it is where the visitor is.
+  // The server does not know what time it is where the visitor is. app/layout.tsx fills it in first.
   const day = now ? date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "\u00a0";
   const time = now ? date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "") : "\u00a0";
 
@@ -44,11 +44,11 @@ export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: 
       </span>
 
       <motion.span className="absolute inset-x-0 top-[clamp(54px,9.2vh,104px)] flex flex-col items-center" exit={calm ? undefined : { y: -46 }} transition={{ duration: 0.4 }}>
-        <span className="lock-text text-[clamp(18px,1.62vw,24px)] font-semibold leading-tight tracking-[-0.01em]">{day}</span>
+        <span suppressHydrationWarning className="lock-day lock-text text-[clamp(18px,1.62vw,24px)] font-semibold leading-tight tracking-[-0.01em]">{day}</span>
         <span className="lock-clock">
-          <span className="lock-shade">{time}</span>
-          <span className="lock-rim">{time}</span>
-          <span className="lock-glass">{time}</span>
+          <span suppressHydrationWarning className="lock-shade">{time}</span>
+          <span suppressHydrationWarning className="lock-rim">{time}</span>
+          <span suppressHydrationWarning className="lock-glass">{time}</span>
         </span>
       </motion.span>
 

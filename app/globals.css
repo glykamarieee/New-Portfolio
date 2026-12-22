@@ -425,6 +425,20 @@ html[data-start="lock"] [data-boot],
 html[data-start="desktop"] :is([data-boot], [data-lock]) {
   display: none;
 }
+/* After BOOT_MS the logo leaves by itself, so a slow connection keeps nobody waiting behind it. */
+[data-boot] {
+  animation: boot-out 0.4s 1.15s ease-out forwards;
+}
+@keyframes boot-out {
+  to { opacity: 0; visibility: hidden; }
+}
+/* Clicked, but the rest of the site is still on its way. */
+html[data-knock] .lock-go {
+  animation: lock-wait 0.9s ease-in-out infinite alternate;
+}
+@keyframes lock-wait {
+  to { background: rgb(255 255 255 / 0.7); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="full"]) *,
