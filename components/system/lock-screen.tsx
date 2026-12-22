@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useIsPresent } from "motion/react";
 import { useEffect, useRef } from "react";
 import { site } from "@/lib/content";
 import { useNow } from "@/lib/hooks";
@@ -24,7 +24,11 @@ export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: 
   const day = now ? date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "\u00a0";
   const time = now ? date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "") : "\u00a0";
 
-  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
+  // Also when it is locked again while it is still fading out.
+  const present = useIsPresent();
+  useEffect(() => {
+    if (present) ref.current?.focus({ preventScroll: true });
+  }, [present]);
 
   return (
     <button ref={ref} type="button" onClick={onOpen} aria-label={`${site.profile.name}. Click or press any key to enter`} className="absolute inset-0 overflow-hidden text-center text-white outline-none">
