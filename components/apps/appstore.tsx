@@ -6,20 +6,21 @@ import { projectsUsing, site } from "@/lib/content";
 import { appPath } from "@/lib/links";
 import { useMenus } from "@/lib/store/ui";
 import type { Service } from "@/content/types";
-import { SERVICE_COLOR, ServiceArt } from "../figures/service-art";
-import { EmblemTile } from "../icons/app-icons";
 import type { GlyphName } from "../icons/glyphs";
 import { Glyph } from "../icons/glyphs";
+import { ProjectIcon } from "../icons/project-icon";
 import { useSize, useWindow } from "../system/window-context";
 import { CopyIcon, LinkButton, Todo } from "../ui/bits";
 import { SideHeading, SideItem, Toolbar } from "../ui/panes";
 import { Portrait } from "../ui/portrait";
+import { LOOKS, ServiceArt } from "./appstore/art";
+import { isTall, Product } from "./safari/kit";
 
 const { services, profile } = site;
 const categories = [...new Set(services.map((s) => s.category))];
 const glyphs: Record<string, GlyphName> = { Development: "code", Design: "layout", Video: "film" };
 
-/** Listings the way a store lays them out: one large, the rest in rows. */
+/** What is on offer, each shown by a working piece of it. */
 export default function AppStore() {
   const { id, params, setParams, setTitle, compact } = useWindow();
   const [category, setCategory] = useState<string | null>(null);
@@ -67,126 +68,114 @@ export default function AppStore() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col bg-window">
-        <Toolbar lights={compact} className="border-b-0" title={service ? undefined : title} back={service ? { label: category ?? "Services", onClick: () => setParams({}) } : undefined} />
+        <Toolbar lights={compact} className="border-b-0" title={service ? undefined : title === "Services" ? "What I can make for you" : title} back={service ? { label: category ?? "Services", onClick: () => setParams({}) } : undefined} />
         <div key={title} className="scroll min-h-0 flex-1">
-          {service ? <Listing service={service} /> : <Shelf list={category ? services.filter((s) => s.category === category) : services} category={category} onOpen={(s) => setParams({ item: s.id })} />}
+          {service ? <Listing service={service} /> : <Shelf list={category ? services.filter((s) => s.category === category) : services} onOpen={(s) => setParams({ item: s.id })} />}
         </div>
       </div>
     </div>
   );
 }
 
-function Get({ service, large }: { service: Service; large?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-label={`Get ${service.name}. Opens Mail with it filled in.`}
-      onClick={(e) => openApp("mail", { item: service.id }, e.currentTarget)}
-      className={`relative z-10 flex-none rounded-full font-semibold transition-[filter] duration-150 hover:brightness-95 active:brightness-90 phone:min-h-[36px] tablet:min-h-[40px] ${large ? "min-h-[32px] bg-accent px-6 text-white" : "min-h-[28px] bg-accent-soft px-4 text-accent-text"}`}
-    >
-      Get
-    </button>
-  );
-}
+const Get = ({ service, light }: { service: Service; light?: boolean }) => (
+  <button
+    type="button"
+    aria-label={`Get ${service.name}. Opens Mail with it filled in.`}
+    onClick={(e) => openApp("mail", { item: service.id }, e.currentTarget)}
+    className={`relative z-20 min-h-[32px] flex-none rounded-full px-6 text-sm font-semibold transition-[filter,scale] duration-150 hover:brightness-95 active:scale-95 touch:min-h-[44px] ${light ? "bg-white text-[#16181b] outline-white" : "bg-accent text-white"}`}
+  >
+    Get
+  </button>
+);
 
-function Shelf({ list, category, onOpen }: { list: Service[]; category: string | null; onOpen: (s: Service) => void }) {
+/* ------------------------------------------------------------------- shelf */
+
+function Shelf({ list, onOpen }: { list: Service[]; onOpen: (s: Service) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const { w } = useSize(box);
+  const pairs = w > 560;
+  // One wide card, then pairs whose larger half changes sides.
   const [first, ...rest] = list;
+  const rows = pairs ? rest.flatMap((s, i) => (i % 2 ? [] : [rest.slice(i, i + 2)])) : rest.map((s) => [s]);
   return (
-    <div ref={box} className="px-5 pb-6 phone:px-4">
-      {first && (
-        <article className="group relative overflow-hidden rounded-[12px] text-white" style={{ background: SERVICE_COLOR[first.icon] }}>
-          <ServiceArt kind={first.icon} className="block h-[250px] w-full phone:h-[200px]" />
-          <div className="flex items-end justify-between gap-4 p-4 phone:p-3.5">
-            <div className="min-w-0">
-              <h3 className="text-2xl font-semibold leading-tight tracking-[-0.02em]">
-                <button type="button" onClick={() => onOpen(first)} className="text-left outline-white after:absolute after:inset-0">
-                  {first.name}
-                </button>
-              </h3>
-              <p className="mt-0.5 text-base text-white/90">{first.subtitle}</p>
-            </div>
-            <button
-              type="button"
-              aria-label={`Get ${first.name}. Opens Mail with it filled in.`}
-              onClick={(e) => openApp("mail", { item: first.id }, e.currentTarget)}
-              className="relative z-10 min-h-[32px] flex-none rounded-full bg-white px-6 font-semibold text-[#1d1d1f] outline-white hover:brightness-95 active:brightness-90 touch:min-h-[44px]"
-            >
-              Get
-            </button>
-          </div>
-        </article>
-      )}
-      {rest.length > 0 && (
-        <section className="mt-5" aria-label={category ? `More in ${category}` : "More services"}>
-          <h3 className="mb-1 text-lg font-semibold tracking-[-0.01em]">{category ? "Also here" : "More services"}</h3>
-          <ul className={`grid gap-x-8 ${w > 600 ? "grid-cols-2" : ""}`}>
-            {rest.map((s) => (
-              <li key={s.id} className="relative flex items-center gap-3.5 border-b border-line py-3">
-                <EmblemTile emblem={s.icon} color={SERVICE_COLOR[s.icon]} size={58} />
-                <div className="min-w-0 flex-1">
-                  <h4 className="text-base font-semibold leading-snug">
-                    <button type="button" onClick={() => onOpen(s)} className="text-left after:absolute after:inset-0">
-                      {s.name}
-                    </button>
-                  </h4>
-                  <p className="text-label-2">{s.subtitle}</p>
-                </div>
-                <Get service={s} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+    <div ref={box} className="space-y-4 px-5 pb-6 phone:px-4">
+      {first && <Card service={first} wide={pairs} onOpen={onOpen} height={pairs ? 330 : 420} />}
+      {rows.map((row, i) => (
+        <div key={row[0].id} className="grid gap-4" style={{ gridTemplateColumns: row.length < 2 ? "minmax(0,1fr)" : i % 2 ? "minmax(0,11fr) minmax(0,9fr)" : "minmax(0,9fr) minmax(0,11fr)" }}>
+          {row.map((s) => <Card key={s.id} service={s} wide={pairs && row.length < 2} onOpen={onOpen} height={pairs && row.length < 2 ? 330 : 420} />)}
+        </div>
+      ))}
     </div>
   );
 }
+
+function Card({ service: s, wide, height, onOpen }: { service: Service; wide: boolean; height: number; onOpen: (s: Service) => void }) {
+  const look = LOOKS[s.icon];
+  // These two pictures fill the card, so their words stand on a plain strip above them.
+  const strip = s.icon === "layout" || s.icon === "camera";
+  const words = (
+    <>
+      <h3 className={`font-bold leading-[1.02] tracking-[-0.04em] ${wide && !strip ? "text-[clamp(30px,4.6cqw,42px)]" : "text-[28px]"}`}>
+        <button type="button" onClick={() => onOpen(s)} className="text-left outline-current after:absolute after:inset-0">{s.name}</button>
+      </h3>
+      <p className={`mt-1.5 text-base font-medium leading-snug ${look.light ? "text-white/85" : "text-label-2"}`}>{s.subtitle}</p>
+    </>
+  );
+  return (
+    <article className={`group relative isolate flex flex-col overflow-hidden rounded-[22px] [container-type:inline-size] ${look.light ? "text-white" : ""}`} style={{ height, background: look.ground }}>
+      {strip ? (
+        <>
+          <div className="flex flex-none items-start justify-between gap-4 p-5 pb-4">
+            <div className="min-w-0">{words}</div>
+            <Get service={s} light={look.light} />
+          </div>
+          <div className="relative min-h-0 flex-1"><ServiceArt kind={s.icon} wide={wide} /></div>
+        </>
+      ) : (
+        <>
+          <ServiceArt kind={s.icon} wide={wide} />
+          <div className={`pointer-events-none relative p-5 *:pointer-events-auto ${wide ? "w-[44%] pt-7" : "pr-[92px]"}`}>
+            {words}
+            <div className={wide ? "mt-5" : "absolute right-5 top-5"}><Get service={s} light={look.light} /></div>
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
+
+/* ----------------------------------------------------------------- listing */
 
 function Listing({ service: s }: { service: Service }) {
   const box = useRef<HTMLElement>(null);
   const { w } = useSize(box);
   const wide = w > 560;
   const proof = projectsUsing(s.proof);
-  const facts = [
-    { name: "Category", value: s.category },
-    { name: "Made by", value: profile.name },
-    ...(profile.availability ? [{ name: "Status", value: profile.availability }] : []),
-    ...(proof.length ? [{ name: "Seen in", value: `${proof.length} ${proof.length === 1 ? "project" : "projects"}` }] : []),
-  ];
+  const look = LOOKS[s.icon];
+  const downloads = proof.find((p) => p.downloads)?.downloads ?? [];
   return (
-    <article ref={box} className="selectable px-6 pb-8 phone:px-4">
-      <header className="flex items-start gap-4">
-        <EmblemTile emblem={s.icon} color={SERVICE_COLOR[s.icon]} size={104} className="phone:size-[84px]" />
-        <div className="min-w-0 flex-1">
-          <h3 className="text-2xl font-semibold leading-tight tracking-[-0.02em]">{s.name}</h3>
-          <p className="mt-0.5 text-base text-label-2">{s.subtitle}</p>
-          <div className="mt-3 flex items-center gap-2">
-            <Get service={s} large />
-            <CopyIcon text={typeof window === "undefined" ? "" : window.location.origin + appPath("appstore", { item: s.id })} label="Copy link to this service" />
-          </div>
+    <article ref={box} className="selectable px-5 pb-9 phone:px-4">
+      <div className={`group relative isolate overflow-hidden rounded-[22px] [container-type:inline-size] ${look.light ? "text-white" : ""}`} style={{ height: wide ? 330 : 300, background: look.ground }}>
+        <ServiceArt kind={s.icon} wide={wide} alone />
+      </div>
+      <header className="mt-6 flex items-start justify-between gap-5">
+        <div className="min-w-0">
+          <h3 className="text-3xl font-bold leading-[1.04] tracking-[-0.038em]">{s.name}</h3>
+          <p className="mt-1.5 text-lg text-label-2">{s.subtitle}</p>
+        </div>
+        <div className="flex flex-none items-center gap-1.5 pt-1">
+          <CopyIcon text={typeof window === "undefined" ? "" : window.location.origin + appPath("appstore", { item: s.id })} label="Copy link to this service" />
+          <Get service={s} />
         </div>
       </header>
 
-      <dl className={`mt-5 border-y border-line py-3 ${wide ? "flex divide-x divide-line text-center" : "grid grid-cols-2 gap-x-4 gap-y-2.5"}`}>
-        {facts.map((f) => (
-          <div key={f.name} className={wide ? "flex-1 px-3" : ""}>
-            <dt className="text-xs text-label-2">{f.name}</dt>
-            <dd className="font-semibold">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <ServiceArt kind={s.icon} className="mt-5 block aspect-[8/3] min-h-[200px] w-full rounded-[10px]" />
-
-      <div className={`mt-5 grid gap-x-10 gap-y-6 ${wide ? "grid-cols-[1.15fr_1fr]" : ""}`}>
-        <p className="max-w-[56ch] text-base">{s.description}</p>
-        <section>
-          <h4 className="text-lg font-semibold">What you get</h4>
-          <ul className="mt-1.5 space-y-1.5">
+      <div className={`mt-6 grid gap-x-12 gap-y-7 ${wide ? "grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]" : ""}`}>
+        <p className="max-w-[48ch] text-lg leading-[1.58]">{s.description}</p>
+        <section aria-label="What you get">
+          <ul className="border-t border-line-2">
             {s.includes.map((line) => (
-              <li key={line} className="flex gap-2">
-                <Glyph name="check" size={16} className="mt-px flex-none text-good" />
+              <li key={line} className="flex gap-3 border-b border-line py-2.5 text-base font-medium">
+                <Glyph name="check" size={17} className="mt-[3px] flex-none text-good" />
                 {line}
               </li>
             ))}
@@ -194,35 +183,53 @@ function Listing({ service: s }: { service: Service }) {
         </section>
       </div>
 
-      <section className="mt-6">
-        {proof.length > 0 && <h4 className="text-lg font-semibold">See it in</h4>}
-        <ul>
-          {proof.map((p) => (
-            <li key={p.slug} className="relative flex items-center gap-3 border-b border-line py-2.5">
-              <EmblemTile emblem={p.emblem} color={p.color.base} size={36} />
-              <div className="min-w-0 flex-1">
-                <button type="button" onClick={(e) => openApp("safari", { project: p.slug }, e.currentTarget)} className="font-semibold after:absolute after:inset-0">
-                  {p.title}
-                </button>
-                <p className="text-label-2">{p.tagline}</p>
-              </div>
-              <Glyph name="right" size={14} className="text-label-3" />
-            </li>
-          ))}
-        </ul>
-        {!proof.length && (
-          <div className="flex flex-wrap items-center gap-3">
-            <Todo file="content/services.ts">A project or video that shows this service</Todo>
-            {profile.socials
-              .filter((x) => s.category === "Video" && x.url && /film/i.test(x.label))
-              .map((x) => (
-                <LinkButton key={x.url} href={x.url} glyph="film">
-                  See {x.handle} on Instagram
-                </LinkButton>
-              ))}
-          </div>
-        )}
-      </section>
+      {downloads.length > 0 && (
+        <section className="mt-10">
+          <h4 className="text-xl font-semibold tracking-[-0.02em]">Try one now</h4>
+          <ul className={`mt-2 grid gap-x-10 ${wide ? "grid-cols-2" : ""}`}>
+            {downloads.map((d) => (
+              <li key={d.device} className="flex items-center gap-3.5 border-b border-line py-3">
+                <ProjectIcon slug={d.device === "watch" ? "safetrack-watch" : "safetrack"} size={52} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{d.name}</p>
+                  <p className="text-label-2">{d.needs}, {d.size}</p>
+                </div>
+                <LinkButton href={d.url} className="!bg-accent-soft !text-accent-text !shadow-none">APK</LinkButton>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {proof.length > 0 ? (
+        <section className="mt-10">
+          <h4 className="text-xl font-semibold tracking-[-0.02em]">See it in</h4>
+          <ul className={`mt-3 grid gap-4 ${wide && proof.length > 1 ? "grid-cols-2" : ""}`}>
+            {proof.map((p) => (
+              <li key={p.slug} className="group relative h-[218px] overflow-hidden rounded-[20px]" style={{ background: p.color.base, color: p.color.ink }}>
+                <div className={`p-4 ${isTall(p.slug) ? "max-w-[62%]" : ""}`}>
+                  <button type="button" onClick={(e) => openApp("safari", { project: p.slug }, e.currentTarget)} className="text-xl font-bold tracking-[-0.03em] outline-current after:absolute after:inset-0">{p.title}</button>
+                  <p className="text-sm font-medium opacity-85">{p.tagline}</p>
+                </div>
+                <div aria-hidden="true" className={`absolute transition-transform duration-500 ease-out-soft group-hover:-translate-y-2 ${isTall(p.slug) ? `right-5 w-[136px] ${p.slug === "safetrack-watch" ? "top-[42px]" : "top-[66px]"}` : "left-[12%] right-[-9%] top-[80px]"}`}>
+                  <Product slug={p.slug} sizes="340px" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Todo file="content/services.ts">A project or video that shows this service</Todo>
+          {profile.socials
+            .filter((x) => s.category === "Video" && x.url && /film/i.test(x.label))
+            .map((x) => (
+              <LinkButton key={x.url} href={x.url} glyph="film">
+                See {x.handle} on Instagram
+              </LinkButton>
+            ))}
+        </div>
+      )}
     </article>
   );
 }

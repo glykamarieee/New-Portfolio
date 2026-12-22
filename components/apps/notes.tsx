@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, type ReactNode } from "react";
 import { openApp } from "@/lib/actions";
 import { site, SHOW_TODO } from "@/lib/content";
@@ -9,6 +10,7 @@ import { copyText } from "@/lib/actions";
 import { useWindow } from "../system/window-context";
 import { Button, CopyButton, Todo } from "../ui/bits";
 import { Split, Toolbar } from "../ui/panes";
+import { LongBio, ShortBio, Values } from "./notes/pieces";
 
 const { about, profile } = site;
 
@@ -18,6 +20,10 @@ interface Note {
   /** Plain text, for the list preview and the copy button. */
   text: string;
   body: ReactNode;
+  /** A small picture for the list. */
+  thumb?: ReactNode;
+  /** The note opens with its own words, so the title is not repeated above them. */
+  bare?: boolean;
 }
 
 const notes: Note[] = [
@@ -25,39 +31,34 @@ const notes: Note[] = [
     id: "short-bio",
     title: "Short bio",
     text: about.shortBio,
-    body: <p className="text-xl leading-[1.5] tracking-[-0.01em]">{about.shortBio}</p>,
+    body: <ShortBio text={about.shortBio} />,
+    thumb: <Image src="/media/portraits/portrait.webp" alt="" fill sizes="48px" className="object-cover object-[50%_18%]" />,
+    bare: true,
   },
   {
     id: "long-bio",
     title: "Long bio",
     text: about.longBio.join("\n\n"),
     body: (
-      <div className="space-y-4 text-lg leading-[1.62]">
-        {about.longBio.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
-        <p className="pt-1">
+      <div>
+        <LongBio list={about.longBio} />
+        <p className="pt-6">
           <Button look="primary" glyph="mail" onClick={(e) => openApp("mail", undefined, e.currentTarget)}>
             Open Mail
           </Button>
         </p>
       </div>
     ),
+    thumb: <Image src="/media/projects/safetrack-location.webp" alt="" fill sizes="48px" className="object-cover object-[50%_40%]" />,
+    bare: true,
   },
   {
     id: "values",
     title: "Values",
     text: about.values.map((v) => `${v.title}: ${v.body}`).join("\n"),
-    body: (
-      <dl className="divide-y divide-line">
-        {about.values.map((v) => (
-          <div key={v.title} className="py-5 first:pt-1">
-            <dt className="text-2xl font-semibold tracking-[-0.018em]">{v.title}</dt>
-            <dd className="mt-1 text-lg text-label-2">{v.body}</dd>
-          </div>
-        ))}
-      </dl>
-    ),
+    body: <Values list={about.values} />,
+    thumb: <span className="grid size-full place-items-center bg-[#1d1d1f] text-[21px] font-bold tracking-[-0.05em] text-white">Aa</span>,
+    bare: true,
   },
   ...(about.funFacts.length || SHOW_TODO
     ? [
@@ -116,10 +117,13 @@ export default function Notes() {
                   type="button"
                   aria-current={on ? "true" : undefined}
                   onClick={() => setParams({ item: n.id })}
-                  className={`my-[3px] block w-full rounded-[7px] px-3 py-2 text-left phone:py-3 ${on ? "bg-[#ffd95e] text-[#2c2300] dark:bg-[#6b560f] dark:text-[#fff6d6]" : "hover:bg-fill"}`}
+                  className={`my-[3px] flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left phone:py-3 ${on ? "bg-[#ffd95e] text-[#2c2300] dark:bg-[#6b560f] dark:text-[#fff6d6]" : "hover:bg-fill"}`}
                 >
-                  <span className="block font-semibold">{n.title}</span>
-                  <span className={`line-clamp-2 text-xs ${on ? "" : "text-label-2"}`}>{n.text || "Nothing here yet"}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{n.title}</span>
+                    <span className={`line-clamp-2 text-xs ${on ? "" : "text-label-2"}`}>{n.text || "Nothing here yet"}</span>
+                  </span>
+                  {n.thumb && <span aria-hidden="true" className="relative size-[46px] flex-none overflow-hidden rounded-[8px] shadow-[0_0_0_.5px_rgb(0_0_0/.18)]">{n.thumb}</span>}
                 </button>
               </li>
             );
@@ -132,9 +136,9 @@ export default function Notes() {
         {note?.text && <CopyButton look="quiet" text={note.text} label="Copy text" />}
       </Toolbar>
       {note && (
-        <article key={note.id} tabIndex={0} aria-label={note.title} className="scroll selectable min-h-0 flex-1 px-9 pb-10 outline-offset-[-3px] phone:px-5">
+        <article key={note.id} tabIndex={0} aria-label={note.title} className="scroll selectable min-h-0 flex-1 overflow-x-hidden px-9 pb-10 outline-offset-[-3px] phone:px-5">
           <div className="mx-auto max-w-[60ch]">
-            <h2 className="mb-4 text-3xl font-semibold tracking-[-0.022em]">{note.title}</h2>
+            <h2 className={note.bare ? "sr-only" : "mb-4 text-3xl font-semibold tracking-[-0.022em]"}>{note.title}</h2>
             {note.body}
           </div>
         </article>

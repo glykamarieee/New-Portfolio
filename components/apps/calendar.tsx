@@ -1,62 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { openApp } from "@/lib/actions";
 import { site, SHOW_TODO } from "@/lib/content";
-import { month, parseDay, span, weeksOf } from "@/lib/dates";
+import { weeksOf } from "@/lib/dates";
 import { useNow } from "@/lib/hooks";
 import { useMenus } from "@/lib/store/ui";
 import { Glyph } from "../icons/glyphs";
-import { useSize, useWindow } from "../system/window-context";
+import { useWindow } from "../system/window-context";
 import { Button, Todo, ToolButton } from "../ui/bits";
 import { Segments } from "../ui/panes";
+import { CALENDARS, covers, dayStart, eventsAt, type CalendarEvent, type Kind } from "./calendar/events";
+import { EventPicture, MONTH_GAP, MONTHS, Strip, YearDots, Years } from "./calendar/years";
 
-type Kind = "education" | "experience" | "awards" | "availability";
-type View = "timeline" | "month";
-
-/** Each calendar keeps its color everywhere. Text stays in the text colors. */
-const CALENDARS: Record<Kind, { name: string; color: string }> = {
-  education: { name: "Education", color: "#2b70d9" },
-  experience: { name: "Experience", color: "#c2570c" },
-  awards: { name: "Awards", color: "#8a49bd" },
-  availability: { name: "Availability", color: "#1f8a43" },
-};
-
-interface CalendarEvent {
-  id: string;
-  kind: Kind;
-  title: string;
-  where: string;
-  dates: string;
-  from: Date;
-  to: Date;
-  open: boolean;
-  /** Only the year is known, so it is drawn as an outline over that year. */
-  loose: boolean;
-  points: string[];
-  certificate?: string;
-}
-
-function build(now: Date): CalendarEvent[] {
-  const long = (kind: Kind, list: typeof site.education | typeof site.experience) =>
-    list.flatMap<CalendarEvent>((e, i) => {
-      const s = span(e.start, e.end, now);
-      if (!s) return [];
-      return [{ id: `${kind}-${i}`, kind, title: e.role, where: e.organization, dates: e.dates, ...s, loose: false, points: [...e.points, ...("honors" in e ? e.honors : [])] }];
-    });
-  return [
-    ...long("education", site.education),
-    ...long("experience", site.experience),
-    ...site.certificates.flatMap<CalendarEvent>((c) => {
-      const s = span(c.date, c.date, now);
-      if (!s) return [];
-      return [{ id: c.id, kind: "awards", title: c.title, where: c.issuer, dates: month(c.date), ...s, loose: !parseDay(c.date)?.m, points: [c.detail], certificate: c.id }];
-    }),
-    ...(site.profile.availability
-      ? [{ id: "available", kind: "availability" as const, title: site.profile.availability, where: "", dates: "From today", from: now, to: new Date(now.getFullYear() + 5, 0, 1), open: true, loose: false, points: [] }]
-      : []),
-  ];
-}
+type View = "years" | "month";
 
 export default function Calendar() {
   const { id, setTitle, compact, shell } = useWindow();
@@ -65,22 +22,26 @@ export default function Calendar() {
   // Rebuilt once a day at most.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const now = useMemo(() => new Date(stamp), [day]);
-  const events = useMemo(() => build(now), [now]);
-  const [view, setView] = useState<View>("timeline");
+  const events = useMemo(() => eventsAt(now), [now]);
+  const [view, setView] = useState<View>("years");
   const [shown, setShown] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [hidden, setHidden] = useState<Kind[]>([]);
-  const [choice, setPicked] = useState<string | null | undefined>();
-  const visible = events.filter((e) => !hidden.includes(e.kind));
-  // The timeline opens with the latest role already explained.
-  const picked = choice === undefined ? (compact || view === "month" ? null : (events.find((e) => e.kind === "experience") ?? events[0])?.id ?? null) : choice;
+  const [picked, setPicked] = useState<string | null>(null);
+  const [pointed, setPointed] = useState<string | null>(null);
+  const visible = useMemo(() => events.filter((e) => !hidden.includes(e.kind)), [events, hidden]);
   const event = visible.find((e) => e.id === picked);
-  const heading = view === "timeline" ? (compact ? "Calendar" : "Timeline") : new Date(shown.y, shown.m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const lit = visible.find((e) => e.id === pointed) ?? event ?? null;
+  const heading = view === "years" ? "Calendar" : new Date(shown.y, shown.m, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
   const move = (by: number) => {
     const to = new Date(shown.y, shown.m + by, 1);
     setShown({ y: to.getFullYear(), m: to.getMonth() });
   };
   const today = () => setShown({ y: now.getFullYear(), m: now.getMonth() });
+  const showMonth = (e: CalendarEvent) => {
+    setShown({ y: e.from.getFullYear(), m: e.from.getMonth() });
+    setView("month");
+  };
 
   useEffect(() => setTitle(heading), [heading, setTitle]);
   useMenus(
@@ -89,7 +50,7 @@ export default function Calendar() {
       {
         title: "View",
         items: [
-          { label: "Timeline", checked: view === "timeline", run: () => setView("timeline") },
+          { label: "Years", checked: view === "years", run: () => setView("years") },
           { label: "Month", checked: view === "month", run: () => setView("month") },
           "divider",
           { label: "Go to Today", disabled: view !== "month", run: today },
@@ -114,7 +75,7 @@ export default function Calendar() {
               onClick={() => setHidden((list) => (on ? [...list, k] : list.filter((x) => x !== k)))}
               className="flex min-h-[28px] items-center gap-2 rounded-[6px] px-1.5 touch:min-h-[44px]"
             >
-              <span className="grid size-[15px] place-items-center rounded-[4px] border-[1.5px] text-white" style={{ background: on ? CALENDARS[k].color : "transparent", borderColor: CALENDARS[k].color }}>
+              <span className="grid size-[15px] place-items-center rounded-full border-[1.5px] text-white" style={{ background: on ? CALENDARS[k].color : "transparent", borderColor: CALENDARS[k].color }}>
                 {on && <Glyph name="check" size={11} />}
               </span>
               {CALENDARS[k].name}
@@ -137,8 +98,8 @@ export default function Calendar() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col bg-window">
-        <div data-drag className={`flex h-[52px] flex-none items-center gap-2 border-b border-line pr-3 ${compact ? "lights-gap" : "pl-4"}`}>
-          <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{heading}</h2>
+        <div data-drag className={`flex h-[52px] flex-none items-center gap-2 pr-3 ${view === "month" ? "border-b border-line" : ""} ${compact ? "lights-gap" : "pl-5"}`}>
+          <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{view === "years" && !compact ? "Every dot is a day" : heading}</h2>
           {view === "month" && (
             <div className="flex items-center">
               <ToolButton glyph="left" label="Previous month" onClick={() => move(-1)} />
@@ -151,26 +112,29 @@ export default function Calendar() {
             value={view}
             onChange={setView}
             options={[
-              { value: "timeline", label: "Timeline" },
+              { value: "years", label: "Years" },
               { value: "month", label: "Month" },
             ]}
           />
         </div>
-        {view === "timeline" ? (
-          compact ? (
-            <Agenda events={visible} now={now} picked={picked} onPick={setPicked} />
-          ) : (
-            <Timeline events={visible.filter((e) => e.kind !== "availability")} now={now} picked={picked} onPick={setPicked} />
-          )
-        ) : (
-          <Month events={visible} now={now} shown={shown} picked={picked} onPick={setPicked} small={shell === "phone"} />
-        )}
-        {event && (view === "month" || !compact) && <Details event={event} onClose={() => setPicked(null)} />}
-        {compact && (
-          <div className="flex flex-none flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line px-4 py-2">
-            {toggles}
+        {view === "years" ? (
+          <div className="scroll min-h-0 flex-1">
+            {compact ? (
+              <div className="px-4 pb-4 pt-2"><Years events={visible} now={now} lit={lit} onPick={setPicked} small /></div>
+            ) : (
+              <div className="grid min-h-full items-center px-5 py-4"><Years events={visible} now={now} lit={lit} onPick={setPicked} /></div>
+            )}
+            {compact && <Agenda events={visible} now={now} picked={picked} onPick={setPicked} />}
           </div>
+        ) : (
+          <>
+            {!compact && <YearPicker events={visible} now={now} shown={shown} onShow={setShown} />}
+            <Month events={visible} now={now} shown={shown} picked={picked} onPick={setPicked} small={shell === "phone"} />
+          </>
         )}
+        {!compact && !event && view === "years" && <div className="flex-none border-t border-line"><Strip events={visible} onPick={setPicked} onPoint={setPointed} /></div>}
+        {event && (view === "month" || !compact) && <Details key={event.id} event={event} list={visible} onPick={setPicked} onMonth={view === "years" && !event.loose ? () => showMonth(event) : undefined} />}
+        {compact && <div className="flex flex-none flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line px-4 py-2">{toggles}</div>}
       </div>
     </div>
   );
@@ -189,116 +153,20 @@ function Available() {
   );
 }
 
-/* --------------------------------------------------------------- timeline */
-
-const LANE = 30;
-
-function Timeline({ events, now, picked, onPick }: { events: CalendarEvent[]; now: Date; picked: string | null; onPick: (id: string) => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  const { w } = useSize(box);
-  const first = Math.min(now.getFullYear(), ...events.map((e) => e.from.getFullYear()));
-  const years = Array.from({ length: now.getFullYear() - first + 1 }, (_, i) => first + i);
-  const start = new Date(first, 0, 1).getTime();
-  const total = new Date(now.getFullYear() + 1, 0, 1).getTime() - start;
-  const at = (d: Date) => (d.getTime() - start) / total;
-  const groups = (["education", "experience", "awards"] as Kind[]).map((kind) => ({ kind, lanes: pack(events.filter((e) => e.kind === kind), at, w) })).filter((g) => g.lanes.length);
-
+/** The year in dots above a month. Each month in it opens. */
+function YearPicker({ events, now, shown, onShow }: { events: CalendarEvent[]; now: Date; shown: { y: number; m: number }; onShow: (to: { y: number; m: number }) => void }) {
   return (
-    <div ref={box} className="scroll relative min-h-0 flex-1">
-      <div className="relative min-h-full pb-4">
-        {years.map((y, i) => (
-          <div key={y} className={`absolute inset-y-0 ${i ? "border-l border-line" : ""}`} style={{ left: `${(i / years.length) * 100}%`, width: `${100 / years.length}%` }}>
-            <span className="tnum block px-3 pt-3 text-lg font-semibold">{y}</span>
-            {[1, 2, 3].map((q) => (
-              <span key={q} aria-hidden="true" className="absolute bottom-0 top-[46px] w-px bg-line opacity-60" style={{ left: `${q * 25}%` }} />
-            ))}
-          </div>
+    <div className="relative flex-none border-b border-line px-5 pb-3 pt-[26px]">
+      <YearDots year={shown.y} events={events} today={dayStart(now)} lit={null} />
+      <div className="absolute inset-x-5 inset-y-0 grid" style={{ gridTemplateColumns: "repeat(12, minmax(0, 1fr))", columnGap: MONTH_GAP }}>
+        {MONTHS.map((m, i) => (
+          <button key={m} type="button" aria-label={new Date(shown.y, i, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" })} aria-pressed={shown.m === i} onClick={() => onShow({ y: shown.y, m: i })} className="-mx-[4px] my-[3px] rounded-[9px] px-[4px] pt-[3px] text-left text-xs font-medium text-label-2 [align-content:start] hover:bg-fill aria-pressed:text-[#cf2a21] aria-pressed:shadow-[inset_0_0_0_1.5px_currentColor] dark:aria-pressed:text-[#ff7a70]">
+            <span className="block h-full">{m}</span>
+          </button>
         ))}
-        <div aria-hidden="true" className="absolute bottom-0 top-[40px] z-10 w-[1.5px] bg-[#e0352b]" style={{ left: `${at(now) * 100}%` }}>
-          <span className="absolute -left-[3.5px] -top-[4px] size-[8px] rounded-full bg-[#e0352b]" />
-        </div>
-        <div className="relative space-y-6 pt-[58px]">
-          {groups.map(({ kind, lanes }) => (
-            <section key={kind} aria-label={CALENDARS[kind].name}>
-              <h3 className="mb-1.5 px-3 text-xs font-semibold text-label-2">
-                <span className="bg-window pr-1.5">{CALENDARS[kind].name}</span>
-              </h3>
-              <ul className="relative" style={{ height: lanes.length * LANE }}>
-                {lanes.flatMap((lane, row) =>
-                  lane.map(({ event: e, left, width, mark, inside, flip }) => {
-                    const on = picked === e.id;
-                    const { color } = CALENDARS[kind];
-                    return (
-                      <li key={e.id} className="absolute h-[26px]" style={{ top: row * LANE, left, width }}>
-                        <button
-                          type="button"
-                          aria-pressed={on}
-                          title={`${e.title}, ${e.dates}`}
-                          onClick={() => onPick(e.id)}
-                          className={`flex h-full w-full items-center gap-1.5 rounded-[6px] text-left text-xs font-medium ${flip ? "flex-row-reverse" : ""} ${on ? "ring-2 ring-accent-text" : ""}`}
-                        >
-                          {mark === DOT ? (
-                            <span aria-hidden="true" className="size-[10px] flex-none rounded-full" style={{ background: color }} />
-                          ) : (
-                            <span
-                              className="flex h-full flex-none items-center overflow-hidden whitespace-nowrap rounded-[6px] px-2"
-                              style={{ width: mark, background: `color-mix(in srgb, ${color} ${e.loose ? 7 : 20}%, var(--window))`, boxShadow: e.loose ? `inset 0 0 0 1px color-mix(in srgb, ${color} 45%, transparent)` : `inset 3px 0 0 ${color}` }}
-                            >
-                              {inside ? e.title : textWidth(e.dates) <= mark && <span className="font-normal text-label-2">{e.dates}</span>}
-                            </span>
-                          )}
-                          {!inside && <span className={`truncate bg-window ${flip ? "pl-1.5" : "pr-1.5"}`}>{e.title}</span>}
-                        </button>
-                      </li>
-                    );
-                  }),
-                )}
-              </ul>
-            </section>
-          ))}
-        </div>
       </div>
     </div>
   );
-}
-
-const DOT = 10;
-/** Close enough to lay labels out before they are drawn. */
-const textWidth = (text: string) => text.length * 7 + 14;
-/** Spare room for a title beside its bar, where it would otherwise be cut short. */
-const BESIDE = 20;
-
-interface Placed {
-  event: CalendarEvent;
-  left: number;
-  width: number;
-  /** Width of the bar itself, or DOT for a single day. */
-  mark: number;
-  /** The title fits in the bar. Otherwise it sits beside it. */
-  inside: boolean;
-  /** The title goes before the bar when there is no room after it. */
-  flip: boolean;
-}
-
-/** Puts events on as few rows as possible without covering a label. */
-function pack(events: CalendarEvent[], at: (d: Date) => number, w: number): Placed[][] {
-  const lanes: { placed: Placed[]; taken: [number, number][] }[] = [];
-  for (const event of [...events].sort((a, b) => a.from.getTime() - b.from.getTime())) {
-    const start = at(event.from) * w;
-    const day = !event.loose && event.to.getTime() - event.from.getTime() < 40 * 86_400_000;
-    const mark = day ? DOT : Math.max(18, (at(event.to) - at(event.from)) * w - 2);
-    const x = day ? start - DOT / 2 : start;
-    const inside = !day && textWidth(event.title) <= mark;
-    const width = inside ? mark : mark + textWidth(event.title) + BESIDE;
-    const flip = !inside && x + width > w - 4;
-    const left = Math.max(8, flip ? x + mark - width : x);
-    const range: [number, number] = [left, left + width];
-    let lane = lanes.find((l) => l.taken.every(([a, b]) => range[1] < a || range[0] > b));
-    if (!lane) lanes.push((lane = { placed: [], taken: [] }));
-    lane.placed.push({ event, left, width: flip ? x + mark - left : width, mark, inside, flip });
-    lane.taken.push(range);
-  }
-  return lanes.map((l) => l.placed);
 }
 
 /* ----------------------------------------------------------------- agenda */
@@ -306,20 +174,21 @@ function pack(events: CalendarEvent[], at: (d: Date) => number, w: number): Plac
 function Agenda({ events, now, picked, onPick }: { events: CalendarEvent[]; now: Date; picked: string | null; onPick: (id: string | null) => void }) {
   const rows = [...events].sort((a, b) => (b.kind === "availability" ? 1 : 0) - (a.kind === "availability" ? 1 : 0) || (b.open ? now.getTime() : b.to.getTime()) - (a.open ? now.getTime() : a.to.getTime()));
   return (
-    <ul className="scroll min-h-0 flex-1 px-4 py-2">
+    <ul className="border-t border-line px-4 py-1">
       {rows.map((e) => {
         const on = picked === e.id;
         return (
           <li key={e.id} className="border-b border-line last:border-b-0">
-            <button type="button" aria-expanded={on} onClick={() => onPick(on ? null : e.id)} className="flex w-full gap-3 py-3 text-left">
-              <span aria-hidden="true" className="w-[4px] flex-none rounded-full" style={{ background: CALENDARS[e.kind].color }} />
+            <button type="button" aria-expanded={on} onClick={() => onPick(on ? null : e.id)} className="flex w-full items-start gap-3 py-3 text-left">
+              <span aria-hidden="true" className="mt-[7px] size-[9px] flex-none rounded-full" style={{ background: CALENDARS[e.kind].color }} />
               <span className="min-w-0 flex-1">
                 <span className="block text-base font-semibold leading-snug">{e.title}</span>
                 {e.where && <span className="block text-label-2">{e.where}</span>}
                 <span className="block text-xs text-label-3">{e.dates}</span>
               </span>
+              {e.kind !== "availability" && <EventPicture event={e} sizes="84px" className="mt-1 h-[54px] w-[78px] flex-none rounded-[9px] shadow-[0_0_0_.5px_rgb(0_0_0/.16)] [container-type:inline-size]" />}
             </button>
-            {on && <More event={e} className="pb-4 pl-4" />}
+            {on && <More event={e} className="pb-4 pl-[21px]" />}
           </li>
         );
       })}
@@ -331,7 +200,6 @@ function Agenda({ events, now, picked, onPick }: { events: CalendarEvent[]; now:
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 function Month({
   events, now, shown, picked, onPick, small,
@@ -364,7 +232,8 @@ function Month({
           {weeks.map((week) => {
             const from = dayStart(week[0]);
             const to = dayStart(week[6]) + 86_399_000;
-            const bars = dated.filter((e) => dayStart(e.from) <= to && e.to.getTime() >= from);
+            const all = dated.filter((e) => dayStart(e.from) <= to && e.to.getTime() >= from);
+            const bars = small ? all : all.filter((e) => !e.picture);
             return (
               <div key={from} className={`relative grid grid-cols-7 border-b border-line last:border-b-0 ${small ? "h-[52px]" : "min-h-[64px]"}`}>
                 {week.map((d) => {
@@ -387,6 +256,19 @@ function Month({
                     </div>
                   );
                 })}
+                {!small &&
+                  week.map((d, col) => {
+                    const given = all.filter((e) => e.picture && covers(e, d.getTime()));
+                    return given.length ? (
+                      <div key={d.getTime()} className="absolute bottom-[4px] top-[3px] z-10 flex gap-[3px] pl-[4px] pr-[32px]" style={{ left: `${(col / 7) * 100}%`, width: `${100 / 7}%` }}>
+                        {given.map((e) => (
+                          <button key={e.id} type="button" aria-label={`${e.title}, ${e.dates}`} aria-pressed={picked === e.id} title={e.title} onClick={() => onPick(e.id)} className="min-w-0 flex-1 rounded-[7px] shadow-[0_0_0_2px_#9a4fd1,0_6px_14px_-6px_rgb(0_0_0/.45)] transition-transform duration-200 ease-out-soft hover:scale-105 aria-pressed:shadow-[0_0_0_3px_var(--accent-text)]">
+                            <EventPicture event={e} sizes="110px" className="size-full rounded-[7px]" />
+                          </button>
+                        ))}
+                      </div>
+                    ) : null;
+                  })}
                 {!small && (
                   <ul className="absolute inset-x-0 top-[29px] space-y-[2px]">
                     {bars.slice(0, 3).map((e) => {
@@ -434,21 +316,30 @@ function Month({
 
 /* ---------------------------------------------------------------- details */
 
-function Details({ event: e, onClose }: { event: CalendarEvent; onClose: () => void }) {
+function Details({ event: e, list, onPick, onMonth }: { event: CalendarEvent; list: CalendarEvent[]; onPick: (id: string | null) => void; onMonth?: () => void }) {
+  const order = [...list].sort((a, b) => a.from.getTime() - b.from.getTime() || a.to.getTime() - b.to.getTime());
+  const at = order.findIndex((x) => x.id === e.id);
   return (
-    <section aria-label="Event details" className="selectable relative flex-none border-t border-line bg-window-2 px-5 py-4 pr-14">
-      <h3 className="flex items-baseline gap-2 text-lg font-semibold leading-snug">
-        <span aria-hidden="true" className="size-[10px] flex-none rounded-full" style={{ background: CALENDARS[e.kind].color }} />
-        {e.title}
-      </h3>
-      <p className="text-label-2">{[e.where, e.dates].filter(Boolean).join(", ")}</p>
-      <More event={e} className="mt-2" />
-      <ToolButton glyph="close" label="Close details" size={14} onClick={onClose} className="absolute right-3 top-3" />
+    <section aria-label="Event details" className="selectable relative flex flex-none items-start gap-5 border-t border-line px-5 py-4 pr-[108px] phone:pr-[60px]">
+      {e.kind !== "availability" && <EventPicture event={e} sizes="230px" className="hidden h-[150px] w-[214px] flex-none rounded-[13px] shadow-[0_0_0_.5px_rgb(0_0_0/.16),0_10px_24px_-12px_rgb(0_0_0/.5)] [container-type:inline-size] md:block" />}
+      <div className="min-w-0 flex-1">
+        <h3 className="flex items-baseline gap-2 text-xl font-semibold leading-snug tracking-[-0.018em]">
+          <span aria-hidden="true" className="size-[11px] flex-none rounded-full" style={{ background: CALENDARS[e.kind].color }} />
+          {e.title}
+        </h3>
+        <p className="mt-0.5 text-label-2">{[e.where, e.dates].filter(Boolean).join(", ")}</p>
+        <More event={e} className="mt-2.5" onMonth={onMonth} />
+      </div>
+      <div className="absolute right-3 top-3 flex">
+        <ToolButton glyph="left" label="Earlier" disabled={at < 1} onClick={() => onPick(order[at - 1].id)} className="phone:hidden" />
+        <ToolButton glyph="right" label="Later" disabled={at >= order.length - 1} onClick={() => onPick(order[at + 1].id)} className="phone:hidden" />
+        <ToolButton glyph="close" label="Close details" size={14} onClick={() => onPick(null)} />
+      </div>
     </section>
   );
 }
 
-function More({ event: e, className = "" }: { event: CalendarEvent; className?: string }) {
+function More({ event: e, className = "", onMonth }: { event: CalendarEvent; className?: string; onMonth?: () => void }) {
   return (
     <div className={className}>
       {e.points.length > 0 && (
@@ -460,10 +351,15 @@ function More({ event: e, className = "" }: { event: CalendarEvent; className?: 
           ))}
         </ul>
       )}
-      {(e.certificate || e.kind === "availability") && (
-        <Button className="mt-2.5" onClick={(ev) => (e.certificate ? openApp("wallet", { item: e.certificate }, ev.currentTarget) : openApp("mail", undefined, ev.currentTarget))}>
-          {e.certificate ? "Show in Wallet" : `Write to ${site.profile.firstName}`}
-        </Button>
+      {(e.certificate || e.kind === "availability" || onMonth) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(e.certificate || e.kind === "availability") && (
+            <Button onClick={(ev) => (e.certificate ? openApp("wallet", { item: e.certificate }, ev.currentTarget) : openApp("mail", undefined, ev.currentTarget))}>
+              {e.certificate ? "Show in Wallet" : `Write to ${site.profile.firstName}`}
+            </Button>
+          )}
+          {onMonth && <Button look="quiet" onClick={onMonth}>Show the month</Button>}
+        </div>
       )}
     </div>
   );
