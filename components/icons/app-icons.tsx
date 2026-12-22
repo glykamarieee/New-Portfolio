@@ -523,8 +523,19 @@ export function FolderIcon({ size = 64, emblem, className }: { size?: number | s
   );
 }
 
+/** A project's mark on its own color, used where a website would have its icon. */
+export function EmblemTile({ emblem, color, size = 32, className }: { emblem: string; color: string; size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={className} style={{ flex: "none" }}>
+      <rect width="100" height="100" rx="23" fill={color} />
+      <rect x="1" y="1" width="98" height="98" rx="22" fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="2" />
+      <g fill="#fff" transform="translate(50 50) scale(1.420) translate(-50 -62)">{emblems[emblem as Emblem] ?? emblems.window}</g>
+    </svg>
+  );
+}
+
 const tagColors: Record<string, string> = {
-  PDF: "#d6362b", TXT: "#6b7280", MD: "#475569", APP: "#2563c9", PNG: "#0f7f8c", WEBP: "#0f7f8c", CSS: "#2563c9", SVG: "#b45309", FIG: "#7c3aed", TSX: "#0e7490", ZIP: "#6b7280", DOCX: "#2563c9", CERT: "#b45309", MP4: "#7c3aed",
+  PDF: "#d6362b", TXT: "#6b7280", MD: "#475569", APP: "#2563c9", PNG: "#0f7f8c", WEBP: "#0f7f8c", CSS: "#2563c9", SVG: "#b45309", FIG: "#7c3aed", TSX: "#0e7490", ZIP: "#6b7280", DOCX: "#2563c9", CERT: "#b45309", MP4: "#7c3aed", LINK: "#0a63e0", SKILL: "#475569", TS: "#0e7490", JS: "#8a6a00", PY: "#2f6690", SQL: "#0f7f5c", CPP: "#3b4a9b", PHP: "#5b559b", JAVA: "#a8480f", C: "#3b4a9b", KT: "#7c3aed", HTML: "#b8431c", SH: "#3f4650",
 };
 
 /** A sheet of paper with its type on it. */

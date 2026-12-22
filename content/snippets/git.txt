@@ -1,0 +1,6 @@
+# How this repository was set up
+git init -b main
+git remote add origin https://github.com/glykamarieee/New-Portfolio.git
+git add -A
+git commit -m "Add content, design tokens, hero and menu bar"
+git push -u origin main

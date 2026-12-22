@@ -11,7 +11,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   // The desktop uses every corner of the screen, so keep the dev badge off it.
   devIndicators: false,
+  // Keep Next from writing helper files into the project.
   agentRules: false,
+  experimental: { agentUpgrade: false },
 };
 
 export default config;

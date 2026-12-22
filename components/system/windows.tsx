@@ -245,7 +245,7 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
       <motion.div
         ref={body}
         className={`absolute inset-0 flex flex-col overflow-hidden rounded-[10px] ${active ? "shadow-window" : "shadow-window-idle"} ${def.chrome === "titled" ? "bg-window" : ""}`}
-        style={{ ["--lights" as string]: def.chrome === "titled" ? "16px" : shell === "tablet" ? "124px" : "86px" }}
+        style={{ ["--lights" as string]: def.chrome === "titled" ? "16px" : shell === "tablet" ? "128px" : "94px" }}
         initial={small}
         animate={{ opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 }}
         exit={{ opacity: 0, scale: calm ? 1 : 0.96, transition: { duration: 0.16, ease: "easeOut" } }}
@@ -295,7 +295,7 @@ function Lights({
 
   return (
     <div
-      className={`group/lights absolute z-20 flex items-center ${touch ? "gap-[14px]" : "gap-[8px]"} ${unified ? (touch ? "left-[20px] top-[18px]" : "left-[20px] top-[20px]") : touch ? "left-[14px] top-[13px]" : "left-[10px] top-[8.500px]"}`}
+      className={`group/lights absolute z-20 flex items-center ${touch ? "gap-[16px]" : "gap-[10px]"} ${unified ? (touch ? "left-[20px] top-[18px]" : "left-[18px] top-[19px]") : touch ? "left-[14px] top-[13px]" : "left-[10px] top-[7.500px]"}`}
     >
       {all.map(({ kind, label, color, rim, ink, run, off }) => (
         <button
@@ -304,7 +304,7 @@ function Lights({
           aria-label={label}
           disabled={off}
           onClick={run}
-          className={`relative grid place-items-center rounded-full before:absolute ${touch ? "size-[16px] before:-inset-x-[7px] before:-inset-y-[14px]" : "size-[12px] before:-inset-x-[4px] before:-inset-y-[7px]"}`}
+          className={`relative grid place-items-center rounded-full before:absolute ${touch ? "size-[16px] before:-inset-x-[8px] before:-inset-y-[14px]" : "size-[14px] before:-inset-x-[5px] before:-inset-y-[7px]"}`}
           style={
             off || !active
               ? { background: "var(--light-off)", boxShadow: "inset 0 0 0 0.5px var(--hairline-2)" }

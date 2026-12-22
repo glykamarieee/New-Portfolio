@@ -1,0 +1,15 @@
+const onMove = (e: PointerEvent) => {
+  const rect = el.getBoundingClientRect();
+  const dx = e.clientX - (rect.left + rect.width / 2);
+  const dy = e.clientY - (rect.top + rect.height / 2);
+  gsap.to(el, { x: dx * strength, y: dy * strength, duration: dur.fast, ease: ease.ui, overwrite: true });
+  if (inner) {
+    gsap.to(inner, { x: dx * strength * 0.5, y: dy * strength * 0.5, duration: dur.fast, ease: ease.ui, overwrite: true });
+  }
+};
+const onLeave = () => {
+  gsap.to([el, inner].filter(Boolean), { x: 0, y: 0, duration: dur.slow, ease: ease.spring, overwrite: true });
+};
+
+el.addEventListener("pointermove", onMove);
+el.addEventListener("pointerleave", onLeave);

@@ -205,7 +205,7 @@ export function Dock({ shell }: { shell: Shell }) {
             className="pointer-events-none absolute transition-[left] duration-200"
             style={{ left: centers[i] - max / 2, width: max, height: max, bottom: PAD_Y + FOOT, ["--grow" as string]: size / max, ["--tall" as string]: `${size}px` }}
           >
-            {i === split && <span className="absolute w-px bg-[var(--hairline-2)]" style={{ left: (max - size) / 2 - gap / 2 - DIVIDER / 2, height: size * 0.86, bottom: size * 0.07 }} />}
+            {i === split && <span className="absolute w-px bg-[var(--hairline-2)]" style={{ left: `calc((${max}px - var(--tall)) / 2 - ${(gap + DIVIDER) / 2}px)`, height: size * 0.86, bottom: size * 0.07 }} />}
             <button
               type="button"
               data-dock={item.key}

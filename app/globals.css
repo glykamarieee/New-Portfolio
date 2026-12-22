@@ -390,3 +390,30 @@ html[data-booted] [data-boot] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Selectable text laid over a drawn PDF page. pdf.js sets the custom sizes. */
+.pdf-text {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  color: transparent;
+  transform-origin: 0 0;
+  text-size-adjust: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.pdf-text :is(span, br) {
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  font-size: calc(var(--total-scale-factor) * var(--font-height, 0) * 1);
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1));
+}
+.pdf-text .markedContent {
+  display: contents;
+}
+.pdf-text ::selection {
+  background: rgb(10 99 224 / 0.28);
+}

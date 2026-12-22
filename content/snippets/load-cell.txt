@@ -1,0 +1,22 @@
+// Read HX711 as soon as a new sample is ready (~10 per second), without blocking.
+// One raw read per sample; a light filter smooths noise but jumps straight to
+// big changes (bottle placed/removed, refill) so there is no lag.
+if (scale.is_ready()) {
+  long r = scale.read();
+  if (r != 0 && r != -1) {
+    lastScaleReadMs = millis();
+    currentRawReading = r;
+    float factor = scale.get_scale();
+    float grams = (factor != 0.0f) ? (float)(r - scale.get_offset()) / factor : 0.0f;
+    if (lastScaleSuccessMs == 0 || fabs(grams - currentWeightGrams) > SNAP_GRAMS) {
+      currentWeightGrams = grams;
+    } else {
+      currentWeightGrams += (grams - currentWeightGrams) * SMOOTHING;
+    }
+    lastScaleSuccessMs = millis();
+    if (millis() - lastSerialLogMs >= 500) {
+      lastSerialLogMs = millis();
+      Serial.printf("[HX711] Weight: %.2f g (raw: %ld)\n", currentWeightGrams, currentRawReading);
+    }
+  }
+}

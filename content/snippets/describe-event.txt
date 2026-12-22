@@ -1,0 +1,21 @@
+/** Notification text for a new geofence_events row, by event_type. */
+function describeEvent(row: Record<string, unknown>) {
+  const name = childName(row.child_id);
+  const title = typeof row.title === "string" && row.title.trim() ? row.title.trim() : "";
+  const details = typeof row.details === "string" && row.details.trim() ? row.details.trim() : "";
+
+  switch (row.event_type) {
+    case "entry":
+      return { title: `${name} arrived`, body: title || details || `${name} entered a safe zone.` };
+    case "exit":
+      return { title: `${name} left a safe zone`, body: title || details || `${name} left a safe zone.` };
+    case "possible_anomaly":
+      return { title: "Unusual movement", body: details || title || `Check ${name}'s latest location.` };
+    case "watch_disconnected":
+      return { title: "Watch disconnected", body: details || `${name}'s watch stopped sending updates.` };
+    case "prolonged_inactivity":
+      return { title: "No movement for a while", body: details || `${name} hasn't moved for some time.` };
+    default:
+      return null;
+  }
+}

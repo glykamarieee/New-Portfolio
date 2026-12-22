@@ -121,6 +121,24 @@ export function CopyButton({ text, label = "Copy", done = "Copied", look = "plai
   );
 }
 
+/** The same, as a small icon for tight rows. */
+export function CopyIcon({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <ToolButton
+      glyph={copied ? "check" : "copy"}
+      label={copied ? "Copied" : label}
+      size={15}
+      onClick={async () => {
+        if (await copyText(text)) {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1800);
+        }
+      }}
+    />
+  );
+}
+
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (value: boolean) => void; label: string }) {
   return (
     <button

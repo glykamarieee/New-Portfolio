@@ -9,6 +9,11 @@ import type { AppId } from "@/lib/apps";
  * just before, when the pointer reaches its icon.
  */
 const load = {
+  finder: () => import("./finder"),
+  safari: () => import("./safari"),
+  mail: () => import("./mail"),
+  contacts: () => import("./contacts"),
+  preview: () => import("./preview"),
   about: () => import("./about"),
   info: () => import("./info"),
 } satisfies Partial<Record<AppId, () => Promise<{ default: ComponentType }>>>;

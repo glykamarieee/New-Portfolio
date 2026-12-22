@@ -1,0 +1,21 @@
+val magnitude = sqrt(x * x + y * y + z * z)
+
+val now = event.timestamp
+if (magnitude < config.peakAccelerationMs2) return
+
+val gap = now - lastPeakNs
+if (lastPeakNs != 0L && gap < ms(config.minPeakGapMs)) return
+
+if (lastPeakNs == 0L || gap > ms(config.maxPeakGapMs) || now - firstPeakNs > ms(config.windowMs)) {
+    peaks = 1
+    firstPeakNs = now
+} else {
+    peaks++
+}
+lastPeakNs = now
+
+if (peaks >= config.requiredPeaks) {
+    shakeSeenNs = now
+    peaks = 0
+    lastPeakNs = 0L
+}

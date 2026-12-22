@@ -1,0 +1,13 @@
+-- How far off this fix may be (a GPS fix: a few metres; Wi-Fi/cell: 100 m+).
+v_slack := least(greatest(coalesce(v_location.accuracy_meters, 0), 0), 150);
+
+v_distance := public.distance_meters(
+  v_location.latitude::double precision, v_location.longitude::double precision,
+  v_zone.latitude::double precision, v_zone.longitude::double precision
+);
+
+-- Inside now: stays inside until the point is clearly out (beyond its accuracy).
+v_inside := case
+  when v_previous = 'entry' then v_distance <= v_zone.radius_meters + v_slack
+  else v_distance <= v_zone.radius_meters
+end;

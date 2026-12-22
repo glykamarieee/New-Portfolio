@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { useSettings } from "./store/settings";
 
 export function useMedia(query: string): boolean {
@@ -91,4 +91,27 @@ export function useMounted(): boolean {
     () => true,
     () => false,
   );
+}
+
+/**
+ * Back and forward for an app that shows one page at a time. It follows
+ * `current`, so opening a page from anywhere else is remembered too.
+ */
+export function useTrail(current: string, show: (value: string) => void) {
+  const [trail, setTrail] = useState({ list: [current], at: 0 });
+  if (trail.list[trail.at] !== current) {
+    setTrail({ list: [...trail.list.slice(0, trail.at + 1), current], at: trail.at + 1 });
+  }
+  const step = (by: number) => {
+    const to = trail.list[trail.at + by];
+    if (to === undefined) return;
+    setTrail({ ...trail, at: trail.at + by });
+    show(to);
+  };
+  return {
+    canBack: trail.at > 0,
+    canForward: trail.at < trail.list.length - 1,
+    back: () => step(-1),
+    forward: () => step(1),
+  };
 }
