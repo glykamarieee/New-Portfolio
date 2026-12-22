@@ -324,6 +324,30 @@
   touch-action: none;
 }
 
+html[data-dragging] iframe {
+  pointer-events: none;
+}
+
+/* A project whose website is running right now. */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1fc15b;
+  animation: live 2.2s ease-out infinite;
+}
+@keyframes live {
+  0% { box-shadow: 0 0 0 0 rgb(31 193 91 / 0.55); }
+  70%, 100% { box-shadow: 0 0 0 7px rgb(31 193 91 / 0); }
+}
+.waking {
+  animation: waking 1.5s ease-in-out infinite alternate;
+}
+@keyframes waking {
+  from { transform: translateY(3px) rotate(-3deg); }
+  to { transform: translateY(-5px) rotate(3deg); }
+}
+
 /* "Don't Look": hovering lifts the lid. */
 .trash-eyes {
   transform: translateY(9px);
@@ -469,4 +493,31 @@ html[data-booted] [data-boot] {
   [data-simple] figure {
     break-inside: avoid;
   }
+}
+
+/* Folders open a little when you point at them, and what is inside looks out. */
+.folder-front,
+.folder-load,
+.folder-clap {
+  transform-box: fill-box;
+  transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.folder-front {
+  transform-origin: 50% 100%;
+}
+.folder-load {
+  transform: translateY(-4px);
+}
+.folder-clap {
+  transform: rotate(-9deg);
+  transform-origin: 0 100%;
+}
+:is(button, a):is(:hover, :focus-visible) .folder-front {
+  transform: scaleY(0.84) skewX(-5deg);
+}
+:is(button, a):is(:hover, :focus-visible) .folder-load {
+  transform: translateY(-12px);
+}
+:is(button, a):is(:hover, :focus-visible) .folder-clap {
+  transform: rotate(0deg);
 }

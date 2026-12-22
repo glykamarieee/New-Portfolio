@@ -13,6 +13,8 @@ export function track(
     const dy = e.clientY - start.clientY;
     if (!moved && Math.hypot(dx, dy) < slop) return;
     moved = true;
+    // A website inside a window would swallow the pointer, so it is switched off meanwhile.
+    document.documentElement.dataset.dragging = "1";
     move(dx, dy, e);
   };
   const onEnd = (e: PointerEvent) => {
@@ -20,6 +22,7 @@ export function track(
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onEnd);
     window.removeEventListener("pointercancel", onEnd);
+    delete document.documentElement.dataset.dragging;
     end?.(moved, e);
   };
   window.addEventListener("pointermove", onMove);

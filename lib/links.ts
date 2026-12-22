@@ -3,9 +3,11 @@
 export interface Params {
   project?: string;
   item?: string;
+  /** "live" shows a project's own website inside Safari. */
+  view?: string;
 }
 
-const KEYS = ["project", "item"] as const;
+const KEYS = ["project", "item", "view"] as const;
 const SAFE = /^[\w .\-/&']{1,80}$/;
 
 export function appPath(app: string, params: Params = {}): string {

@@ -89,7 +89,7 @@ export const projects: Project[] = [
         body: "On first start the board opens its own Wi-Fi setup page, so nobody needs a laptop to connect it. Calibration takes one object of known weight.",
       },
     ],
-    live: "",
+    live: "https://restocksense.onrender.com",
     code: "https://github.com/glykamarieee/RestockSense",
     video: "",
     images: [

@@ -14,7 +14,7 @@ import { useWindows } from "@/lib/store/windows";
 import { MENU_BAR } from "@/lib/windows/geometry";
 import { FileIcon, FolderIcon, TrashIcon } from "../icons/app-icons";
 
-const CELL = { w: 112, h: 104 };
+const CELL = { w: 128, h: 126 };
 
 interface DesktopItem {
   id: string;
@@ -31,7 +31,7 @@ const about: DesktopItem = {
   id: "folder:about",
   label: "About Me",
   kind: "folder",
-  icon: <FolderIcon size={66} emblem="person" />,
+  icon: <FolderIcon size={90} emblem="person" />,
   open: (from) => openApp("finder", { item: "about" }, from),
   more: [{ label: "Read the Bio", run: () => openApp("notes") }],
 };
@@ -39,7 +39,7 @@ const resume: DesktopItem = {
   id: "resume",
   label: "Resume.pdf",
   kind: "PDF document",
-  icon: <FileIcon size={62} tag="PDF" />,
+  icon: <FileIcon size={80} tag="PDF" />,
   open: (from) => openApp("preview", undefined, from),
   more: site.hasResume ? [{ label: "Download", run: () => window.open(site.profile.resume, "_blank") }] : undefined,
 };
@@ -47,7 +47,7 @@ const bin: DesktopItem = {
   id: "trash",
   label: "Don't Look",
   kind: "trash can",
-  icon: <TrashIcon size={64} peek />,
+  icon: <TrashIcon size={78} peek />,
   open: (from) => openApp("trash", undefined, from),
   more: [{ label: "Empty Trash…", run: () => openApp("trash", { item: "empty" }) }],
 };
@@ -55,9 +55,12 @@ const projects = site.projects.map<DesktopItem>((p) => ({
   id: `project:${p.slug}`,
   label: p.title || "[TODO] Project",
   kind: "project folder",
-  icon: <FolderIcon size={66} emblem={p.emblem} />,
+  icon: <FolderIcon size={90} emblem={p.emblem} />,
   open: (from) => openApp("safari", { project: p.slug }, from),
-  more: [{ label: "Show in Finder", run: () => openApp("finder", { item: `projects/${p.slug}` }) }, copyLink(appPath("safari", { project: p.slug }))],
+  more: [
+    ...(p.live ? [{ label: "Open Live Site", run: () => openApp("safari", { project: p.slug, view: "live" }) }] : []),
+    { label: "Show in Finder", run: () => openApp("finder", { item: `projects/${p.slug}` }) }, copyLink(appPath("safari", { project: p.slug })),
+  ],
 }));
 
 const items: DesktopItem[] = [about, ...(site.hasResume || SHOW_TODO ? [resume] : []), ...projects, bin];
@@ -72,7 +75,7 @@ function scatter(vw: number, vh: number, dock: number): Record<string, { x: numb
   if (portrait) {
     const count = projects.length;
     const pitch = count > 1 ? (vw - 72 - CELL.w) / (count - 1) : 0;
-    const top = vh * 0.585;
+    const top = vh * 0.56;
     projects.forEach((p, i) => (spots[p.id] = { x: 36 + i * pitch, y: top + (i % 2) * 64 + wobble[i % 8] }));
     spots[about.id] = { x: 44, y: Math.min(floor, top + 214) };
     spots[resume.id] = { x: 172, y: Math.min(floor, top + 226) };
@@ -81,14 +84,14 @@ function scatter(vw: number, vh: number, dock: number): Record<string, { x: numb
     const spread = Math.max(84, Math.min(250, (vw - word) / 2 - 52 - CELL.w));
     const top = Math.min(174, vh * 0.2);
     const room = floor - 116 - top;
-    const step = projects.length > 1 ? Math.min(94, room / (projects.length - 1)) : 0;
+    const step = projects.length > 1 ? Math.min(106, room / (projects.length - 1)) : 0;
     projects.forEach((p, i) => {
       const inner = i % 2 === 0;
       spots[p.id] = { x: vw - CELL.w - 26 - spread * (inner ? 0.86 : 0.14) - wobble[i % 8], y: top + i * step };
     });
     const under = Math.min(336, vh * 0.42);
-    spots[about.id] = { x: 34, y: Math.min(under, floor - 112) };
-    spots[resume.id] = { x: 48, y: Math.min(under + 116, floor) };
+    spots[about.id] = { x: 34, y: Math.min(under, floor - 134) };
+    spots[resume.id] = { x: 48, y: Math.min(under + 134, floor) };
   }
   spots[bin.id] = { x: vw - CELL.w - 40, y: floor };
   return spots;
@@ -304,7 +307,7 @@ export function DesktopIcons({ shell }: { shell: Shell }) {
                 transition={calm || !ready ? { duration: 0.2 } : { type: "spring", stiffness: 260, damping: 22, delay: 0.1 + i * 0.028 }}
               >
                 <span className={`rounded-[9px] p-[3px] ${chosen ? "bg-fill-2 shadow-[inset_0_0_0_0.5px_var(--hairline-2)]" : ""}`}>{item.icon}</span>
-                <span className={`mt-[3px] line-clamp-2 max-w-[112px] rounded-[4px] text-center px-[6px] text-xs font-medium ${chosen ? "bg-accent text-white" : "bg-[color-mix(in_srgb,var(--paper)_72%,transparent)]"}`}>
+                <span className={`mt-[3px] line-clamp-2 max-w-[124px] rounded-[4px] text-center px-[6px] text-xs font-medium ${chosen ? "bg-accent text-white" : "bg-[color-mix(in_srgb,var(--paper)_72%,transparent)]"}`}>
                   {item.label}
                 </span>
               </motion.span>

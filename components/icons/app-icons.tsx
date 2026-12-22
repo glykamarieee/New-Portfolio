@@ -2,46 +2,57 @@ import type { ReactNode } from "react";
 import type { AppId } from "@/lib/apps";
 
 /**
- * The app icons. Drawn for this site as one set: the same rounded square, light
- * from above, one object per tile and a short shadow under it.
+ * The app icons, drawn for this site in the style of the current Mac icons:
+ * a rounder tile, one plain object, light from above and a bright glass edge.
+ * VS Code is the exception. It uses Microsoft's own logo file, unchanged.
  * Everything sits on a 100-unit canvas.
  */
 
 const TILE =
-  "M62.74 0c13.3155 0 19.9732 0 25.0224 2.6734a23 23 0 0 1 9.5642 9.5642c2.6734 5.0492 2.6734 11.7069 2.6734 25.0224L100 62.74c0 13.3155 0 19.9732-2.6734 25.0224a23 23 0 0 1-9.5642 9.5642c-5.0492 2.6734-11.7069 2.6734-25.0224 2.6734L37.26 100c-13.3155 0-19.9732 0-25.0224-2.6734a23 23 0 0 1-9.5642-9.5642c-2.6734-5.0492-2.6734-11.7069-2.6734-25.0224L0 37.26c0-13.3155 0-19.9732 2.6734-25.0224a23 23 0 0 1 9.5642-9.5642c5.0492-2.6734 11.7069-2.6734 25.0224-2.6734Z";
+  "M56.8 0c15.1214 0 22.6821 0 28.4577 2.9428a27 27 0 0 1 11.7994 11.7994c2.9428 5.7756 2.9428 13.3363 2.9428 28.4577L100 56.8c0 15.1214 0 22.6821-2.9428 28.4577a27 27 0 0 1-11.7994 11.7994c-5.7756 2.9428-13.3363 2.9428-28.4577 2.9428L43.2 100c-15.1214 0-22.6821 0-28.4577-2.9428a27 27 0 0 1-11.7994-11.7994c-2.9428-5.7756-2.9428-13.3363-2.9428-28.4577L0 43.2c0-15.1214 0-22.6821 2.9428-28.4577a27 27 0 0 1 11.7994-11.7994c5.7756-2.9428 13.3363-2.9428 28.4577-2.9428Z";
 
 const bases = {
-  finder: ["#86cdfb", "#2b7ae0"],
-  launchpad: ["#f7f8f9", "#cbd0d8"],
-  safari: ["#45acf6", "#1454cb"],
-  messages: ["#63e077", "#1ca73c"],
-  mail: ["#5fbaff", "#1763df"],
-  findmy: ["#e4f3d9", "#bcdfae"],
-  photos: ["#ffffff", "#e4e8ed"],
-  facetime: ["#3fd1ae", "#0b7e68"],
-  calendar: ["#ffffff", "#eceef1"],
-  contacts: ["#e6bd8e", "#b47c49"],
-  notes: ["#fffdf6", "#f0e8d2"],
-  reminders: ["#ffffff", "#e8ebef"],
-  wallet: ["#444851", "#17191d"],
-  appstore: ["#fff4df", "#eed3a4"],
-  activity: ["#343a43", "#13161a"],
-  terminal: ["#45484e", "#111215"],
-  preview: ["#d5e9fc", "#8db9e6"],
-  settings: ["#eceef1", "#a5abb5"],
-  vscode: ["#2f86dc", "#113a78"],
-  premiere: ["#54309a", "#1d0f3d"],
+  finder: ["#1fd0ff", "#0a8dff"],
+  launchpad: ["#ffffff", "#e6e8ee"],
+  safari: ["#ffffff", "#e6e9ef"],
+  messages: ["#66f57d", "#1ccc3b"],
+  mail: ["#2db2ff", "#0a72fb"],
+  findmy: ["#f6f7f9", "#d6dae1"],
+  photos: ["#ffffff", "#eceef2"],
+  facetime: ["#66f57d", "#1ccc3b"],
+  calendar: ["#ffffff", "#eceef2"],
+  contacts: ["#efe5d5", "#cbbca3"],
+  notes: ["#ffffff", "#ededf0"],
+  reminders: ["#ffffff", "#ebedf1"],
+  wallet: ["#3d3f45", "#0c0c0e"],
+  appstore: ["#23b4ff", "#185df0"],
+  activity: ["#30333a", "#070809"],
+  terminal: ["#3f4147", "#0b0b0d"],
+  preview: ["#ffffff", "#e2e6ec"],
+  settings: ["#e4e6ea", "#989da7"],
+  vscode: ["#ffffff", "#e8ecf2"],
+  premiere: ["#0b0b73", "#00004b"],
   trash: ["#eceef1", "#b9bfc8"],
-  stickies: ["#fbfbfa", "#dcdfe4"],
-  weather: ["#74c1fa", "#2870d4"],
-  clock: ["#363a41", "#0e0f11"],
-  calculator: ["#565b64", "#25282d"],
-  books: ["#ffa94a", "#e9621a"],
+  stickies: ["#ffffff", "#e5e8ed"],
+  weather: ["#46b0ff", "#0b67ee"],
+  clock: ["#ffffff", "#e6e8ec"],
+  calculator: ["#f1f2f5", "#c6cad2"],
+  books: ["#ffb145", "#ff7a0f"],
   github: ["#363d47", "#12151a"],
   game: ["#ff7a63", "#cf2b2f"],
   about: ["#363a42", "#101114"],
   info: ["#eceef1", "#b9bfc8"],
 } satisfies Record<AppId, [string, string]>;
+
+/** Folder colors: front top, front bottom, back top, back bottom. */
+const tints = {
+  blue: ["#93d6ff", "#4ba5f6", "#3d93ea", "#2569ba"],
+  slate: ["#b3c1d3", "#73869f", "#66788f", "#44546b"],
+  green: ["#96e3ab", "#3db26a", "#349b5b", "#1d6f3f"],
+  amber: ["#ffd884", "#f2a032", "#da8a22", "#a45f0f"],
+  ink: ["#757c89", "#3c424c", "#363b45", "#1d2128"],
+  rose: ["#ffbcae", "#ee7260", "#d9604e", "#a53b2c"],
+} satisfies Record<string, [string, string, string, string]>;
 
 /** Shared paints. Rendered once at the root of the page. */
 export function IconDefs() {
@@ -58,10 +69,10 @@ export function IconDefs() {
           </linearGradient>
         ))}
         <linearGradient id="ico-rim" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fff" stopOpacity=".62" />
-          <stop offset=".3" stopColor="#fff" stopOpacity=".12" />
-          <stop offset=".72" stopColor="#000" stopOpacity=".04" />
-          <stop offset="1" stopColor="#000" stopOpacity=".2" />
+          <stop stopColor="#fff" stopOpacity=".85" />
+          <stop offset=".24" stopColor="#fff" stopOpacity=".22" />
+          <stop offset=".7" stopColor="#fff" stopOpacity=".08" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".38" />
         </linearGradient>
         <linearGradient id="ico-white" x1="0" y1="0" x2="0" y2="1">
           <stop stopColor="#fff" />
@@ -72,21 +83,33 @@ export function IconDefs() {
           <stop offset="1" stopColor="#3b414a" />
         </linearGradient>
         <linearGradient id="ico-red" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#ff6a5c" />
+          <stop stopColor="#ff5b50" />
           <stop offset="1" stopColor="#e23a30" />
         </linearGradient>
         <linearGradient id="ico-gold" x1="0" y1="0" x2="0" y2="1">
           <stop stopColor="#ffdf63" />
           <stop offset="1" stopColor="#f4b41b" />
         </linearGradient>
-        <linearGradient id="ico-folder" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#8ed0fb" />
-          <stop offset="1" stopColor="#4a9ff0" />
+        <linearGradient id="ico-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#22b0fb" />
+          <stop offset="1" stopColor="#0a63ea" />
         </linearGradient>
-        <linearGradient id="ico-folder-back" x1="0" y1="0" x2="0" y2="1">
-          <stop stopColor="#4a9ceb" />
-          <stop offset="1" stopColor="#2c78cf" />
+        <linearGradient id="ico-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#59b8ff" />
+          <stop offset="1" stopColor="#d3f0ff" />
         </linearGradient>
+        {Object.entries(tints).map(([id, [top, bottom, backTop, backBottom]]) => (
+          <g key={id}>
+            <linearGradient id={`ico-front-${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor={top} />
+              <stop offset="1" stopColor={bottom} />
+            </linearGradient>
+            <linearGradient id={`ico-back-${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor={backTop} />
+              <stop offset="1" stopColor={backBottom} />
+            </linearGradient>
+          </g>
+        ))}
         <linearGradient id="ico-can" x1="0" y1="0" x2="1" y2="0">
           <stop stopColor="#c3c8d0" />
           <stop offset=".28" stopColor="#f4f5f7" />
@@ -109,289 +132,208 @@ const spoke = (angle: number, from: number, to: number) => {
   return `M${a} ${b}L${c} ${d}`;
 };
 
-const gear = (() => {
-  const teeth = 12;
-  let d = "";
-  for (let i = 0; i < teeth; i++) {
-    const step = 360 / teeth;
-    const mid = i * step;
-    for (const [angle, radius] of [
-      [mid - step * 0.33, 28.5],
-      [mid - step * 0.2, 35],
-      [mid + step * 0.2, 35],
-      [mid + step * 0.33, 28.5],
-    ]) {
-      const [x, y] = at(angle, radius);
-      d += `${d ? "L" : "M"}${x} ${y}`;
-    }
-  }
-  return `${d}Z`;
-})();
-
-const compass = {
-  major: range(4).map((i) => spoke(i * 90, 30, 37)).join(""),
-  minor: range(24).filter((i) => i % 6).map((i) => spoke(i * 15, 33.5, 37)).join(""),
+/** A toothed ring with a round hole. */
+const cog = (teeth: number, out: number, root: number, hole: number) => {
+  const step = 360 / teeth;
+  const points = range(teeth).flatMap((i) => [[-0.34, root], [-0.2, out], [0.2, out], [0.34, root]].map(([turn, r]) => at((i + turn) * step, r).join(" ")));
+  return `M${points.join("L")}ZM${50 - hole} 50a${hole} ${hole} 0 1 0 ${hole * 2} 0a${hole} ${hole} 0 1 0 ${-hole * 2} 0Z`;
 };
+
+const BUBBLE =
+  "M50 18c20.2 0 36.5 13.4 36.5 30S70.2 78 50 78c-6 0-11.6-1.2-16.5-3.3C29.5 77.5 24 79.3 18.5 78.8c-1.4-.1-1.8-1.5-.9-2.5 2.8-3 4.3-6.3 4.5-9.9C16.6 61.4 13.5 55 13.5 48 13.5 31.4 29.8 18 50 18Z";
+const PETALS = ["#ff9f1c", "#f4d321", "#93d32c", "#2dbf77", "#2ba6f7", "#7b6df2", "#d950b6", "#ff4d4d"];
 
 const art: Partial<Record<AppId, ReactNode>> = {
   finder: (
     <>
-      <path d="M18 36a6 6 0 0 1 6-6h16a6 6 0 0 1 4.2 1.7l4 3.7a6 6 0 0 0 4.1 1.6H76a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6Z" fill="#0b4a9e" opacity=".22" transform="translate(0 2.5)" />
-      <path d="M18 34a6 6 0 0 1 6-6h16a6 6 0 0 1 4.2 1.7l4 3.7a6 6 0 0 0 4.1 1.6H76a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6Z" fill="#c4e1fb" />
-      <rect x="18" y="40.5" width="64" height="35" rx="6.5" fill="url(#ico-white)" />
-      <path d="M39.5 50v6.5M60.5 50v6.5" stroke="#1c5fb8" strokeWidth="4.6" strokeLinecap="round" />
-      <path d="M37.5 63.5c6.5 5.4 18.5 5.4 25 0" stroke="#1c5fb8" strokeWidth="3.8" strokeLinecap="round" fill="none" />
+      <path d="M59 8h15.5C85 8 92 15 92 25.5v49C92 85 85 92 74.5 92H59c-4.2-9.5-7-20.5-8.2-33.5h-7.4c-2.3 0-3.7-1.9-3-4.2C44 37.5 48 20 55.5 10.5 56.6 8.9 57.6 8 59 8Z" fill="url(#ico-white)" stroke="#0a6fd6" strokeOpacity=".35" strokeWidth="1.2" />
+      <path d="M27.6 32.5v7M68.4 32.5v7" stroke="#10151d" strokeWidth="4.4" strokeLinecap="round" />
+      <path d="M22 67.5c15 13.4 38 13.4 53 0" stroke="#10151d" strokeWidth="4" strokeLinecap="round" fill="none" />
     </>
   ),
   launchpad: (
     <>
-      {["#ff6b5e", "#ffb02e", "#3ecf63", "#3aa0f7", "#8e6bf0", "#f06fb1", "#2fbfc4", "#6f7782", "#f58a3c"].map((fill, i) => {
-        const x = 18.5 + (i % 3) * 22;
-        const y = 18.5 + Math.floor(i / 3) * 22;
-        return (
-          <g key={fill}>
-            <rect x={x} y={y + 1.6} width="19" height="19" rx="5.6" fill="#3d4652" opacity=".2" />
-            <rect x={x} y={y} width="19" height="19" rx="5.6" fill={fill} />
-          </g>
-        );
-      })}
+      <rect x="14" y="16" width="72" height="15.5" rx="7.75" fill="#d9dde4" />
+      <circle cx="23" cy="23" r="3.2" fill="none" stroke="#7c828d" strokeWidth="1.8" />
+      <path d="m25.4 25.4 2.6 2.6M33 23.75h20" stroke="#7c828d" strokeWidth="1.8" strokeLinecap="round" />
+      {["#159bff", "#2fcf57", "#ff3b62", "#ff9a0a", "#a855e8", "#8a8f99"].map((fill, i) => (
+        <rect key={fill} x={14 + (i % 3) * 26} y={38 + Math.floor(i / 3) * 25} width="20" height="20" rx="6.6" fill={fill} />
+      ))}
     </>
   ),
   safari: (
     <>
-      <path d={compass.minor} stroke="#fff" strokeOpacity=".62" strokeWidth="1.5" strokeLinecap="round" />
-      <path d={compass.major} stroke="#fff" strokeWidth="2.8" strokeLinecap="round" />
-      <g transform="rotate(42 50 50)">
-        <path d="M50 20.5 57.5 50h-15ZM50 79.5 57.5 50h-15Z" fill="#06276a" opacity=".28" transform="translate(1.5 1.5)" />
-        <path d="M50 20.5 57.5 50h-15Z" fill="#ff705c" />
-        <path d="M50 79.5 57.5 50h-15Z" fill="#fff" />
-        <path d="M50 20.5 57.5 50H50Z" fill="#7a1408" opacity=".24" />
-        <path d="M50 79.5 57.5 50H50Z" fill="#1b3f80" opacity=".18" />
+      <circle cx="50" cy="51.4" r="40.5" fill="#0b3f94" opacity=".16" />
+      <circle cx="50" cy="50" r="40.5" fill="url(#ico-sea)" />
+      <path d={range(60).filter((i) => i % 5).map((i) => spoke(i * 6, 34, 37)).join("")} stroke="#fff" strokeOpacity=".75" strokeWidth="1" strokeLinecap="round" />
+      <path d={range(12).map((i) => spoke(i * 30, 32, 37)).join("")} stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
+      <g transform="rotate(45 50 50)">
+        <path d="M50 18 56 50H44ZM50 82 56 50H44Z" fill="#06285f" opacity=".3" transform="translate(1.6 1.2)" />
+        <path d="M50 18 56 50H44Z" fill="#ff453a" />
+        <path d="M50 82 56 50H44Z" fill="#fff" />
+        <path d="M50 18 56 50h-6Z" fill="#7a0c06" opacity=".22" />
+        <path d="M50 82 56 50h-6Z" fill="#24508f" opacity=".2" />
       </g>
-      <circle cx="50" cy="50" r="2.7" fill="#1454cb" />
     </>
   ),
   messages: (
     <>
-      <path d="M50 21.5c18 0 32.5 11.5 32.5 25.7S68 72.9 50 72.9c-3 0-6-.3-8.8-.9-3.5 3-8.4 5.7-14.6 6.4 2.7-3 4.1-6.4 4.3-9.6-8.3-4.6-13.4-12.6-13.4-21.6C17.5 33 32 21.5 50 21.5Z" fill="#0b6b22" opacity=".25" transform="translate(0 2.4)" />
-      <path d="M50 21.5c18 0 32.5 11.5 32.5 25.7S68 72.9 50 72.9c-3 0-6-.3-8.8-.9-3.5 3-8.4 5.7-14.6 6.4 2.7-3 4.1-6.4 4.3-9.6-8.3-4.6-13.4-12.6-13.4-21.6C17.5 33 32 21.5 50 21.5Z" fill="url(#ico-white)" />
-      <path d="M50 32.5c2 10 4.8 12.8 14.8 14.8-10 2-12.8 4.8-14.8 14.8-2-10-4.8-12.8-14.8-14.8 10-2 12.8-4.8 14.8-14.8Z" fill="#1fab40" />
+      <path d={BUBBLE} fill="#0a7a22" opacity=".25" transform="translate(0 2.2)" />
+      <path d={BUBBLE} fill="url(#ico-white)" />
     </>
   ),
   mail: (
     <>
-      <rect x="16" y="30.5" width="68" height="45" rx="7" fill="#0a3b92" opacity=".26" />
-      <rect x="16" y="28" width="68" height="45" rx="7" fill="url(#ico-white)" />
-      <rect x="18.5" y="30.5" width="63" height="40" rx="4.8" fill="none" stroke="#ef5a4c" strokeWidth="3.4" strokeDasharray="6.3 13" />
-      <rect x="18.5" y="30.5" width="63" height="40" rx="4.8" fill="none" stroke="#2f7fe6" strokeWidth="3.4" strokeDasharray="6.3 13" strokeDashoffset="-9.6" />
-      <path d="m24.5 36.5 21.3 17a6.8 6.8 0 0 0 8.4 0l21.3-17" fill="none" stroke="#9fb1c9" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="12.5" y="27.4" width="75" height="50" rx="9" fill="#063f9c" opacity=".26" />
+      <rect x="12.5" y="25" width="75" height="50" rx="9" fill="url(#ico-white)" />
+      <path d="M16 71.8 39.5 49M84 71.8 60.5 49" stroke="#8cc6ff" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M15 29.2 43 55.6a10.2 10.2 0 0 0 14 0l28-26.4" stroke="#4fa9ff" strokeWidth="2.8" strokeLinecap="round" fill="none" />
     </>
   ),
   findmy: (
     <>
-      <path d="M0 62c18-6 22 8 36 10s16 14 18 28H0Z" fill="#8fcaf2" />
-      <path d="M-4 30 42 41l24-46M42 41l14 26 50-12M56 67l6 40" stroke="#fff" strokeWidth="7" fill="none" strokeLinejoin="round" />
-      <path d="M70 32 106 24" stroke="#fff" strokeWidth="4.5" />
-      <circle cx="51" cy="50" r="25" fill="#2475e0" opacity=".2" />
-      <circle cx="51" cy="52" r="13" fill="#123e78" opacity=".24" />
-      <circle cx="51" cy="50" r="13" fill="#fff" />
-      <circle cx="51" cy="50" r="8.8" fill="#2475e0" />
+      <circle cx="50" cy="51.4" r="40" fill="#12461f" opacity=".16" />
+      <circle cx="50" cy="50" r="40" fill="#2fc653" />
+      <circle cx="50" cy="50" r="26.5" fill="#64e27f" />
+      <path d="M50 50 30 15.4a40 40 0 0 1 40 0Z" fill="#0d8fd8" opacity=".82" />
+      <circle cx="50" cy="51.2" r="12.6" fill="#0c3d1c" opacity=".22" />
+      <circle cx="50" cy="50" r="12.6" fill="#fff" />
+      <circle cx="50" cy="50" r="8.4" fill="#0a84ff" />
     </>
   ),
   photos: (
-    <>
-      <g transform="rotate(-12 50 50)">
-        <rect x="19" y="24" width="54" height="47" rx="4.5" fill="#fff" stroke="#c5ccd5" strokeWidth="1.2" />
-        <rect x="23.5" y="28.5" width="45" height="34" rx="2" fill="#f6a043" />
-        <circle cx="35" cy="40" r="6" fill="#ffe3a8" />
-      </g>
-      <g transform="rotate(6 52 54)">
-        <rect x="27" y="33" width="54" height="47" rx="4.5" fill="#4b5563" opacity=".2" />
-        <rect x="27" y="31" width="54" height="47" rx="4.5" fill="#fff" stroke="#c5ccd5" strokeWidth="1.2" />
-        <rect x="31.5" y="35.5" width="45" height="34" rx="2" fill="#7fcaf6" />
-        <circle cx="66" cy="45" r="4.8" fill="#fff6c9" />
-        <path d="M31.5 69.5V62l13-13.5 10 10.5 6-5.5 16 14v2Z" fill="#2c9a5c" />
-        <path d="m44.5 48.5 10 10.5-7 10.5h-16V62Z" fill="#46b876" />
-      </g>
-    </>
+    <g style={{ isolation: "isolate" }}>
+      {PETALS.map((fill, i) => (
+        <rect key={fill} x="39.2" y="9.5" width="21.6" height="35.5" rx="10.8" fill={fill} opacity=".9" transform={`rotate(${i * 45} 50 50)`} style={{ mixBlendMode: "multiply" }} />
+      ))}
+    </g>
   ),
   facetime: (
     <>
-      <path d="M26 33.5h28a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9H26a9 9 0 0 1-9-9v-18a9 9 0 0 1 9-9ZM67 48l12.2-8.2a2.6 2.6 0 0 1 4 2.2v19a2.6 2.6 0 0 1-4 2.2L67 55Z" fill="#06493c" opacity=".28" transform="translate(0 2.4)" />
-      <path d="M26 31.5h28a9 9 0 0 1 9 9v19a9 9 0 0 1-9 9H26a9 9 0 0 1-9-9v-19a9 9 0 0 1 9-9Z" fill="url(#ico-white)" />
-      <path d="m67 46.5 12.2-8.2a2.6 2.6 0 0 1 4 2.2v19a2.6 2.6 0 0 1-4 2.2L67 53.5Z" fill="url(#ico-white)" />
-      <circle cx="27.5" cy="41.5" r="3.7" fill="#ef5a4c" />
+      <path d="M26 32h27a11 11 0 0 1 11 11v18a11 11 0 0 1-11 11H26a11 11 0 0 1-11-11V43a11 11 0 0 1 11-11Z" fill="#0a7a22" opacity=".24" />
+      <rect x="15" y="29.8" width="49" height="40.4" rx="11.5" fill="url(#ico-white)" />
+      <path d="M68 44.8 80.2 35.4a3.7 3.7 0 0 1 6 2.9v23.4a3.7 3.7 0 0 1-6 2.9L68 55.2Z" fill="url(#ico-white)" />
     </>
   ),
   contacts: (
     <>
-      <path d="M0 0h11v100H0Z" fill="#7d4f24" opacity=".32" />
-      {["#ef5a4c", "#ffc53d", "#3aa0f7"].map((fill, i) => (
-        <path key={fill} d={`M100 ${19 + i * 23}v15H92a3.5 3.5 0 0 1-3.5-3.5v-8A3.5 3.5 0 0 1 92 ${19 + i * 23}Z`} fill={fill} />
+      {["#19bfe6", "#ff9a0a", "#2fcf57"].map((fill, i) => (
+        <path key={fill} d={`M100 ${20 + i * 21.5}v16.5h-6.5a4 4 0 0 1-4-4v-8.5a4 4 0 0 1 4-4Z`} fill={fill} />
       ))}
-      <circle cx="51" cy="52" r="26" fill="#6c4319" opacity=".28" />
-      <circle cx="51" cy="50" r="26" fill="#fff5e6" />
-      <circle cx="51" cy="42.5" r="8.8" fill="#8a5a2e" />
-      <path d="M33.2 68.9C34.5 59.5 41.6 55 51 55s16.5 4.5 17.8 13.9a26 26 0 0 1-35.6 0Z" fill="#8a5a2e" />
+      <circle cx="47" cy="51.4" r="30" fill="#4e3d22" opacity=".2" />
+      <circle cx="47" cy="50" r="30" fill="#8c8071" />
+      <circle cx="47" cy="41.5" r="10.4" fill="#fff" />
+      <path d="M26.6 72c1.8-11 9.8-16.4 20.4-16.4S65.6 61 67.4 72a30 30 0 0 1-40.8 0Z" fill="#fff" />
     </>
   ),
   notes: (
     <>
-      <path d="M0 0h100v27H0Z" fill="url(#ico-gold)" />
-      <path d="M0 27h100v1.6H0Z" fill="#a87a06" opacity=".35" />
-      <path d="M17 45h50M17 58h38M17 71h28" stroke="#cbbf9c" strokeWidth="3.6" strokeLinecap="round" />
-      <g transform="translate(65 56) rotate(40)">
-        <path d="M-6-34h12v46L0 26l-6-14Z" fill="#4a3f1c" opacity=".2" transform="translate(2 2)" />
-        <path d="M-6-28h12v40H-6Z" fill="#3b8ff0" />
-        <path d="M-6-28h4v40h-4Z" fill="#fff" opacity=".28" />
-        <path d="M-6-33a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3H-6Z" fill="#ff8b80" />
-        <path d="M-6-31H6v4H-6Z" fill="#ccd3db" />
-        <path d="M-6 12H6L0 26Z" fill="#f4d3a3" />
-        <path d="M-2.3 20.7h4.6L0 26Z" fill="#23262b" />
-      </g>
+      <path d="M0 0h100v26H0Z" fill="url(#ico-gold)" />
+      <path d="M7 34h88" stroke="#a7abb3" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="0 6.6" />
+      <path d="M17 53h66M17 70h44" stroke="#c3c7ce" strokeWidth="4.4" strokeLinecap="round" />
     </>
   ),
   reminders: (
     <>
-      {[
-        ["#2f86ee", 29, 78, true],
-        ["#f29425", 50, 70, true],
-        ["#22ab4c", 71, 75, false],
-      ].map(([color, y, end, done]) => (
-        <g key={String(y)}>
-          <circle cx="26" cy={Number(y)} r="7" fill={done ? String(color) : "none"} stroke={String(color)} strokeWidth="2.8" />
-          {done && <path d={`m22.7 ${Number(y) + 0.3} 2.5 2.6 4.6-5.2`} stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />}
-          <path d={`M42 ${y}H${end}`} stroke={done ? "#cdd3db" : "#8d95a1"} strokeWidth="5" strokeLinecap="round" />
+      {[["#0a84ff", 25.5, 80], ["#ff3b30", 50, 70], ["#ff9500", 74.5, 76]].map(([color, y, end]) => (
+        <g key={String(color)}>
+          <circle cx="24.5" cy={Number(y)} r="7" fill="none" stroke={String(color)} strokeWidth="4.6" />
+          <path d={`M42 ${y}H${end}`} stroke="#c3c7ce" strokeWidth="4.6" strokeLinecap="round" />
         </g>
       ))}
     </>
   ),
   wallet: (
     <>
-      <rect x="24" y="24" width="52" height="58" rx="6" fill="#3aa0f7" transform="rotate(-13 50 80)" />
-      <rect x="24" y="24" width="52" height="58" rx="6" fill="#ffc53d" transform="rotate(11 50 80)" />
-      <rect x="24" y="27" width="52" height="58" rx="6" fill="#000" opacity=".3" />
-      <rect x="24" y="24" width="52" height="58" rx="6" fill="url(#ico-white)" />
-      <path d="M32 71h36M37 77h26" stroke="#bcc6d3" strokeWidth="3" strokeLinecap="round" />
-      <path d="m42 50-3 14 11-5 11 5-3-14Z" fill="#c9342b" />
-      <circle cx="50" cy="43" r="12.5" fill="#ef5a4c" />
-      <path d="m50 35.5 2.3 4.8 5.2.7-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.7Z" fill="#fff" />
+      {["#2c9dff", "#ffb52e", "#35d05f", "#ff5a5f"].map((fill, i) => (
+        <rect key={fill} x="15" y={19 + i * 9.5} width="70" height="46" rx="8" fill={fill} stroke="#000" strokeOpacity=".22" strokeWidth="1" />
+      ))}
+      <path d="M15 57h19.5c3.3 0 5 1.7 6.2 4.6 1.5 3.7 4.9 6 9.3 6s7.8-2.3 9.3-6c1.2-2.9 2.9-4.6 6.2-4.6H85v16a9 9 0 0 1-9 9H24a9 9 0 0 1-9-9Z" fill="#e5e7eb" />
+      <path d="M15.8 58h18.7c2.9 0 4.3 1.5 5.3 4 1.7 4.2 5.5 6.7 10.2 6.7s8.5-2.5 10.2-6.7c1-2.5 2.4-4 5.3-4h18.7" stroke="#fff" strokeWidth="1.4" fill="none" />
     </>
   ),
   appstore: (
-    <>
-      <path d="M20 44h60v38a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4Z" fill="#a4662f" />
-      <path d="M25.5 51H53v21H25.5Z" fill="#a9d9f5" />
-      <path d="M25.5 51H53L36 72H25.5Z" fill="#fff" opacity=".42" />
-      <path d="M59 51h16v35H59Z" fill="#7b4519" />
-      <circle cx="71" cy="69" r="1.9" fill="#ffd46b" />
-      <path d="M13 28h74v18a6.17 6.17 0 0 1-12.33 0 6.17 6.17 0 0 1-12.33 0 6.17 6.17 0 0 1-12.34 0 6.17 6.17 0 0 1-12.33 0 6.17 6.17 0 0 1-12.33 0A6.17 6.17 0 0 1 13 46Z" fill="#5a3413" opacity=".26" transform="translate(0 2.2)" />
-      {range(6).map((i) => {
-        const x = 13 + i * 12.33;
-        return (
-          <path
-            key={i}
-            d={`M${20 + i * 10} 17h10L${x + 12.33} 30v15a6.17 6.17 0 0 1-12.33 0V30Z`}
-            fill={i % 2 ? "#fff" : "#ee5745"}
-          />
-        );
-      })}
-      <path d="M13 30h74" stroke="#000" strokeOpacity=".1" strokeWidth="1.5" />
-    </>
+    <g strokeLinecap="round" strokeWidth="9.6" fill="none">
+      <g stroke="#06359c" opacity=".2" transform="translate(0 2)"><path d="M56.5 21.5 28 71M43.5 21.5 72 71M17.5 60.5h65" /></g>
+      <path d="M17.5 60.5h65" stroke="#d7ebff" />
+      <path d="M43.5 21.5 72 71" stroke="#fff" strokeOpacity=".88" />
+      <path d="M56.5 21.5 28 71" stroke="#fff" />
+    </g>
   ),
   activity: (
     <>
-      <path d="M0 25h100M0 50h100M0 75h100M25 0v100M50 0v100M75 0v100" stroke="#fff" strokeOpacity=".075" strokeWidth="1.5" />
-      <path d="M10 55h19l7-17 10.5 36L57 25l8.5 30H90" stroke="#4fe57f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M0 25h100M0 50h100M0 75h100M25 0v100M50 0v100M75 0v100" stroke="#fff" strokeOpacity=".09" strokeWidth="1.3" />
+      <path d="M8 55h20l7-18 10.5 38L57 23l8.5 32H92" stroke="#3ff07a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </>
   ),
   terminal: (
-    <>
-      <path d="m23 33 17 15.5L23 64" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M49 65.5h27" stroke="#62e07b" strokeWidth="7" strokeLinecap="round" />
-    </>
+    <path d="m19 25 13.5 10.5L19 46M39 47h19" stroke="#fff" strokeWidth="5.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
   ),
   preview: (
     <>
-      <g transform="rotate(-5 46 48)">
-        <rect x="21" y="17" width="49" height="64" rx="4.5" fill="#1d4a7c" opacity=".24" />
-        <rect x="21" y="14.5" width="49" height="64" rx="4.5" fill="url(#ico-white)" />
-        <path d="M29 26h17" stroke="#2f7fe6" strokeWidth="4.6" strokeLinecap="round" />
-        <path d="M29 37h33M29 45h33M29 53h26M29 61h30" stroke="#b9c5d4" strokeWidth="3" strokeLinecap="round" />
-      </g>
-      <path d="m76 73 10.5 11" stroke="#2d333b" strokeWidth="8" strokeLinecap="round" />
-      <circle cx="65" cy="61" r="15.5" fill="#eaf5ff" opacity=".82" />
-      <circle cx="65" cy="61" r="15.5" fill="none" stroke="#4c5560" strokeWidth="5" />
-      <path d="M56.5 57.5a9.5 9.5 0 0 1 6-5" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+      <rect x="13" y="13" width="74" height="74" rx="17" fill="url(#ico-sky)" />
+      <circle cx="34" cy="33" r="8" fill="#fff3b0" />
+      <path d="M13 66 33 46l15 15 15-19 24 25v3a17 17 0 0 1-17 17H30a17 17 0 0 1-17-17Z" fill="#37b57c" />
+      <path d="M13 72c14-8 26 4 40 0s24-9 34-3v1a17 17 0 0 1-17 17H30a17 17 0 0 1-17-17Z" fill="#1c8f8a" />
+      <path d="m72 71 14 14" stroke="#23272e" strokeWidth="9.5" strokeLinecap="round" />
+      <circle cx="57" cy="56" r="21" fill="#fff" opacity=".42" />
+      <circle cx="57" cy="56" r="21" fill="none" stroke="#fff" strokeWidth="5.5" />
+      <circle cx="57" cy="56" r="24" fill="none" stroke="#23272e" strokeOpacity=".32" strokeWidth="1.2" />
+      <path d="M45.5 51a13.5 13.5 0 0 1 8-7.6" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" fill="none" />
     </>
   ),
   settings: (
     <>
-      <path d={gear} fill="#2c323a" opacity=".28" stroke="#2c323a" strokeWidth="3" strokeLinejoin="round" transform="translate(0 2.2)" />
-      <path d={gear} fill="url(#ico-steel)" stroke="url(#ico-steel)" strokeWidth="3" strokeLinejoin="round" />
-      <circle cx="50" cy="50" r="19" fill="#dfe2e7" />
-      <circle cx="50" cy="50" r="19" fill="none" stroke="#2c323a" strokeOpacity=".35" strokeWidth="1.5" />
-      <path d={[0, 120, 240].map((a) => spoke(a, 7, 18)).join("")} stroke="#5a626d" strokeWidth="5.5" />
-      <circle cx="50" cy="50" r="7.5" fill="#5a626d" />
-      <circle cx="50" cy="50" r="2.8" fill="#dfe2e7" />
+      <path d={cog(44, 42, 38.4, 32)} fill="#2f343c" opacity=".22" fillRule="evenodd" transform="translate(0 1.6)" />
+      <path d={cog(44, 42, 38.4, 32)} fill="url(#ico-steel)" fillRule="evenodd" />
+      <path d={[0, 60, 120, 180, 240, 300].map((a) => spoke(a, 9, 33.5)).join("")} stroke="#666c77" strokeWidth="4.6" />
+      <path d={cog(30, 27, 24.4, 17.5)} fill="#4b515b" fillRule="evenodd" />
+      <circle cx="50" cy="50" r="9.5" fill="#4b515b" />
+      <circle cx="50" cy="50" r="3.8" fill="#dfe1e6" />
     </>
   ),
-  vscode: (
-    <>
-      <path d="M36 31 17.5 50 36 69M64 31l18.5 19L64 69" stroke="#06224d" strokeOpacity=".4" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" transform="translate(0 2.4)" />
-      <path d="M36 31 17.5 50 36 69M64 31l18.5 19L64 69" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M56.5 24.5 43.5 75.5" stroke="#86d5ff" strokeWidth="7" strokeLinecap="round" />
-    </>
-  ),
+  vscode: <image href="/brand/vscode.svg" x="21" y="21" width="58" height="58" />,
   premiere: (
-    <>
-      <rect x="33" y="24" width="29" height="14" rx="3" fill="#ffc53d" />
-      <rect x="11" y="42" width="38" height="16" rx="3" fill="#9d6cf0" />
-      <rect x="52" y="42" width="37" height="16" rx="3" fill="#c9a2ff" />
-      <rect x="11" y="62" width="78" height="14" rx="3" fill="#35b99a" />
-      <path d="M17 69v0M22 66v6M27 67.5v3M32 65v8M37 67v4M42 65.5v7M47 68v2M52 65v8M57 66.5v5M62 68v2M67 65v8M72 67v4M77 66v6M82 68v2" stroke="#d9fff4" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M57 20v64" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <path d="M50.5 13.5h13V20L57 26l-6.5-6Z" fill="#fff" />
-    </>
+    <text x="50" y="66.5" textAnchor="middle" fontSize="47" fontWeight="600" letterSpacing="-1.5" fill="#9999ff">
+      Pr
+    </text>
   ),
   stickies: (
     <>
-      <rect x="34" y="22" width="46" height="46" rx="3" fill="#8fc7f7" transform="rotate(9 57 45)" />
-      <g transform="rotate(-5 45 55)">
-        <path d="M20 34h50v40L58 84H20Z" fill="#6f5a12" opacity=".26" transform="translate(1 2.4)" />
-        <path d="M20 32h50v38L58 82H20Z" fill="url(#ico-gold)" />
-        <path d="M58 82V70h12Z" fill="#cf9410" />
-        <path d="M28 46h32M28 55h26M28 64h18" stroke="#8c6a0b" strokeWidth="3" strokeLinecap="round" />
+      <rect x="40" y="15" width="43" height="43" rx="4.5" fill="#78dc84" transform="rotate(8 61 36)" />
+      <rect x="15" y="18" width="43" height="43" rx="4.5" fill="#ff8dbd" transform="rotate(-9 36 39)" />
+      <g transform="rotate(-2 50 60)">
+        <path d="M31 38h43a4.5 4.5 0 0 1 4.5 4.5V72L64 86.5H31a4.5 4.5 0 0 1-4.5-4.5V42.5A4.5 4.5 0 0 1 31 38Z" fill="#6f5a12" opacity=".22" transform="translate(0 2)" />
+        <path d="M31 38h43a4.5 4.5 0 0 1 4.5 4.5V72L64 86.5H31a4.5 4.5 0 0 1-4.5-4.5V42.5A4.5 4.5 0 0 1 31 38Z" fill="url(#ico-gold)" />
+        <path d="M64 86.5V76.5A4.5 4.5 0 0 1 68.5 72h10Z" fill="#cf9410" />
+        <path d="M35.5 51h34M35.5 61h25" stroke="#8c6a0b" strokeWidth="3.2" strokeLinecap="round" />
       </g>
     </>
   ),
   weather: (
     <>
-      <circle cx="64" cy="36" r="17" fill="#ffd451" />
-      <circle cx="64" cy="36" r="24" fill="#ffe9a0" opacity=".28" />
-      <path d="M34 79a16 16 0 0 1-1.5-31.9A20 20 0 0 1 71 52.5 13.4 13.4 0 0 1 71 79Z" fill="#0b3d86" opacity=".22" transform="translate(0 2.4)" />
-      <path d="M34 77a16 16 0 0 1-1.5-31.9A20 20 0 0 1 71 50.5 13.4 13.4 0 0 1 71 77Z" fill="url(#ico-white)" />
+      <circle cx="37" cy="38" r="25" fill="#ffe27a" opacity=".22" />
+      <circle cx="37" cy="38" r="17.5" fill="#ffd21f" />
+      <path d="M38 78a15.5 15.5 0 0 1-1.3-31A20 20 0 0 1 75 51.3 13.5 13.5 0 0 1 74 78Z" fill="#06347f" opacity=".2" transform="translate(0 2.2)" />
+      <path d="M38 78a15.5 15.5 0 0 1-1.3-31A20 20 0 0 1 75 51.3 13.5 13.5 0 0 1 74 78Z" fill="url(#ico-white)" opacity=".95" />
     </>
   ),
   calculator: (
     <>
-      <rect x="17" y="15" width="66" height="20" rx="4.5" fill="#c9e6cf" />
-      <text x="77.5" y="30.5" textAnchor="end" fontSize="15" fontWeight="600" fill="#2c5637">
-        42
-      </text>
-      {range(12).map((i) => {
-        const col = i % 4;
-        const row = Math.floor(i / 4);
-        return <rect key={i} x={17 + col * 17.3} y={42 + row * 15} width="14" height="11.5" rx="3.6" fill={col === 3 ? "#ff9d36" : "#dfe3e8"} />;
-      })}
+      <rect x="22" y="13.5" width="56" height="76" rx="12" fill="#30343c" opacity=".2" />
+      <rect x="22" y="12" width="56" height="76" rx="12" fill="#26282d" />
+      <rect x="28.5" y="18.5" width="43" height="15" rx="5" fill="#565b64" />
+      <path d="M61 22.5v7M66 22.5v7" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      {range(16).map((i) => (
+        <circle key={i} cx={33.5 + (i % 4) * 11} cy={44 + Math.floor(i / 4) * 11.5} r="4.4" fill={i % 4 === 3 ? "#ff9f0a" : i < 4 ? "#b4b7bd" : "#6b7079"} />
+      ))}
     </>
   ),
   books: (
     <>
-      <path d="M50 34c-8-6-20-7.5-33-7.5V71c13 0 25 1.5 33 7.5 8-6 20-7.5 33-7.5V26.5C70 26.5 58 28 50 34Z" fill="#7c2f05" opacity=".28" transform="translate(0 2.5)" />
-      <path d="M50 33c-8-6-20-7.5-33-7.5V70c13 0 25 1.5 33 7.5Z" fill="#fff" />
-      <path d="M50 33c8-6 20-7.5 33-7.5V70c-13 0-25 1.5-33 7.5Z" fill="#fbe5d2" />
-      <path d="M25 38c6 .3 12 1.3 17 4M25 48c6 .3 12 1.3 17 4M25 58c6 .3 12 1.3 17 4M75 38c-6 .3-12 1.3-17 4M75 48c-6 .3-12 1.3-17 4" stroke="#e0a981" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+      <path d="M50 34c-8-6.5-20-8.5-34-8.5v46c14 0 26 2 34 8.5 8-6.5 20-8.5 34-8.5v-46c-14 0-26 2-34 8.5Z" fill="#8a3503" opacity=".24" transform="translate(0 1)" />
+      <path d="M50 32c-8-6.5-20-8.5-34-8.5v46c14 0 26 2 34 8.5Z" fill="#fff" />
+      <path d="M50 32c8-6.5 20-8.5 34-8.5v46c-14 0-26 2-34 8.5Z" fill="#ffe6cc" />
     </>
   ),
   github: (
@@ -446,31 +388,44 @@ const art: Partial<Record<AppId, ReactNode>> = {
   ),
 };
 
+/** This month as dots, with today in red. */
 function CalendarArt({ date }: { date: Date }) {
+  const first = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+  const days = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  const rows = Math.ceil((first + days) / 7);
+  const gap = Math.min(13.5, 54 / (rows - 1));
+  const top = 62 - ((rows - 1) * gap) / 2;
   return (
     <>
-      <path d="M0 0h100v30H0Z" fill="url(#ico-red)" />
-      <text x="50" y="21.5" textAnchor="middle" fontSize="17" fontWeight="600" fill="#fff">
-        {date.toLocaleDateString("en-US", { weekday: "short" })}
-      </text>
-      <text x="50" y="80" textAnchor="middle" fontSize="49" fontWeight="500" letterSpacing="-2.5" fill="#1d1d1f">
-        {date.getDate()}
-      </text>
+      <path d="M0 0h100v24.5H0Z" fill="url(#ico-red)" />
+      {range(days).map((i) => {
+        const cell = first + i;
+        const today = i + 1 === date.getDate();
+        return <circle key={i} cx={15.5 + (cell % 7) * 11.5} cy={Math.round((top + Math.floor(cell / 7) * gap) * 100) / 100} r={today ? 4.8 : 3} fill={today ? "#ff3b30" : "#1d1d1f"} />;
+      })}
     </>
   );
 }
 
+/** Shows the visitor's time. */
 function ClockArt({ date }: { date: Date }) {
   const minutes = date.getMinutes();
   const hours = (date.getHours() % 12) + minutes / 60;
   return (
     <>
-      <circle cx="50" cy="50" r="37" fill="url(#ico-white)" />
-      <path d={range(12).map((i) => spoke(i * 30, i % 3 ? 31 : 28, 33)).join("")} stroke="#2b2e34" strokeWidth="2.6" strokeLinecap="round" />
-      <path d={spoke(hours * 30, 0, 18)} stroke="#17191c" strokeWidth="5" strokeLinecap="round" />
-      <path d={spoke(minutes * 6, 0, 27)} stroke="#17191c" strokeWidth="3.6" strokeLinecap="round" />
-      <path d={spoke(135, -6, 29)} stroke="#ee5745" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="50" cy="50" r="3" fill="#ee5745" />
+      <path d={range(12).filter((i) => i % 3).map((i) => spoke(i * 30, 36, 41)).join("")} stroke="#8d9199" strokeWidth="2.6" strokeLinecap="round" />
+      {[12, 3, 6, 9].map((n) => {
+        const [x, y] = at(n * 30, 36);
+        return (
+          <text key={n} x={x} y={y + 5.8} textAnchor="middle" fontSize="16.5" fontWeight="600" fill="#1d1d1f">
+            {n}
+          </text>
+        );
+      })}
+      <path d={spoke(hours * 30, 0, 19)} stroke="#17191c" strokeWidth="6" strokeLinecap="round" />
+      <path d={spoke(minutes * 6, 0, 29)} stroke="#17191c" strokeWidth="4.2" strokeLinecap="round" />
+      <path d={spoke(135, -7, 32)} stroke="#ff9500" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="50" cy="50" r="3.6" fill="#ff9500" />
     </>
   );
 }
@@ -480,11 +435,11 @@ export function AppIcon({ id, size = 48, className }: { id: AppId; size?: number
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={className} style={{ flex: "none", overflow: "visible" }}>
       <path d={TILE} transform="translate(0 1.7)" opacity=".2" />
-      <path d={TILE} fill={`url(#ico-${id})`} />
+      <path d={TILE} fill={`url(#ico-${id})`} stroke="#000" strokeOpacity=".12" strokeWidth=".9" />
       <g clipPath="url(#ico-tile)">
         {id === "calendar" ? <CalendarArt date={new Date()} /> : id === "clock" ? <ClockArt date={new Date()} /> : art[id]}
         {/* Twice as wide as it looks: the clip takes the outer half, which keeps the corners smooth. */}
-        <path d={TILE} fill="none" stroke="url(#ico-rim)" strokeWidth="3" />
+        <path d={TILE} fill="none" stroke="url(#ico-rim)" strokeWidth="3.4" />
       </g>
     </svg>
   );
@@ -509,20 +464,130 @@ const emblems = {
 
 export type Emblem = keyof typeof emblems;
 
-export function FolderIcon({ size = 64, emblem, className }: { size?: number | string; emblem?: string; className?: string }) {
+const stripes = (y: number) => range(5).map((i) => <path key={i} d={`M${29.5 + i * 10.4} ${y}h5.4l-4 8h-5.4Z`} fill="#23262c" />);
+
+/** What looks out of a folder: the real thing that project is about. */
+const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: ReactNode }> = {
+  pin: {
+    tint: "blue",
+    load: (
+      <g transform="rotate(-6 50 34)">
+        <rect x="19" y="8" width="62" height="52" rx="5" fill="#edf4e6" stroke="#000" strokeOpacity=".14" />
+        <path d="M19.5 40c12-7 20 4 32 0s18-7 29-3v23h-61Z" fill="#a5d8f7" />
+        <path d="M19.5 22h61M37 8.5v51M65 8.5v51" stroke="#fff" strokeWidth="3.6" />
+        <circle cx="51" cy="30" r="16" fill="#1d7bf0" fillOpacity=".16" stroke="#1d7bf0" strokeWidth="1.5" strokeDasharray="3.2 2.4" />
+        <path d="M51 34.5s-9-8.2-9-14.9a9 9 0 0 1 18 0c0 6.7-9 14.9-9 14.9Z" fill="#e5372c" />
+        <circle cx="51" cy="19.6" r="3.5" fill="#fff" />
+      </g>
+    ),
+  },
+  watch: {
+    tint: "slate",
+    load: (
+      <g transform="rotate(8 50 34)">
+        <path d="M39 0h22l3 14H36ZM36 50h28l-3 16H39Z" fill="#2a313c" />
+        <rect x="69.5" y="25" width="3.6" height="9" rx="1.8" fill="#9aa4b2" />
+        <rect x="29.5" y="8.5" width="41" height="46" rx="13" fill="#aab3c0" />
+        <rect x="32" y="11" width="36" height="41" rx="11" fill="#08090c" />
+        <circle cx="50" cy="29.5" r="15" fill="none" stroke="#ff4438" strokeOpacity=".5" strokeWidth="1.8" />
+        <circle cx="50" cy="29.5" r="12" fill="#e5372c" />
+        <text x="50" y="32.9" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="#fff">SOS</text>
+      </g>
+    ),
+  },
+  bottle: {
+    tint: "green",
+    live: true,
+    load: (
+      <g transform="rotate(-5 50 36)">
+        <path d="M45 3.5h16a4 4 0 0 1 4 4V11H53v5h-6V9.5h-2a3 3 0 0 1 0-6Z" fill="#dfe5ec" stroke="#000" strokeOpacity=".16" strokeWidth=".8" />
+        <rect x="41.5" y="15" width="17" height="6" rx="1.8" fill="#c5ced9" />
+        <rect x="32" y="21" width="36" height="50" rx="9" fill="#fdfefe" stroke="#000" strokeOpacity=".16" strokeWidth=".8" />
+        <path d="M35.5 32c4.8-2.8 9.6 2.6 14.5 0s9.7-2.2 14.5 0v33a5 5 0 0 1-5 5h-19a5 5 0 0 1-5-5Z" fill="#24b863" />
+        <path d="M60 27h4.5M60 34h4.5M60 41h4.5" stroke="#0d5e30" strokeOpacity=".7" strokeWidth="1.6" />
+      </g>
+    ),
+  },
+  film: {
+    tint: "amber",
+    load: (
+      <g transform="rotate(-6 50 36)">
+        <rect x="23" y="20" width="54" height="42" rx="4" fill="#23262c" />
+        <path d="M23 20h54v8H23Z" fill="#fff" />
+        {stripes(20)}
+        <path d="M30 35h28M30 41h19" stroke="#fff" strokeOpacity=".6" strokeWidth="2.4" strokeLinecap="round" />
+        <g className="folder-clap">
+          <rect x="23" y="10.5" width="54" height="8" rx="1.5" fill="#fff" />
+          {stripes(10.5)}
+        </g>
+      </g>
+    ),
+  },
+  window: {
+    tint: "ink",
+    load: (
+      <g transform="rotate(4 50 34)">
+        <rect x="16" y="8" width="68" height="52" rx="6" fill="#fbfaf7" stroke="#000" strokeOpacity=".2" />
+        <path d="M27.3 15v44M38.6 15v44M50 15v44M61.3 15v44M72.6 15v44M16.5 26h67M16.5 37h67" stroke="#dedcd4" strokeWidth=".8" />
+        <path d="M16.5 15.5V14A5.5 5.5 0 0 1 22 8.5h56a5.5 5.5 0 0 1 5.5 5.5v1.5Z" fill="#e8e6df" />
+        <g><circle cx="22.5" cy="12" r="1.7" fill="#ff5f57" /><circle cx="27.7" cy="12" r="1.7" fill="#febc2e" /><circle cx="32.9" cy="12" r="1.7" fill="#28c840" /></g>
+        <text x="50" y="34" textAnchor="middle" fontSize="18" className="font-hero italic" fill="#17191c">portfolio.</text>
+      </g>
+    ),
+  },
+  person: {
+    tint: "rose",
+    load: (
+      <g transform="rotate(-7 50 34)">
+        <rect x="26" y="2" width="48" height="58" rx="2.5" fill="#fff" stroke="#000" strokeOpacity=".14" />
+        <image href="/_next/image?url=%2Fmedia%2Fportraits%2Fportrait.webp&w=128&q=75" x="29.5" y="5.5" width="41" height="41" preserveAspectRatio="xMidYMin slice" />
+      </g>
+    ),
+  },
+  star: {
+    tint: "blue",
+    load: (
+      <>
+        <rect x="26" y="12" width="40" height="50" rx="5" fill="#3cc173" transform="rotate(-14 46 60)" />
+        <rect x="34" y="12" width="40" height="50" rx="5" fill="#ffb52e" transform="rotate(13 54 60)" />
+        <rect x="30" y="9" width="40" height="52" rx="5" fill="#fff" stroke="#000" strokeOpacity=".12" />
+        <path d="M37 19h18M37 26h26M37 33h22" stroke="#9fb2c9" strokeWidth="3" strokeLinecap="round" />
+      </>
+    ),
+  },
+};
+
+const BACK = "M5 29a7.5 7.5 0 0 1 7.5-7.5h19a9 9 0 0 1 6.2 2.5l3.3 3.1a9 9 0 0 0 6.2 2.5h40.3A7.5 7.5 0 0 1 95 37v44a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8Z";
+
+/** Point at one and it opens a little. The movement is in globals.css. */
+export function FolderIcon({ size = 64, emblem = "", className }: { size?: number | string; emblem?: string; className?: string }) {
+  const large = typeof size !== "number" || size >= 44;
+  const scene = scenes[emblem];
+  const tint = scene?.tint ?? "blue";
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={className} style={{ flex: "none", overflow: "visible" }}>
-      <path d="M5 28a7 7 0 0 1 7-7h20.5a8 8 0 0 1 5.5 2.2l3.8 3.6a8 8 0 0 0 5.5 2.2H88a7 7 0 0 1 7 7v45a7 7 0 0 1-7 7H12a7 7 0 0 1-7-7Z" opacity=".17" transform="translate(0 2)" />
-      <path d="M5 25a7 7 0 0 1 7-7h20.5a8 8 0 0 1 5.5 2.2l3.8 3.6a8 8 0 0 0 5.5 2.2H88a7 7 0 0 1 7 7v45H5Z" fill="url(#ico-folder-back)" />
-      <path d="M10 31.5h80V50H10Z" fill="#f4f8fc" />
-      <path d="M5 42a6.5 6.5 0 0 1 6.5-6.5h77A6.5 6.5 0 0 1 95 42v38a7 7 0 0 1-7 7H12a7 7 0 0 1-7-7Z" fill="url(#ico-folder)" />
-      <path d="M5.7 42.5a6 6 0 0 1 6-6.2h76.6a6 6 0 0 1 6 6.2" stroke="#fff" strokeOpacity=".6" strokeWidth="1.4" fill="none" />
-      {emblem && emblem in emblems && (
-        <g transform="translate(0 -.5)">
-          <g fill="#fff" opacity=".42" transform="translate(0 1.2)">{emblems[emblem as Emblem]}</g>
-          <g fill="#2a78c9">{emblems[emblem as Emblem]}</g>
-        </g>
-      )}
+      <path d={BACK} opacity=".18" transform="translate(0 2.4)" />
+      <path d={BACK} fill={`url(#ico-back-${tint})`} />
+      <g className="folder-load">
+        {large && scene ? scene.load : <path d="M12 33.5h76V60H12Z" fill="#f6f9fc" />}
+      </g>
+      <g className="folder-front">
+        <path d="M5 49a7.5 7.5 0 0 1 7.5-7.5h75A7.5 7.5 0 0 1 95 49v32a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8Z" fill={`url(#ico-front-${tint})`} />
+        <path d="M5.7 49.5a7 7 0 0 1 7-7.2h74.6a7 7 0 0 1 7 7.2" stroke="#fff" strokeOpacity=".7" strokeWidth="1.4" fill="none" />
+        {!(large && scene) && emblem in emblems && (
+          <g transform="translate(0 3)">
+            <g fill="#fff" opacity=".45" transform="translate(0 1.2)">{emblems[emblem as Emblem]}</g>
+            <g fill="#000" fillOpacity=".34">{emblems[emblem as Emblem]}</g>
+          </g>
+        )}
+        {large && scene?.live && (
+          <g>
+            <rect x="51" y="70" width="38" height="13.5" rx="6.75" fill="#fff" />
+            <circle cx="59" cy="76.75" r="2.9" fill="#12a34a" />
+            <text x="65" y="80.2" fontSize="9.6" fontWeight="650" fill="#14532d">Live</text>
+          </g>
+        )}
+      </g>
     </svg>
   );
 }

@@ -21,24 +21,32 @@ export default function Safari() {
   const { id, params, setParams, setTitle, shell, compact } = useWindow();
   const slug = params.project ?? "";
   const project = projectBySlug(slug);
+  const live = params.view === "live" && project?.live ? project.live : "";
+  const here = live ? `${slug}#live` : slug;
+  const [round, setRound] = useState(0);
   const [closed, setClosed] = useState<string[]>([]);
   const [zoomed, setZoomed] = useState<number | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const phone = shell === "phone";
   const tabs = site.projects.filter((p) => p.slug === slug || !closed.includes(p.slug));
-  const address = window.location.host + (slug ? appPath("safari", { project: slug }) : appPath("safari"));
+  const link = window.location.host + appPath("safari", slug ? { project: slug, view: live ? "live" : undefined } : {});
+  const address = live ? live.replace(/^https?:\/\//, "") : link;
 
-  const go = (next: string) => {
-    setClosed((list) => list.filter((each) => each !== next));
-    setParams(next ? { project: next } : {});
+  const show = (next: string) => {
+    const [to, view] = next.split("#");
+    setParams(to ? { project: to, ...(view ? { view } : {}) } : {});
   };
-  const { canBack, canForward, back, forward } = useTrail(slug, (next) => setParams(next ? { project: next } : {}));
-  const copy = () => void copyText(`${window.location.protocol}//${address}`);
+  const go = (next: string) => {
+    setClosed((list) => list.filter((each) => each !== next.split("#")[0]));
+    show(next);
+  };
+  const { canBack, canForward, back, forward } = useTrail(here, show);
+  const copy = () => void copyText(`${window.location.protocol}//${link}`);
 
-  useEffect(() => setTitle(project?.title ?? START), [project?.title, setTitle]);
+  useEffect(() => setTitle(project ? (live ? `${project.title}, live` : project.title) : START), [project, live, setTitle]);
   useEffect(() => {
     page.current?.scrollTo({ top: 0 });
-  }, [slug]);
+  }, [here]);
 
   useMenus(
     id,
@@ -70,8 +78,10 @@ export default function Safari() {
       <ToolButton glyph="left" label="Back" disabled={!canBack} onClick={back} />
       <ToolButton glyph="right" label="Forward" disabled={!canForward} onClick={forward} />
       <div className="flex min-w-0 flex-1 justify-center px-1">
-        <AddressField address={address} title={project?.title ?? (slug ? "Page not found" : START)} up={phone} go={go} />
+        <AddressField address={address} title={live ? address : project?.title ?? (slug ? "Page not found" : START)} up={phone} go={go} />
       </div>
+      {live && <ToolButton glyph="reload" label="Reload the live site" onClick={() => setRound((n) => n + 1)} />}
+      {live && <ToolButton glyph="external" label={`Open ${address} in a new tab`} onClick={() => window.open(live, "_blank", "noreferrer")} />}
       <CopyLink copy={copy} />
       <ToolButton glyph="grid" label={START} active={!slug} onClick={() => go("")} />
     </div>
@@ -96,8 +106,8 @@ export default function Safari() {
           ))}
         </div>
       )}
-      <div ref={page} role={phone ? undefined : "tabpanel"} aria-label={project?.title ?? START} tabIndex={-1} className="scroll selectable min-h-0 flex-1 bg-window outline-none">
-        {project ? <CaseStudy key={project.slug} project={project} go={go} zoom={setZoomed} viewing={zoomed !== null} /> : slug ? <Missing go={go} /> : <StartPage go={go} />}
+      <div ref={page} role={phone ? undefined : "tabpanel"} aria-label={project?.title ?? START} tabIndex={-1} className={`selectable min-h-0 flex-1 bg-window outline-none ${live ? "overflow-hidden" : "scroll"}`}>
+        {project && live ? <LiveSite key={live + round} project={project} back={() => go(slug)} /> : project ? <CaseStudy key={project.slug} project={project} go={go} zoom={setZoomed} viewing={zoomed !== null} /> : slug ? <Missing go={go} /> : <StartPage go={go} />}
       </div>
       {phone && bar}
       {project && <Lightbox pictures={project.images} at={zoomed} group={project.slug} onChange={setZoomed} />}
@@ -260,6 +270,54 @@ function AddressField({ address, title, up, go }: { address: string; title: stri
   );
 }
 
+/* -------------------------------------------------------------- live site */
+
+const woken = new Set<string>();
+/** Free hosting falls asleep. Knocking early means the site is up by the time someone asks for it. */
+function wake(url: string) {
+  if (woken.has(url)) return;
+  woken.add(url);
+  void fetch(url, { mode: "no-cors", cache: "no-store" }).catch(() => woken.delete(url));
+}
+
+/** The project's real website, running inside this window. */
+function LiveSite({ project: p, back }: { project: Project; back: () => void }) {
+  const { active, shell } = useWindow();
+  const [up, setUp] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const host = p.live.replace(/^https?:\/\//, "");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 24_000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <div className="relative h-full" style={{ background: p.color.base }}>
+      <iframe
+        src={p.live}
+        title={`${p.title}, the live website`}
+        onLoad={() => setUp(true)}
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
+        className={`absolute inset-0 size-full border-0 bg-white transition-opacity duration-300 ${up ? "" : "opacity-0"}`}
+      />
+      {/* The first click on a window in the back brings it forward, as anywhere else. */}
+      {up && !active && shell !== "phone" && <div className="absolute inset-0" />}
+      {!up && (
+        <div role="status" className="absolute inset-0 grid place-items-center p-8 text-center" style={{ color: p.color.ink }}>
+          <div className="max-w-[380px]">
+            <span className="waking mx-auto block w-fit"><EmblemTile emblem={p.emblem} color="rgb(255 255 255 / .16)" size={76} /></span>
+            <h2 className="mt-5 text-xl font-semibold tracking-[-0.012em]">{slow ? "Still waking up" : `Opening ${host}`}</h2>
+            <p className="mt-1.5 text-base opacity-90">The server sleeps when nobody is using it, so the first visit can take about 15 seconds.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <HeaderLink href={p.live} color={p.color.base}>Open in a new tab</HeaderLink>
+              <button type="button" onClick={back} className="min-h-[34px] rounded-[8px] px-3.5 text-sm font-semibold ring-1 ring-white/50 outline-white hover:bg-white/12 phone:min-h-[46px] tablet:min-h-[44px]">Back to the case study</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------- start page */
 
 function StartPage({ go }: { go: (slug: string) => void }) {
@@ -348,6 +406,9 @@ function CaseStudy({ project: p, go, zoom, viewing }: { project: Project; go: (s
   ) : null;
 
   const pad = wide ? "px-10" : "px-6 phone:px-5";
+  useEffect(() => {
+    if (p.live) wake(p.live);
+  }, [p.live]);
 
   return (
     <article ref={box}>
@@ -362,7 +423,13 @@ function CaseStudy({ project: p, go, zoom, viewing }: { project: Project; go: (s
               <Fact label="Built with" value={p.stack.join(", ")} />
             </dl>
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              {p.live && <HeaderLink href={p.live} color={p.color.base}>Open the live site</HeaderLink>}
+              {p.live && (
+                <button type="button" onClick={() => go(`${p.slug}#live`)} className="inline-flex min-h-[34px] items-center gap-2 rounded-[8px] bg-white px-3.5 text-sm font-semibold outline-white hover:bg-white/90 phone:min-h-[46px] tablet:min-h-[44px]" style={{ color: p.color.base }}>
+                  <span aria-hidden="true" className="live-dot" />
+                  Use the live site
+                </button>
+              )}
+              {p.live && <HeaderLink href={p.live} color={p.color.base} quiet>Open in a new tab</HeaderLink>}
               {p.code && <HeaderLink href={p.code} color={p.color.base} quiet={Boolean(p.live)}>Read the code</HeaderLink>}
             </div>
           </div>

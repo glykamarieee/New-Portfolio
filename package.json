@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/setup.mjs --test \"tests/**/*.test.ts\"",
     "stack": "node scripts/stack.mjs",
+    "world": "node scripts/make-world.mjs",
     "map": "node scripts/make-map.mjs",
     "github": "node --import ./tests/setup.mjs scripts/github.mjs"
   },

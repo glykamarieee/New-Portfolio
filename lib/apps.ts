@@ -50,7 +50,7 @@ const rows: Row[] = [
   { id: "trash", name: "Trash", about: "Ideas that did not make it", keywords: "bin deleted abandoned", size: [680, 440], min: [440, 320], chrome: "unified", place: "system" },
   { id: "stickies", name: "Stickies", about: "Notes on the desktop", keywords: "notes todo sticky", size: [620, 460], min: [360, 320], chrome: "titled", place: "launchpad" },
   { id: "weather", name: "Weather", about: "Weather in Cebu", keywords: "forecast temperature rain", size: [420, 560], min: [320, 420], chrome: "unified", place: "launchpad", tone: "dark", ready: has.place },
-  { id: "clock", name: "Clock", about: "Glyka's time and yours", keywords: "time zone world", size: [560, 400], min: [340, 340], chrome: "titled", place: "launchpad", ready: has.place },
+  { id: "clock", name: "Clock", about: "Glyka's time, yours and the world's", keywords: "time zone world cities countries map", size: [880, 640], min: [360, 440], chrome: "titled", place: "launchpad", ready: has.place },
   { id: "calculator", name: "Calculator", about: "It adds up", keywords: "math numbers", size: [252, 400], min: [252, 400], chrome: "unified", place: "launchpad" },
   { id: "books", name: "Books", about: "What Glyka is reading", keywords: "reading list", size: [720, 520], min: [420, 380], chrome: "titled", place: "launchpad", ready: has.books },
   { id: "github", name: "GitHub", about: "Recent public activity", keywords: "commits contributions code repositories", size: [760, 480], min: [420, 380], chrome: "titled", place: "launchpad", ready: has.github },
