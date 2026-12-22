@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "motion/react";
-import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copyText, openApp } from "@/lib/actions";
 import { actions, related } from "@/lib/assistant/actions";
@@ -14,6 +13,7 @@ import { AppIcon } from "../icons/app-icons";
 import { Glyph } from "../icons/glyphs";
 import { useWindow } from "../system/window-context";
 import { Button, ToolButton } from "../ui/bits";
+import { Portrait } from "../ui/portrait";
 
 const { assistant, profile } = site;
 
@@ -101,7 +101,7 @@ function People({ latest }: { latest?: Message }) {
         </li>
         <li>
           <button type="button" onClick={(e) => openApp("mail", undefined, e.currentTarget)} className="flex w-full gap-2.5 rounded-[8px] p-2 text-left hover:bg-fill">
-            <Image src={profile.portrait} alt="" width={40} height={40} className="size-[40px] flex-none rounded-full object-cover" />
+            <Portrait size={40} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{profile.firstName}</span>
               <span className="block text-xs text-label-2">The person. Opens Mail, so you can write directly.</span>

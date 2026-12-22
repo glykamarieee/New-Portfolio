@@ -77,7 +77,7 @@ export default function Trash() {
                     transition={calm ? { duration: 0.2 } : { type: "spring", stiffness: 420, damping: 26, delay: i * 0.035 }}
                     className="align-top odd:bg-fill/50"
                   >
-                    <th scope="row" className="py-2.5 pl-4 font-normal">
+                    <th scope="row" className="py-2.5 px-4 font-normal">
                       <span className="flex items-start gap-3">
                         <FileIcon size={36} tag={tagOf(item.name)} />
                         <span className="min-w-0">

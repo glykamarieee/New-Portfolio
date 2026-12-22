@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import { openApp } from "@/lib/actions";
 import { site } from "@/lib/content";
@@ -15,6 +14,7 @@ import { Glyph, type GlyphName } from "../icons/glyphs";
 import { useWindow } from "../system/window-context";
 import { Button, Slider, Switch } from "../ui/bits";
 import { SideItem, Split, Toolbar } from "../ui/panes";
+import { Portrait } from "../ui/portrait";
 
 const PAGES = [
   { id: "appearance", name: "Appearance", glyph: "moon", color: "#3b3d45" },
@@ -42,10 +42,8 @@ export default function Settings() {
       sideWidth={222}
       side={
         <>
-          <button type="button" onClick={(e) => openApp("contacts", undefined, e.currentTarget)} className="mb-2 flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-left hover:bg-fill phone:px-0 phone:py-3">
-            <span className="relative size-[38px] flex-none overflow-hidden rounded-full phone:size-[54px]">
-              <Image src={site.profile.portrait} alt="" fill sizes="54px" className="object-cover object-top" />
-            </span>
+          <button type="button" onClick={(e) => openApp("contacts", undefined, e.currentTarget)} className={`mb-2 flex w-full items-center gap-2.5 text-left ${compact ? "py-3" : "rounded-[8px] px-2 py-1.5 hover:bg-fill"}`}>
+            <Portrait size={38} className="phone:size-[54px]!" />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{site.profile.name}</span>
               <span className="block truncate text-xs text-label-2">Contact card</span>
@@ -55,7 +53,7 @@ export default function Settings() {
             <SideItem
               key={p.id}
               icon={
-                <span className="grid size-[20px] flex-none place-items-center rounded-[5px] text-white phone:size-[28px] phone:rounded-[7px]" style={{ background: p.color }}>
+                <span className="grid size-[20px] flex-none place-items-center rounded-[5px] text-white shadow-[inset_0_0_0_0.5px_rgb(255_255_255/.24)] phone:size-[28px] phone:rounded-[7px]" style={{ background: p.color }}>
                   <Glyph name={p.glyph} size={14} />
                 </span>
               }

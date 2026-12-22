@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { openApp } from "@/lib/actions";
 import { site } from "@/lib/content";
@@ -10,6 +9,7 @@ import { useMenus } from "@/lib/store/ui";
 import { differenceText, hourText, localZone, offsetOf, sharedHours, within, type Hours } from "@/lib/time";
 import { useSize, useWindow } from "../system/window-context";
 import { Button, Field, LinkButton, ToolButton } from "../ui/bits";
+import { Portrait } from "../ui/portrait";
 
 const { profile } = site;
 /** A usual working day, for the visitor. */
@@ -213,8 +213,8 @@ function Chart({ view, onView, onGrab }: { view: View; onView: (to: View | ((v: 
           <div className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(${pin.x}px, ${pin.y}px)` }}>
             <span className="absolute -left-[5px] -top-[5px] size-[10px] rounded-full bg-accent shadow-[0_0_0_2.5px_#fff]" />
             <span className="absolute bottom-[12px] left-0 -translate-x-1/2">
-              <span className="relative block size-[54px] overflow-hidden rounded-full border-[3px] border-white bg-white shadow-[0_3px_10px_rgb(0_0_0/.35)]">
-                <Image src={profile.portrait} alt="" fill sizes="54px" className="object-cover object-top" />
+              <span className="relative block rounded-full border-[3px] border-white bg-white shadow-[0_3px_10px_rgb(0_0_0/.35)]">
+                <Portrait size={48} />
               </span>
               <span className="absolute -bottom-[5px] left-1/2 size-[12px] -translate-x-1/2 rotate-45 rounded-[2px] bg-white" />
             </span>

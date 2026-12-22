@@ -79,7 +79,8 @@ export function Split({
 }
 
 export function SideHeading({ children }: { children: ReactNode }) {
-  return <h2 className="px-2 pb-1 pt-3 text-xs font-semibold text-label-2 first:pt-0">{children}</h2>;
+  const { compact } = useWindow();
+  return <h2 className={`pb-1 pt-3 text-xs font-semibold text-label-2 first:pt-0 ${compact ? "" : "px-2"}`}>{children}</h2>;
 }
 
 export function SideItem({
@@ -103,8 +104,8 @@ export function SideItem({
       type="button"
       aria-current={active ? "true" : undefined}
       onClick={onClick}
-      className={`group flex min-h-[28px] w-full items-center gap-2 rounded-[6px] px-2 text-left phone:min-h-[48px] tablet:min-h-[44px] ${
-        active && !compact ? (front ? "bg-accent text-white" : "bg-fill-2") : compact ? "rounded-none border-b border-line" : "hover:bg-fill"
+      className={`group flex min-h-[28px] w-full items-center gap-2 text-left phone:min-h-[48px] tablet:min-h-[44px] ${
+        compact ? "border-b border-line" : `rounded-[6px] px-2 ${active ? (front ? "bg-accent text-white" : "bg-fill-2") : "hover:bg-fill"}`
       }`}
     >
       {icon ?? (glyph && <Glyph name={glyph} size={16} className={active && !compact && front ? "" : "text-accent-text"} />)}

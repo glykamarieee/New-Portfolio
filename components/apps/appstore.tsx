@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { copyText, openApp } from "@/lib/actions";
 import { projectsUsing, site } from "@/lib/content";
@@ -14,6 +13,7 @@ import { Glyph } from "../icons/glyphs";
 import { useSize, useWindow } from "../system/window-context";
 import { CopyIcon, LinkButton, Todo } from "../ui/bits";
 import { SideHeading, SideItem, Toolbar } from "../ui/panes";
+import { Portrait } from "../ui/portrait";
 
 const { services, profile } = site;
 const categories = [...new Set(services.map((s) => s.category))];
@@ -61,9 +61,7 @@ export default function AppStore() {
             ))}
           </nav>
           <button type="button" onClick={(e) => openApp("contacts", undefined, e.currentTarget)} className="m-[10px] flex items-center gap-2 rounded-[8px] px-1.5 py-2 text-left hover:bg-fill">
-            <span className="relative size-[32px] flex-none overflow-hidden rounded-full">
-              <Image src={profile.portrait} alt="" fill sizes="32px" className="object-cover object-top" />
-            </span>
+            <Portrait size={32} />
             <span className="min-w-0 truncate font-medium">{profile.name}</span>
           </button>
         </div>

@@ -247,7 +247,7 @@ function Timeline({ events, now, picked, onPick }: { events: CalendarEvent[]; no
                               {inside ? e.title : textWidth(e.dates) <= mark && <span className="font-normal text-label-2">{e.dates}</span>}
                             </span>
                           )}
-                          {!inside && <span className="truncate bg-window">{e.title}</span>}
+                          {!inside && <span className={`truncate bg-window ${flip ? "pl-1.5" : "pr-1.5"}`}>{e.title}</span>}
                         </button>
                       </li>
                     );
@@ -264,7 +264,7 @@ function Timeline({ events, now, picked, onPick }: { events: CalendarEvent[]; no
 
 const DOT = 10;
 /** Close enough to lay labels out before they are drawn. */
-const textWidth = (text: string) => text.length * 7 + 14;
+const textWidth = (text: string) => text.length * 7.4 + 24;
 
 interface Placed {
   event: CalendarEvent;

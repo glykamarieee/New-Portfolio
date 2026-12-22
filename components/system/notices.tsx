@@ -9,7 +9,7 @@ import { useCalm } from "@/lib/hooks";
 import { play } from "@/lib/sound";
 import { useUI } from "@/lib/store/ui";
 import { Glyph } from "../icons/glyphs";
-import { Portrait } from "./startup";
+import { Portrait } from "../ui/portrait";
 
 /** The one notification a visitor gets: where to start. */
 export function welcome() {

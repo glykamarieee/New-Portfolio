@@ -220,13 +220,15 @@ function Output({ out, onRun }: { out: Out; onRun: (line: string) => void }) {
       </pre>
     );
 
+  // Next to rows that can be tapped, plain rows keep the same height.
+  const tappable = out.rows.some((row) => row.run);
   const name = ({ left, run: command }: (typeof out.rows)[number]) =>
     command ? (
       <button type="button" onClick={() => onRun(command)} className="text-left text-accent-text underline-offset-[3px] hover:underline touch:min-h-[30px]">
         {left}
       </button>
     ) : (
-      <span className="font-semibold">{left}</span>
+      <span className={`font-semibold ${tappable ? "touch:inline-flex touch:min-h-[30px] touch:items-center" : ""}`}>{left}</span>
     );
 
   // Names alone flow into columns, the way `ls` prints them.
@@ -241,7 +243,7 @@ function Output({ out, onRun }: { out: Out; onRun: (line: string) => void }) {
       </ul>
     );
   return (
-    <dl className="grid grid-cols-[fit-content(24ch)_minmax(0,1fr)] gap-x-[3ch]">
+    <dl className="grid grid-cols-[fit-content(24ch)_minmax(0,1fr)] items-baseline gap-x-[3ch]">
       {out.rows.map((row) => (
         <div key={row.left} className="contents">
           <dt className="min-w-0 break-words">{name(row)}</dt>

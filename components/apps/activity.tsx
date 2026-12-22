@@ -155,7 +155,7 @@ function Meter({ level, wide }: { level: Skill["level"]; wide?: boolean }) {
     <span className="flex items-center gap-2.5" title={`${LEVELS[level]}, ${level} of 5`}>
       <span aria-hidden="true" className="flex gap-[2px]">
         {[1, 2, 3, 4, 5].map((n) => (
-          <span key={n} className="h-[8px] w-[15px] rounded-[2px]" style={{ background: n <= level ? "var(--accent-text)" : "color-mix(in srgb, var(--accent-text) 17%, var(--window))" }} />
+          <span key={n} className="h-[8px] w-[15px] rounded-[2px]" style={{ background: n <= level ? "var(--accent-text)" : "color-mix(in srgb, var(--accent-text) 20%, transparent)" }} />
         ))}
       </span>
       <span className={wide ? "text-label-2" : "sr-only"}>{LEVELS[level]}</span>
