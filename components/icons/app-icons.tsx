@@ -604,7 +604,7 @@ export function EmblemTile({ emblem, color, size = 32, className }: { emblem: st
 }
 
 const tagColors: Record<string, string> = {
-  PDF: "#d6362b", TXT: "#6b7280", MD: "#475569", APP: "#2563c9", PNG: "#0f7f8c", WEBP: "#0f7f8c", CSS: "#2563c9", SVG: "#b45309", FIG: "#7c3aed", TSX: "#0e7490", ZIP: "#6b7280", DOCX: "#2563c9", CERT: "#b45309", MP4: "#7c3aed", LINK: "#0a63e0", SKILL: "#475569", TS: "#0e7490", JS: "#8a6a00", PY: "#2f6690", SQL: "#0f7f5c", CPP: "#3b4a9b", PHP: "#5b559b", JAVA: "#a8480f", C: "#3b4a9b", KT: "#7c3aed", HTML: "#b8431c", SH: "#3f4650",
+  PDF: "#d6362b", TXT: "#6b7280", MD: "#475569", APP: "#2563c9", PNG: "#0f7f8c", WEBP: "#0f7f8c", CSS: "#2563c9", SVG: "#b45309", FIG: "#7c3aed", TSX: "#0e7490", ZIP: "#6b7280", DOCX: "#2563c9", CERT: "#b45309", MP4: "#7c3aed", LINK: "#0a63e0", SKILL: "#475569", TS: "#0e7490", JS: "#8a6a00", PY: "#2f6690", SQL: "#0f7f5c", CPP: "#3b4a9b", PHP: "#5b559b", JAVA: "#a8480f", C: "#3b4a9b", KT: "#7c3aed", HTML: "#b8431c", SH: "#3f4650", CS: "#5a3e99", YML: "#8f3a3a", FILE: "#1f5f8b",
 };
 
 /** A sheet of paper with its type on it. */

@@ -1,0 +1,8 @@
+loadActiveAll: async () => {
+  try {
+    const rows = await fetchActiveSosAlerts();
+    set({ activeAll: rows.map((alert) => ({ ...alert, childName: nameOf(alert.childId) })) });
+  } catch {
+    // The banner keeps the last known list; the per-child list reports errors.
+  }
+},

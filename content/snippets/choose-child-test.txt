@@ -1,0 +1,20 @@
+it("Select Child to Monitor lists every child; choosing Child 2 makes the whole app show Child 2", async () => {
+  setChildren([ana, ben]);
+  await render(
+    <>
+      <SelectChildScreen />
+      <Selected />
+    </>,
+  );
+  expect(screen.getByLabelText("Ana Cruz, currently monitored")).toBeTruthy();
+  expect(screen.getByLabelText("Ben Cruz")).toBeTruthy();
+  expect(screen.getByTestId("selected").props.children).toBe("Ana Cruz");
+
+  await act(async () => fireEvent.press(screen.getByLabelText("Ben Cruz")));
+  expect(screen.getByTestId("selected").props.children).toBe("Ben Cruz");
+  expect(router.navigate).toHaveBeenCalledWith("/(app)/home");
+
+  // Switching back to Child 1 from the same page.
+  await act(async () => fireEvent.press(screen.getByLabelText("Ana Cruz")));
+  expect(screen.getByTestId("selected").props.children).toBe("Ana Cruz");
+});

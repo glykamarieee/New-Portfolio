@@ -3,12 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EmblemTile } from "@/components/icons/app-icons";
+import { Names } from "@/components/ui/names";
 import { Field, Todo } from "@/components/ui/todo";
-import { LEVELS, projectBySlug, site, SITE_URL } from "@/lib/content";
+import { byType, LEVELS, projectBySlug, site, SITE_URL, stackOf, type SkillType } from "@/lib/content";
 import { month } from "@/lib/dates";
 import { appPath } from "@/lib/links";
 import { alt as shareAlt, size as share } from "../opengraph-image";
-import type { Certificate, Project, Service, Skill, TimelineEntry } from "@/content/types";
+import type { Certificate, Project, Service, TimelineEntry } from "@/content/types";
 
 const { profile, about } = site;
 
@@ -99,14 +100,14 @@ export default function SimpleView() {
         </Section>
 
         <Section id="skills">
-          <div className="space-y-8">
-            {[...new Set(site.skills.map((s) => s.category))].map((category) => (
-              <div key={category}>
-                <h3 className="text-xl font-semibold">{category}</h3>
-                <SkillList skills={site.skills.filter((s) => s.category === category)} />
-              </div>
+          <div className="mb-8 max-w-[66ch] space-y-3">
+            {[5, 4, 3].map((level) => ({ level, names: site.skills.filter((s) => s.level === level).map((s) => s.name) })).filter((l) => l.names.length > 0).map(({ level, names }) => (
+              <p key={level}>
+                <span className="font-semibold">{LEVELS[level]} with</span> {names.join(", ")}.
+              </p>
             ))}
           </div>
+          <Stack types={byType(site.skills)} headings />
         </Section>
 
         <Section id="services">
@@ -224,6 +225,7 @@ function Points({ items }: { items: string[] }) {
 
 function ProjectEntry({ project: p }: { project: Project }) {
   if (!p.title) return <Todo file="content/projects.ts">Project title</Todo>;
+  const stack = stackOf(p.slug);
   return (
     <article id={p.slug} aria-labelledby={`${p.slug}-title`} className="scroll-mt-6">
       <div className="flex items-center gap-4">
@@ -258,6 +260,12 @@ function ProjectEntry({ project: p }: { project: Project }) {
           <p className="mt-1 max-w-[66ch]">{s.body}</p>
         </div>
       ))}
+      {stack.length > 0 && (
+        <>
+          <h4 className="mb-2 mt-5 font-semibold">Tech stack</h4>
+          <Stack types={stack} />
+        </>
+      )}
       {p.images.length > 0 && (
         <div className="mt-6 flex flex-wrap items-start gap-5">
           {p.images.map((image) => {
@@ -330,25 +338,29 @@ function CertificateEntry({ certificate: c }: { certificate: Certificate }) {
   );
 }
 
-/** One line for each skill with a note. The others share a line with their level. */
-function SkillList({ skills }: { skills: Skill[] }) {
-  const quiet = skills.filter((s) => !s.usedFor);
-  const lines = [
-    ...skills.filter((s) => s.usedFor).map((s) => ({ names: s.name, level: s.level, note: s.usedFor })),
-    ...[...new Set(quiet.map((s) => s.level))].map((level) => ({ names: quiet.filter((s) => s.level === level).map((s) => s.name).join(", "), level, note: "" })),
-  ];
+/** Names by type. With `headings`, each heading inside a type gets a line of its own. */
+function Stack({ types, headings }: { types: SkillType[]; headings?: boolean }) {
   return (
-    <ul className="mt-2 space-y-1.5">
-      {lines.map(({ names, level, note }) => (
-        <li key={names}>
-          <span className="font-medium">{names}</span>
-          <span className="text-label-2">
-            {level > 0 && ` (${LEVELS[level].toLowerCase()})`}
-            {note && `: ${note}`}
-          </span>
-        </li>
+    <dl className="space-y-4">
+      {types.map(({ category, skills, groups }) => (
+        <div key={category} className="sm:grid sm:grid-cols-[210px_1fr] sm:gap-x-6">
+          <dt className={headings ? "font-semibold" : "text-label-2"}>{category}</dt>
+          {headings && groups.length > 1 ? (
+            <dd className="space-y-1">
+              {groups.map(({ name, skills: list }) => (
+                <p key={name}>
+                  <span className="text-label-2">{name}:</span> <Names list={list} />
+                </p>
+              ))}
+            </dd>
+          ) : (
+            <dd>
+              <Names list={skills} />
+            </dd>
+          )}
+        </div>
       ))}
-    </ul>
+    </dl>
   );
 }
 
@@ -393,7 +405,7 @@ function person() {
       image: `${SITE_URL}${profile.portrait}`,
       address: { "@type": "PostalAddress", addressLocality: profile.city, addressCountry: profile.country },
       affiliation: school && { "@type": "CollegeOrUniversity", name: school.organization },
-      knowsAbout: site.skills.filter((s) => s.usedFor && s.category !== "Tools").map((s) => s.name),
+      knowsAbout: site.skills.filter((s) => s.level >= 3 || s.file?.snippet).map((s) => s.name),
       award: site.certificates.map((c) => `${c.title}, ${c.issuer}`),
       sameAs: profile.socials.map((s) => s.url).filter(Boolean),
     },

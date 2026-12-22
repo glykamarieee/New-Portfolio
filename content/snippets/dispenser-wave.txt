@@ -1,0 +1,12 @@
+.wave { fill: var(--lvl); transition: fill .9s ease; }
+.wave-front { opacity: .9; animation: wave 3.6s linear infinite; }
+.wave-back { opacity: .4; transform: translateY(-3px); animation: wave-back 5.4s linear infinite; }
+@keyframes wave { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+@keyframes wave-back { from { transform: translate(-40px, -3px); } to { transform: translate(0, -3px); } }
+.bubble { fill: #fff; opacity: 0; animation: bubble 4.4s ease-in infinite; }
+.bubble:nth-of-type(2) { animation-delay: 1.2s; animation-duration: 5.2s; }
+.bubble:nth-of-type(3) { animation-delay: 2.4s; animation-duration: 3.9s; }
+.bubble:nth-of-type(4) { animation-delay: 3.1s; animation-duration: 5.8s; }
+.bubble:nth-of-type(5) { animation-delay: .6s; animation-duration: 4.7s; }
+@keyframes bubble { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .7; } 85% { opacity: .55; } 100% { transform: translateY(-78px); opacity: 0; } }
+.st-half .bubble:nth-of-type(n+4), .st-empty .bubble, .st-error .bubble, .is-offline .bubble { display: none; }

@@ -8,7 +8,7 @@ import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { services } from "@/content/services";
 import { skills } from "@/content/skills";
-import type { Skill } from "@/content/types";
+import type { Skill, SkillCategory } from "@/content/types";
 
 /**
  * True while working locally: blanks show as [TODO] and every app is visible.
@@ -56,9 +56,45 @@ export const LEVELS = ["", "Learning", "Basic", "Comfortable", "Confident", "Exp
 /** Projects that use a skill, in portfolio order. */
 export const projectsUsing = (slugs: string[]) => site.projects.filter((p) => slugs.includes(p.slug));
 
+/** The folder each type has in VS Code. */
+const FOLDERS: Record<SkillCategory, string> = {
+  Frontend: "frontend",
+  "Mobile and watch": "mobile",
+  Backend: "backend",
+  Database: "database",
+  "AI and machine learning": "ai",
+  Hardware: "hardware",
+  "Maps and APIs": "apis",
+  "Hosting and deployment": "hosting",
+  Testing: "testing",
+  "Developer tools": "tools",
+  Design: "design",
+  "Video and filming": "video",
+  "Learning now": "learning",
+};
+
 /** The skill's file in VS Code, once there is something to say in it. */
 export const codeFile = (skill: Skill) =>
-  skill.file && (SHOW_TODO || skill.file.snippet || isSet(skill.usedFor)) ? { ...skill.file, path: `${skill.file.folder}/${skill.file.name}` } : undefined;
+  skill.file && (SHOW_TODO || skill.file.snippet || isSet(skill.usedFor)) ? { ...skill.file, path: `${FOLDERS[skill.category]}/${skill.file.name}` } : undefined;
+
+export interface SkillType {
+  category: SkillCategory;
+  skills: Skill[];
+  /** The headings inside the type. A type without any has one, with no name. */
+  groups: { name: string; skills: Skill[] }[];
+}
+
+/** Skills by type, then by the headings inside each type. Keeps the order of the file. */
+export function byType(list: Skill[]): SkillType[] {
+  return [...new Set(list.map((s) => s.category))].map((category) => {
+    const skills = list.filter((s) => s.category === category);
+    const names = [...new Set(skills.map((s) => s.group ?? ""))];
+    return { category, skills, groups: names.map((name) => ({ name, skills: skills.filter((s) => (s.group ?? "") === name) })) };
+  });
+}
+
+/** Everything a project is built with. The short list for its header is in projects.ts. */
+export const stackOf = (slug: string) => byType(site.skills.filter((s) => s.projects.includes(slug)));
 
 /** What each section needs before it is worth opening. */
 export const has = {

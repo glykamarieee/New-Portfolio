@@ -8,7 +8,7 @@ export interface Params {
 }
 
 const KEYS = ["project", "item", "view"] as const;
-const SAFE = /^[\w .\-/&']{1,80}$/;
+const SAFE = /^[\w .\-/&'+#]{1,80}$/;
 
 export function appPath(app: string, params: Params = {}): string {
   const query = new URLSearchParams({ app });

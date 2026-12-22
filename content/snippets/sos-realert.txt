@@ -1,0 +1,34 @@
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") return options();
+
+  try {
+    const expectedSecret = Deno.env.get("CRON_SECRET") ?? "";
+    const providedSecret = request.headers.get("x-cron-secret") ?? "";
+
+    if (!expectedSecret || !safeEqual(providedSecret, expectedSecret)) {
+      return json({ error: "Unauthorized scheduled request." }, 401);
+    }
+
+    const supabase = serviceClient();
+
+    const intervalSeconds = Number(
+      Deno.env.get("SOS_REALERT_SECONDS") ?? "120",
+    );
+
+    const maxRealerts = Number(
+      Deno.env.get("SOS_MAX_REALERTS") ?? "10",
+    );
+
+    const threshold = new Date(
+      Date.now() - intervalSeconds * 1000,
+    ).toISOString();
+
+    const { data: alerts, error } = await supabase
+      .from("sos_alerts")
+      .select(
+        "id, child_id, guardian_id, realert_count, last_realert_at, triggered_at",
+      )
+      .eq("status", "active")
+      .lt("realert_count", maxRealerts);
+
+    if (error) throw error;

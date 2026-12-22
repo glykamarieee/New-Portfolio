@@ -1,0 +1,29 @@
+static bool SecureEquals(
+    string expected,
+    string supplied
+)
+{
+    var expectedBytes =
+        Encoding.UTF8.GetBytes(
+            expected
+        );
+
+    var suppliedBytes =
+        Encoding.UTF8.GetBytes(
+            supplied
+        );
+
+    if (
+        expectedBytes.Length
+        != suppliedBytes.Length
+    )
+    {
+        return false;
+    }
+
+    return CryptographicOperations
+        .FixedTimeEquals(
+            expectedBytes,
+            suppliedBytes
+        );
+}

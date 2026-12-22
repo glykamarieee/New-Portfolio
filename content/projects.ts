@@ -10,7 +10,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Developer, capstone team",
     tagline: "Child-safety tracking for families",
-    stack: ["React Native", "Expo", "TypeScript", "Supabase", "PostgreSQL", "Python", "FastAPI"],
+    stack: ["React Native", "Expo", "TypeScript", "Supabase", "PostgreSQL", "Python", "FastAPI", "scikit-learn", "C#", "Mapbox"],
     problem:
       "A guardian needs to know three things quickly: where a child is, whether they are somewhere safe, and whether they need help.",
     outcome:
@@ -44,7 +44,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Developer, capstone team",
     tagline: "A smartwatch app that lets a child call for help",
-    stack: ["Kotlin", "Jetpack Compose", "Wear OS", "WorkManager", "Supabase"],
+    stack: ["Kotlin", "Jetpack Compose", "Wear OS", "Material 3", "WorkManager", "OkHttp", "Supabase"],
     problem: "A child in trouble may not have time to unlock a phone, find an app and type.",
     outcome:
       "Hold a button or shake the wrist, and the guardian gets an SOS with a location. With no signal, the watch keeps trying until the alert goes through.",
@@ -73,7 +73,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Developer, team of two",
     tagline: "Soap dispensers that say when they need a refill",
-    stack: ["JavaScript", "Node.js", "HTML & CSS", "C++", "ESP32", "Supabase"],
+    stack: ["HTML", "CSS", "JavaScript", "Node.js", "C++", "ESP32", "Supabase", "Render"],
     problem: "Nobody finds out a soap dispenser is empty until someone needs it.",
     outcome:
       "A scale under each bottle reports its weight, and a live dashboard puts the dispensers that need a refill first.",
@@ -117,7 +117,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Design and development",
     tagline: "My previous site, built around scroll and motion",
-    stack: ["Next.js", "TypeScript", "React", "Tailwind CSS", "GSAP"],
+    stack: ["Next.js", "TypeScript", "React", "Tailwind CSS", "GSAP", "Lenis"],
     problem: "On a normal portfolio, code, editing and videography read like three different people.",
     outcome:
       "One short manifesto that plays three ways as you scroll: typed as code, cut as a film, then framed through a camera.",

@@ -1,0 +1,15 @@
+/** South-west and north-east corners around a set of points, in Mapbox [lng, lat] order. */
+function boundsOf(points: MapPoint[]) {
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  let minLng = Infinity;
+  let maxLng = -Infinity;
+  points.forEach((point) => {
+    minLat = Math.min(minLat, point.latitude);
+    maxLat = Math.max(maxLat, point.latitude);
+    minLng = Math.min(minLng, point.longitude);
+    maxLng = Math.max(maxLng, point.longitude);
+  });
+
+  return { ne: [maxLng, maxLat], sw: [minLng, minLat], center: [(minLng + maxLng) / 2, (minLat + maxLat) / 2] };
+}

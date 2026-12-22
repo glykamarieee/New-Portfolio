@@ -39,7 +39,7 @@ export const catalog: Entry[] = [
     detail: s.usedFor || s.category,
     app: codeFile(s) ? "vscode" : "activity",
     params: { item: codeFile(s)?.path ?? s.name },
-    words: s.category,
+    words: `${s.category} ${s.group ?? ""}`,
   })),
   ...site.services.map<Entry>((s) => ({
     id: `service:${s.id}`,

@@ -1,0 +1,13 @@
+let queue: Promise<unknown> = Promise.resolve();
+let lastRequest = 0;
+
+function throttled<T>(task: () => Promise<T>): Promise<T> {
+  const next = queue.then(async () => {
+    const wait = lastRequest + MIN_GAP_MS - Date.now();
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    lastRequest = Date.now();
+    return task();
+  });
+  queue = next.catch(() => undefined);
+  return next;
+}

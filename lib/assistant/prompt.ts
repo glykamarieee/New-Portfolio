@@ -85,7 +85,7 @@ function files(): string {
     block("Experience", site.experience.filter((e) => e.organization).map((e) => `- ${e.role}, ${e.organization}, ${e.dates}. ${e.points.join(" ")}`)),
     block("Education", site.education.filter((e) => e.organization).map((e) => `- ${e.role}, ${e.organization}, ${e.dates}. ${[...e.points, ...e.honors].join(" ")}`)),
     block("Certificates and awards", site.certificates.filter((c) => c.title).map((c) => `- ${c.title}, ${c.issuer}, ${month(c.date)}. ${c.detail}`)),
-    block("Skills", site.skills.filter((s) => s.name).map((s) => `- ${s.name}${s.level ? ` (${LEVELS[s.level]})` : ""}: ${s.usedFor}${s.projects.length ? ` Used in ${projectsUsing(s.projects).map((p) => p.title).join(", ")}.` : ""}`)),
+    block("Skills, by type", site.skills.filter((s) => s.name).map((s) => `- ${[s.category, s.group].filter(Boolean).join(", ")}: ${s.name}${s.level ? ` (${LEVELS[s.level]})` : ""}. ${s.usedFor}${s.projects.length ? ` Used in ${projectsUsing(s.projects).map((p) => p.title).join(", ")}.` : ""}`)),
     block("Services", site.services.filter((s) => s.name).map((s) => `- ${s.name}: ${s.description}`)),
     block("Learning", site.learning.filter((l) => l.title).map((l) => `- ${l.title}${l.done ? `, finished ${month(l.done)}` : ", in progress"}`)),
     block("Not in these files", [`${gaps.join(", ")}. Say so if asked.`]),

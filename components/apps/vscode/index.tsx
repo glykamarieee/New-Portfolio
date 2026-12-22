@@ -79,7 +79,7 @@ export default function VSCode() {
   const current = wanted ?? tabs.at(-1);
   const page = current ? pages.get(current) : undefined;
   // Long lines wrap by themselves where there is little room for them.
-  const wrapped = wrap ?? (compact || (w > 0 && w < 900));
+  const wrapped = wrap ?? (compact || (w > 0 && w < 900) || page?.file?.language === "Markdown");
 
   const open = (path: string, keep = false) => {
     if (keep || (tabs.includes(path) && path !== loose)) {

@@ -142,7 +142,17 @@ export function MenuBar() {
   const simple = () => router.push("/simple");
 
   const win = list.find((w) => w.id === active);
-  const menus: MenuSpec[] = [logoMenu(simple), appMenu(win), ...(win ? (supplied ?? []) : finderMenus), windowMenu(win, list), helpMenu(simple)];
+  const own = win ? (supplied ?? []) : finderMenus;
+  const help = helpMenu(simple);
+  // An app's own help goes at the top of the one Help menu.
+  const extra = own.find((m) => m.title === help.title);
+  const menus: MenuSpec[] = [
+    logoMenu(simple),
+    appMenu(win),
+    ...own.filter((m) => m !== extra),
+    windowMenu(win, list),
+    extra ? { ...help, items: [...extra.items, "divider", ...help.items] } : help,
+  ];
 
   const focusTitle = (i: number) => bar.current?.querySelectorAll<HTMLElement>("[data-title]")[i]?.focus({ preventScroll: true });
   const move = (step: number) => {

@@ -1,0 +1,25 @@
+// Hold ring: a soft track, then the fill that completes in HOLD_MS.
+val stroke = 6.dp.toPx()
+val inset = stroke / 2 + 2.dp.toPx()
+val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
+// The track appears only while holding, so the idle button stays clean.
+if (holding || progress.value > 0f) {
+    drawArc(
+        color = SafeTrackColors.DangerSoft,
+        startAngle = 0f,
+        sweepAngle = 360f,
+        useCenter = false,
+        topLeft = Offset(inset, inset),
+        size = arcSize,
+        style = Stroke(stroke),
+    )
+    drawArc(
+        color = SafeTrackColors.Danger,
+        startAngle = -90f,
+        sweepAngle = 360f * progress.value,
+        useCenter = false,
+        topLeft = Offset(inset, inset),
+        size = arcSize,
+        style = Stroke(stroke, cap = StrokeCap.Round),
+    )
+}

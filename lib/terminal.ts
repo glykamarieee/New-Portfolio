@@ -219,8 +219,10 @@ const commands: Record<string, Command> = {
 
   skills: (args) => {
     const want = squash(args.join(" "));
-    const list = want ? areas.filter((a) => squash(a).startsWith(want)) : areas;
-    if (!list.length) return { out: [say(`skills: no area called ${args.join(" ")}. Try ${areas.map((a) => a.toLowerCase()).join(", ")}.`, "bad")] };
+    const starting = areas.filter((a) => squash(a).startsWith(want));
+    // "tools" finds Developer tools, and "apis" finds Maps and APIs.
+    const list = starting.length ? starting : areas.filter((a) => a.split(" ").some((word) => squash(word).startsWith(want)));
+    if (!list.length) return { out: [say(`skills: no type called ${args.join(" ")}. Try ${areas.map((a) => a.toLowerCase()).join(", ")}.`, "bad")] };
     if (list.length === 1)
       return {
         out: [
@@ -234,7 +236,7 @@ const commands: Record<string, Command> = {
     return {
       out: [
         rows(list.map((a) => ({ left: a, right: site.skills.filter((s) => s.category === a).map((s) => s.name).join(", "), run: `skills ${a.toLowerCase()}` }))),
-        ...(apps.activity.visible ? [rows([{ left: "open activity-monitor", right: "Levels, and the projects behind each one", run: "open activity-monitor" }])] : []),
+        ...(apps.activity.visible ? [rows([{ left: "open activity-monitor", right: "What each one is for, and the projects behind it", run: "open activity-monitor" }])] : []),
       ],
     };
   },

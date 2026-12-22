@@ -1,294 +1,536 @@
-import type { Skill } from "./types";
+import type { Skill, SkillCategory } from "./types";
 
-// `level` is optional: 1 learning, 2 basic, 3 comfortable, 4 confident,
-// 5 expert, 0 not set. `projects` holds slugs from projects.ts.
-// `file.snippet` is a plain text file in /content/snippets. Only paste code you
-// wrote yourself, and say where it comes from in `source`.
+// Every language, library, service and tool, by type.
+//
+// To add one, copy a line into the right list. Only `name` is needed.
+//   level     1 learning, 2 basic, 3 comfortable, 4 confident, 5 expert
+//   projects  slugs from projects.ts. These also build each project's tech stack.
+//   usedFor   one line on what you use it for
+//   everyday  true shows it in the Extensions panel in VS Code
+//   file      gives it a file in VS Code. `snippet` is a plain text file in
+//             /content/snippets. Only paste code you wrote yourself, and say
+//             where it comes from in `source`.
 
-const SAFETRACK = "https://github.com/glykamarieee/SafeTrack/blob/HEAD";
-const WATCH = "https://github.com/glykamarieee/SafeTrack-Wear-Os/blob/HEAD";
-const RESTOCK = "https://github.com/glykamarieee/RestockSense/blob/HEAD";
-const FIRST = "https://github.com/glykamarieee/Portfolio/blob/HEAD";
-const THIS = "https://github.com/glykamarieee/New-Portfolio/blob/HEAD";
+type Item = Pick<Skill, "name"> & Partial<Omit<Skill, "name" | "category" | "group">>;
+interface Shelf {
+  category: SkillCategory;
+  /** Heading inside the type, such as "Languages". */
+  group?: string;
+  items: Item[];
+}
 
-export const skills: Skill[] = [
-  // Frontend
+const REPOS = { SafeTrack: "SafeTrack", "SafeTrack Watch": "SafeTrack-Wear-Os", RestockSense: "RestockSense", "First Portfolio": "Portfolio", "New Portfolio": "New-Portfolio", "GitHub profile": "glykamarieee" };
+/** Where a snippet comes from. `shown` is a shorter path for the label. */
+const from = (project: keyof typeof REPOS, path: string, shown = path) => ({
+  label: `${project}, ${shown}`,
+  url: `https://github.com/glykamarieee/${REPOS[project]}/blob/HEAD/${path}`,
+});
+const WATCH_CODE = "app/src/main/java/com/safetrack/watch";
+
+const shelves: Shelf[] = [
+  /* ------------------------------------------------------------- frontend */
   {
-    name: "React",
     category: "Frontend",
-    level: 4,
-    projects: ["first-portfolio", "new-portfolio"],
-    usedFor: "Interfaces with a lot of state, like the windows on this site.",
-    file: {
-      folder: "frontend",
-      name: "react.tsx",
-      language: "tsx",
-      snippet: "use-in-view.txt",
-      source: { label: "First Portfolio, lib/hooks/useInView.ts", url: `${FIRST}/lib/hooks/useInView.ts` },
-    },
-  },
-  {
-    name: "Next.js",
-    category: "Frontend",
-    level: 0,
-    projects: ["first-portfolio", "new-portfolio"],
-    usedFor: "Routing, server rendering and API routes in one project.",
-    file: {
-      folder: "frontend",
-      name: "nextjs.ts",
-      language: "ts",
-      snippet: "chat-route.txt",
-      source: { label: "New Portfolio, app/api/chat/route.ts", url: `${THIS}/app/api/chat/route.ts` },
-    },
-  },
-  {
-    name: "TypeScript",
-    category: "Frontend",
-    level: 4,
-    projects: ["safetrack", "first-portfolio", "new-portfolio"],
-    usedFor: "Every app I start, so a wrong shape fails in the editor and not in front of a user.",
-    file: {
-      folder: "frontend",
-      name: "typescript.ts",
-      language: "ts",
-      snippet: "describe-event.txt",
-      source: { label: "SafeTrack, hooks/useGuardianSosRealtime.ts", url: `${SAFETRACK}/hooks/useGuardianSosRealtime.ts` },
-    },
-  },
-  {
-    name: "Tailwind CSS",
-    category: "Frontend",
-    level: 4,
-    projects: ["first-portfolio", "new-portfolio"],
-    usedFor: "Styling from one set of design tokens, in light and dark.",
-    file: {
-      folder: "frontend",
-      name: "tailwind.css",
-      language: "css",
-      snippet: "tokens.txt",
-      source: { label: "First Portfolio, styles/tokens.css", url: `${FIRST}/styles/tokens.css` },
-    },
-  },
-  {
-    name: "React Native",
-    category: "Frontend",
-    level: 0,
-    projects: ["safetrack"],
-    usedFor: "One codebase for the guardian, child and administrator sides of a phone app.",
-    file: {
-      folder: "frontend",
-      name: "react-native.tsx",
-      language: "tsx",
-      snippet: "hold-ring.txt",
-      source: { label: "SafeTrack, components/ui/HoldRing.tsx", url: `${SAFETRACK}/components/ui/HoldRing.tsx` },
-    },
-  },
-  {
-    name: "Kotlin and Compose",
-    category: "Frontend",
-    level: 0,
-    projects: ["safetrack-watch"],
-    usedFor: "The watch half of SafeTrack: live location, the SOS button and work that carries on in the background.",
-    file: {
-      folder: "frontend",
-      name: "kotlin.kt",
-      language: "kotlin",
-      snippet: "travel-mode.txt",
-      source: {
-        label: "SafeTrack Watch, services/location/TravelMode.kt",
-        url: `${WATCH}/app/src/main/java/com/safetrack/watch/services/location/TravelMode.kt`,
+    group: "Languages",
+    items: [
+      {
+        name: "HTML",
+        level: 4,
+        projects: ["restocksense"],
+        usedFor: "Structure that works before any script loads.",
+        file: { name: "html.html", language: "html", snippet: "filters.txt", source: from("RestockSense", "web/index.html") },
       },
-    },
+      {
+        name: "CSS",
+        level: 4,
+        projects: ["restocksense", "first-portfolio", "new-portfolio"],
+        usedFor: "Layout, color and motion, such as the soap that moves inside each RestockSense dispenser.",
+        file: { name: "css.css", language: "css", snippet: "dispenser-wave.txt", source: from("RestockSense", "web/styles.css") },
+      },
+      {
+        name: "JavaScript",
+        level: 4,
+        projects: ["restocksense"],
+        usedFor: "Small tools and dashboards that do not need a framework.",
+        file: { name: "javascript.js", language: "js", snippet: "roll-number.txt", source: from("RestockSense", "web/app.js") },
+      },
+      {
+        name: "TypeScript",
+        level: 4,
+        projects: ["safetrack", "first-portfolio", "new-portfolio"],
+        usedFor: "Every app I start, so a wrong shape fails in the editor and not in front of a user.",
+        file: { name: "typescript.ts", language: "ts", snippet: "describe-event.txt", source: from("SafeTrack", "hooks/useGuardianSosRealtime.ts") },
+      },
+    ],
   },
   {
-    name: "JavaScript",
     category: "Frontend",
-    level: 4,
-    projects: ["restocksense"],
-    usedFor: "Small tools and dashboards that do not need a framework.",
-    file: {
-      folder: "frontend",
-      name: "javascript.js",
-      language: "js",
-      snippet: "roll-number.txt",
-      source: { label: "RestockSense, web/app.js", url: `${RESTOCK}/web/app.js` },
-    },
+    group: "Frameworks and libraries",
+    items: [
+      {
+        name: "React",
+        level: 4,
+        projects: ["first-portfolio", "new-portfolio"],
+        usedFor: "Interfaces with a lot of state, like the windows on this site.",
+        file: { name: "react.tsx", language: "tsx", snippet: "use-in-view.txt", source: from("First Portfolio", "lib/hooks/useInView.ts") },
+      },
+      {
+        name: "Next.js",
+        projects: ["first-portfolio", "new-portfolio"],
+        usedFor: "Routing, server rendering and API routes in one project.",
+        file: { name: "nextjs.ts", language: "ts", snippet: "chat-route.txt", source: from("New Portfolio", "app/api/chat/route.ts") },
+      },
+      {
+        name: "Tailwind CSS",
+        level: 4,
+        projects: ["first-portfolio", "new-portfolio"],
+        usedFor: "Styling from one set of design tokens, in light and dark.",
+        file: { name: "tailwind.css", language: "css", snippet: "tokens.txt", source: from("First Portfolio", "styles/tokens.css") },
+      },
+      { name: "React Router", usedFor: "Moving between pages in QueueFree, a team project." },
+      {
+        name: "Zustand",
+        projects: ["safetrack", "new-portfolio"],
+        usedFor: "Shared state: alerts in SafeTrack, windows and settings on this site.",
+        file: { name: "zustand.ts", language: "ts", snippet: "live-alerts.txt", source: from("SafeTrack", "store/sosStore.ts") },
+      },
+      { name: "Create React App", usedFor: "The starting setup for QueueFree, a team project." },
+    ],
   },
   {
-    name: "HTML & CSS",
     category: "Frontend",
-    level: 4,
-    projects: ["restocksense"],
-    usedFor: "Structure that works before any script loads.",
-    file: {
-      folder: "frontend",
-      name: "html.html",
-      language: "html",
-      snippet: "filters.txt",
-      source: { label: "RestockSense, web/index.html", url: `${RESTOCK}/web/index.html` },
-    },
+    group: "Animation",
+    items: [
+      {
+        name: "GSAP",
+        projects: ["first-portfolio"],
+        usedFor: "Scroll-driven scenes, and small reactions to the cursor.",
+        file: { name: "gsap.ts", language: "ts", snippet: "magnetic.txt", source: from("First Portfolio", "components/ui/Magnetic.tsx") },
+      },
+      {
+        name: "Lenis",
+        projects: ["first-portfolio"],
+        usedFor: "Smooth scrolling that stays in step with GSAP.",
+        file: { name: "lenis.ts", language: "ts", snippet: "smooth-scroll.txt", source: from("First Portfolio", "components/system/SmoothScroll.tsx") },
+      },
+      { name: "Motion", projects: ["new-portfolio"], usedFor: "The windows, the Dock and the title on this site." },
+    ],
   },
   {
-    name: "GSAP",
     category: "Frontend",
-    level: 0,
-    projects: ["first-portfolio"],
-    usedFor: "Scroll-driven scenes, and small reactions to the cursor.",
-    file: {
-      folder: "frontend",
-      name: "gsap.ts",
-      language: "ts",
-      snippet: "magnetic.txt",
-      source: { label: "First Portfolio, components/ui/Magnetic.tsx", url: `${FIRST}/components/ui/Magnetic.tsx` },
-    },
+    group: "Graphics and documents",
+    items: [
+      { name: "SVG", projects: ["restocksense", "new-portfolio"], usedFor: "Pictures drawn in code: the dispensers in RestockSense, and the icons on this site." },
+      { name: "Google Fonts", projects: ["restocksense", "first-portfolio", "new-portfolio"], usedFor: "Typefaces for RestockSense and both portfolios." },
+      { name: "PDF.js", projects: ["new-portfolio"], usedFor: "Shows my resume in Preview." },
+      { name: "Shiki", projects: ["new-portfolio"], usedFor: "Colors the code in VS Code on this site." },
+      { name: "D3", projects: ["new-portfolio"], usedFor: "Draws the map in Find My." },
+      { name: "TopoJSON", projects: ["new-portfolio"], usedFor: "The coastlines on the maps in Find My and Clock." },
+    ],
   },
 
-  // Backend
+  /* ----------------------------------------------------- mobile and watch */
   {
-    name: "Supabase and PostgreSQL",
-    category: "Backend",
-    level: 0,
-    projects: ["safetrack", "safetrack-watch"],
-    usedFor: "Accounts, live updates and rules that run inside the database.",
-    file: {
-      folder: "backend",
-      name: "postgres.sql",
-      language: "sql",
-      snippet: "safe-zones.txt",
-      source: {
-        label: "SafeTrack, supabase/migrations/20261128_safe_zone_accuracy_aware.sql",
-        url: `${SAFETRACK}/supabase/migrations/20261128_safe_zone_accuracy_aware.sql`,
+    category: "Mobile and watch",
+    group: "Languages",
+    items: [
+      {
+        name: "Kotlin",
+        projects: ["safetrack-watch"],
+        usedFor: "The watch half of SafeTrack: live location, the SOS button and work that carries on in the background.",
+        file: { name: "kotlin.kt", language: "kotlin", snippet: "travel-mode.txt", source: from("SafeTrack Watch", `${WATCH_CODE}/services/location/TravelMode.kt`, "services/location/TravelMode.kt") },
       },
-    },
+      { name: "XML", projects: ["safetrack-watch"], usedFor: "Permissions and resources for the watch app." },
+    ],
   },
   {
-    name: "Python",
-    category: "Backend",
-    level: 3,
-    projects: ["safetrack"],
-    usedFor: "The service that turns raw locations into distance, speed and time of day.",
-    file: {
-      folder: "backend",
-      name: "python.py",
-      language: "python",
-      snippet: "distance.txt",
-      source: {
-        label: "SafeTrack, ai-service/features/feature_engineering.py",
-        url: `${SAFETRACK}/ai-service/features/feature_engineering.py`,
+    category: "Mobile and watch",
+    group: "Phone app",
+    items: [
+      {
+        name: "React Native",
+        projects: ["safetrack"],
+        usedFor: "One codebase for the guardian, child and administrator sides of a phone app.",
+        file: { name: "react-native.tsx", language: "tsx", snippet: "hold-ring.txt", source: from("SafeTrack", "components/ui/HoldRing.tsx") },
       },
-    },
-  },
-  {
-    name: "C++",
-    category: "Backend",
-    level: 3,
-    projects: ["restocksense"],
-    usedFor: "Firmware for an ESP32 board that reads a scale and stays online.",
-    file: {
-      folder: "backend",
-      name: "firmware.cpp",
-      language: "cpp",
-      snippet: "load-cell.txt",
-      source: {
-        label: "RestockSense, firmware/restocksense_hx711.ino",
-        url: `${RESTOCK}/firmware/restocksense_hx711/restocksense_hx711.ino`,
+      {
+        name: "Expo",
+        projects: ["safetrack"],
+        usedFor: "The base of the SafeTrack app, with its location, sounds and push notifications.",
+        file: { name: "expo.config.ts", language: "ts", snippet: "expo-config.txt", source: from("SafeTrack", "app.config.ts") },
       },
-    },
+      { name: "Expo Router", projects: ["safetrack"], usedFor: "One file for each screen in SafeTrack." },
+      { name: "React Native Web", projects: ["safetrack"], usedFor: "Runs SafeTrack in a browser from the same code." },
+      { name: "React Native Maps", projects: ["safetrack"], usedFor: "The map while SafeTrack is tried out in Expo Go." },
+      { name: "React Native SVG", projects: ["safetrack"], usedFor: "Map markers and drawings in SafeTrack." },
+      { name: "AsyncStorage", projects: ["safetrack"], usedFor: "Remembers choices on the phone, such as which child is being monitored." },
+    ],
   },
   {
-    name: "PHP",
-    category: "Backend",
-    level: 3,
-    projects: [],
-    usedFor: "",
-    file: { folder: "backend", name: "php.php", language: "php" },
-  },
-  {
-    name: "Laravel",
-    category: "Backend",
-    level: 3,
-    projects: [],
-    usedFor: "",
-    file: { folder: "backend", name: "laravel.php", language: "php" },
-  },
-  {
-    name: "MySQL",
-    category: "Backend",
-    level: 3,
-    projects: [],
-    usedFor: "",
-    file: { folder: "backend", name: "mysql.sql", language: "sql" },
-  },
-  {
-    name: "Java",
-    category: "Backend",
-    level: 3,
-    projects: [],
-    usedFor: "",
-    file: { folder: "backend", name: "java.java", language: "java" },
-  },
-  { name: "C", category: "Backend", level: 3, projects: [], usedFor: "", file: { folder: "backend", name: "c.c", language: "c" } },
-
-  // AI
-  {
-    name: "Anomaly detection",
-    category: "AI",
-    level: 0,
-    projects: ["safetrack"],
-    usedFor: "Spotting movement that does not fit a child's own routine, with an Isolation Forest.",
-    file: {
-      folder: "ai",
-      name: "isolation-forest.py",
-      language: "python",
-      snippet: "isolation-forest.txt",
-      source: {
-        label: "SafeTrack, ai-service/detection/anomaly_detector.py",
-        url: `${SAFETRACK}/ai-service/detection/anomaly_detector.py`,
+    category: "Mobile and watch",
+    group: "Watch app",
+    items: [
+      { name: "Wear OS", projects: ["safetrack-watch"], usedFor: "The smartwatch a child wears in SafeTrack." },
+      {
+        name: "Jetpack Compose",
+        projects: ["safetrack-watch"],
+        usedFor: "The watch screens, including the ring that fills while the SOS button is held.",
+        file: { name: "compose.kt", language: "kotlin", snippet: "sos-ring.txt", source: from("SafeTrack Watch", `${WATCH_CODE}/app/ui/dashboard/SosHoldButton.kt`, "app/ui/dashboard/SosHoldButton.kt") },
       },
-    },
-  },
-  {
-    name: "Gemini API",
-    category: "AI",
-    level: 0,
-    projects: ["new-portfolio"],
-    usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
-    file: {
-      folder: "ai",
-      name: "gemini.ts",
-      language: "ts",
-      snippet: "assistant-rules.txt",
-      source: { label: "New Portfolio, lib/assistant/prompt.ts", url: `${THIS}/lib/assistant/prompt.ts` },
-    },
+      { name: "Material 3", projects: ["safetrack-watch"], usedFor: "Buttons, text and shapes on the watch." },
+      { name: "WorkManager", projects: ["safetrack-watch"], usedFor: "Sends a saved SOS as soon as the watch is back online." },
+      { name: "DataStore", projects: ["safetrack-watch"], usedFor: "Keeps the pairing and unsent updates on the watch." },
+      { name: "Coroutines", projects: ["safetrack-watch"], usedFor: "Location, status updates and network calls running side by side." },
+      { name: "Kotlin Serialization", projects: ["safetrack-watch"], usedFor: "Turns the watch's messages into JSON and back." },
+      { name: "OkHttp", projects: ["safetrack-watch"], usedFor: "Sends location and SOS alerts from the watch to the server." },
+      { name: "Google Play Services Location", projects: ["safetrack-watch"], usedFor: "Finds the watch, and tells a walk from a ride." },
+    ],
   },
 
-  // Tools
-  { name: "VS Code", category: "Tools", level: 0, projects: [], usedFor: "Where the code gets written.", everyday: true },
+  /* -------------------------------------------------------------- backend */
   {
-    name: "Git and GitHub",
-    category: "Tools",
-    level: 0,
-    projects: ["safetrack", "safetrack-watch", "restocksense", "first-portfolio", "new-portfolio"],
-    usedFor: "Version history and working with teammates.",
-    file: { folder: "tools", name: "git.sh", language: "bash", snippet: "git.txt" },
-    everyday: true,
+    category: "Backend",
+    group: "Languages and runtimes",
+    items: [
+      {
+        name: "Python",
+        level: 3,
+        projects: ["safetrack"],
+        usedFor: "The SafeTrack service that learns a child's routine and scores each new location.",
+        file: { name: "python.py", language: "python", snippet: "distance.txt", source: from("SafeTrack", "ai-service/features/feature_engineering.py") },
+      },
+      {
+        name: "C#",
+        projects: ["safetrack"],
+        usedFor: "The SafeTrack service that builds PDF and Excel reports.",
+        file: { name: "csharp.cs", language: "csharp", snippet: "secure-equals.txt", source: from("SafeTrack", "report-service/Program.cs") },
+      },
+      { name: "Deno", projects: ["safetrack"], usedFor: "Runs SafeTrack's server functions, written in TypeScript." },
+      { name: "Node.js", projects: ["restocksense"], usedFor: "Runs the RestockSense server, a team project in JavaScript." },
+      { name: "PHP", level: 3, file: { name: "php.php", language: "php" } },
+      { name: "Java", level: 3, file: { name: "java.java", language: "java" } },
+    ],
   },
-  { name: "XAMPP", category: "Tools", level: 0, projects: [], usedFor: "A local server for PHP and MySQL.", everyday: true },
-  { name: "Notion", category: "Tools", level: 0, projects: [], usedFor: "Plans and notes.", everyday: true },
+  {
+    category: "Backend",
+    group: "Frameworks",
+    items: [
+      {
+        name: "FastAPI",
+        projects: ["safetrack"],
+        usedFor: "The web API around SafeTrack's Python model.",
+        file: { name: "fastapi.py", language: "python", snippet: "service-key.txt", source: from("SafeTrack", "ai-service/app.py") },
+      },
+      { name: "Uvicorn", projects: ["safetrack"], usedFor: "The server that runs the FastAPI app." },
+      { name: "ASP.NET Core", projects: ["safetrack"], usedFor: "The web API around SafeTrack's report service, on .NET 10." },
+      {
+        name: "Supabase Edge Functions",
+        projects: ["safetrack", "safetrack-watch"],
+        usedFor: "SOS re-alerts, safety scans and watch pairing.",
+        file: { name: "edge-function.ts", language: "ts", snippet: "sos-realert.txt", source: from("SafeTrack", "supabase/functions/sos-realert/index.ts") },
+      },
+      { name: "Laravel", level: 3, file: { name: "laravel.php", language: "php" } },
+      { name: "Next.js API routes", projects: ["new-portfolio"], usedFor: "The chat, GitHub and weather data on this site." },
+    ],
+  },
+  {
+    category: "Backend",
+    group: "PDF and Excel reports",
+    items: [
+      { name: "GemBox", projects: ["safetrack"], usedFor: "PDF and Excel files made in C#." },
+      { name: "pdf-lib", projects: ["safetrack"], usedFor: "PDF reports made in a server function." },
+      { name: "ExcelJS", projects: ["safetrack"], usedFor: "Excel reports made in a server function." },
+      { name: "jsPDF", usedFor: "PDF exports in QueueFree, a team project." },
+      { name: "xlsx-js-style", usedFor: "Excel exports in QueueFree, a team project." },
+    ],
+  },
 
-  // Video and design
-  { name: "Premiere Pro", category: "Video and design", level: 4, projects: [], usedFor: "Editing.", everyday: true },
-  { name: "DaVinci Resolve", category: "Video and design", level: 3, projects: [], usedFor: "Editing and color.", everyday: true },
-  { name: "CapCut", category: "Video and design", level: 4, projects: [], usedFor: "Short, quick edits.", everyday: true },
-  { name: "Color grading", category: "Video and design", level: 4, projects: [], usedFor: "" },
-  { name: "Sound design", category: "Video and design", level: 3, projects: [], usedFor: "" },
-  { name: "Cinematic framing", category: "Video and design", level: 4, projects: [], usedFor: "" },
-  { name: "Composition", category: "Video and design", level: 4, projects: [], usedFor: "" },
-  { name: "Camera movement", category: "Video and design", level: 4, projects: [], usedFor: "" },
-  { name: "B-roll", category: "Video and design", level: 4, projects: [], usedFor: "" },
-  { name: "Phone filming", category: "Video and design", level: 4, projects: [], usedFor: "" },
-  { name: "Figma", category: "Video and design", level: 0, projects: ["new-portfolio"], usedFor: "Screens and prototypes.", everyday: true },
-  { name: "Photoshop", category: "Video and design", level: 0, projects: [], usedFor: "Image editing.", everyday: true },
-  { name: "Lightroom", category: "Video and design", level: 0, projects: [], usedFor: "Photo color.", everyday: true },
-  { name: "Canva", category: "Video and design", level: 0, projects: [], usedFor: "Quick layouts.", everyday: true },
+  /* ------------------------------------------------------------- database */
+  {
+    category: "Database",
+    group: "Languages",
+    items: [
+      { name: "SQL", projects: ["safetrack"], usedFor: "Tables, access rules and queries for SafeTrack." },
+      {
+        name: "PL/pgSQL",
+        projects: ["safetrack"],
+        usedFor: "Checks inside the database, such as whether a child has left a safe zone.",
+        file: { name: "safe-zones.sql", language: "sql", snippet: "safe-zones.txt", source: from("SafeTrack", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql") },
+      },
+    ],
+  },
+  {
+    category: "Database",
+    group: "Databases",
+    items: [
+      { name: "PostgreSQL", projects: ["safetrack"], usedFor: "Where SafeTrack keeps families, locations and alerts." },
+      { name: "Supabase", projects: ["safetrack", "safetrack-watch", "restocksense"], usedFor: "Accounts, live updates and storage on top of PostgreSQL." },
+      { name: "MySQL", level: 3, file: { name: "mysql.sql", language: "sql" } },
+      { name: "Cloud Firestore", usedFor: "Live queue data in QueueFree, a team project." },
+    ],
+  },
+  {
+    category: "Database",
+    group: "Supabase features",
+    items: [
+      { name: "Supabase Auth", projects: ["safetrack"], usedFor: "Sign-in for SafeTrack." },
+      {
+        name: "Supabase Realtime",
+        projects: ["safetrack"],
+        usedFor: "SOS alerts that appear without a refresh.",
+        file: { name: "realtime.ts", language: "ts", snippet: "live-sos.txt", source: from("SafeTrack", "services/sosService.ts") },
+      },
+      { name: "Supabase Storage", projects: ["safetrack"], usedFor: "Profile pictures in SafeTrack." },
+      {
+        name: "Row Level Security",
+        projects: ["safetrack"],
+        usedFor: "Rules in the database for who may read each row, such as a guardian and their own children.",
+        file: { name: "row-level-security.sql", language: "sql", snippet: "private-table.txt", source: from("SafeTrack", "supabase/migrations/20260923_child_mobile_devices_rls.sql") },
+      },
+      { name: "pg_cron", projects: ["safetrack"], usedFor: "Jobs that repeat on a schedule, such as keeping the AI service awake." },
+      { name: "pg_net", projects: ["safetrack"], usedFor: "Lets the database call other services, such as push notifications." },
+    ],
+  },
+
+  /* ------------------------------------------------------------------- AI */
+  {
+    category: "AI and machine learning",
+    group: "Libraries",
+    items: [
+      { name: "scikit-learn", projects: ["safetrack"], usedFor: "Trains the model behind SafeTrack's unusual movement alerts." },
+      { name: "NumPy", projects: ["safetrack"], usedFor: "Puts movement data into the shape the model reads." },
+      { name: "Joblib", projects: ["safetrack"], usedFor: "Saves the trained model, so the service can load it again." },
+    ],
+  },
+  {
+    category: "AI and machine learning",
+    group: "Methods",
+    items: [
+      {
+        name: "Anomaly detection",
+        projects: ["safetrack"],
+        usedFor: "Spotting movement that does not fit a child's own routine, with an Isolation Forest.",
+        file: { name: "isolation-forest.py", language: "python", snippet: "isolation-forest.txt", source: from("SafeTrack", "ai-service/detection/anomaly_detector.py") },
+      },
+      { name: "Feature engineering", projects: ["safetrack"], usedFor: "Turning raw locations into distance, speed and time of day." },
+      {
+        name: "Model evaluation",
+        projects: ["safetrack"],
+        usedFor: "Precision, recall and false alarms, measured on days the model had not seen.",
+        file: { name: "evaluation.py", language: "python", snippet: "model-metrics.txt", source: from("SafeTrack", "ai-service/evaluate_model.py") },
+      },
+    ],
+  },
+  {
+    category: "AI and machine learning",
+    group: "Generative AI",
+    items: [
+      {
+        name: "Gemini API",
+        projects: ["new-portfolio"],
+        usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
+        file: { name: "gemini.ts", language: "ts", snippet: "assistant-rules.txt", source: from("New Portfolio", "lib/assistant/prompt.ts") },
+      },
+    ],
+  },
+
+  /* ------------------------------------------------------------- hardware */
+  {
+    category: "Hardware",
+    group: "Languages",
+    items: [
+      {
+        name: "C++",
+        level: 3,
+        projects: ["restocksense"],
+        usedFor: "Firmware for an ESP32 board that reads a scale and stays online.",
+        file: { name: "firmware.cpp", language: "cpp", snippet: "load-cell.txt", source: from("RestockSense", "firmware/restocksense_hx711/restocksense_hx711.ino", "firmware/restocksense_hx711.ino") },
+      },
+      { name: "C", level: 3, file: { name: "c.c", language: "c" } },
+    ],
+  },
+  {
+    category: "Hardware",
+    group: "Parts",
+    items: [
+      { name: "ESP32", projects: ["restocksense"], usedFor: "The Wi-Fi board inside each RestockSense dispenser." },
+      { name: "HX711 load cell", projects: ["restocksense"], usedFor: "Weighs the soap, so the dashboard knows how much is left." },
+    ],
+  },
+
+  /* ------------------------------------------------------- maps and APIs */
+  {
+    category: "Maps and APIs",
+    group: "Maps",
+    items: [
+      {
+        name: "Mapbox",
+        projects: ["safetrack"],
+        usedFor: "The main map in SafeTrack.",
+        file: { name: "mapbox.ts", language: "ts", snippet: "map-corners.txt", source: from("SafeTrack", "components/location/MapboxRenderer.tsx") },
+      },
+      { name: "Google Maps", projects: ["safetrack"], usedFor: "Directions to a child's location." },
+      { name: "Leaflet", projects: ["safetrack"], usedFor: "The map in SafeTrack's web version." },
+      {
+        name: "OpenStreetMap",
+        projects: ["safetrack"],
+        usedFor: "Street names and landmarks for each location, through Nominatim.",
+        file: { name: "openstreetmap.ts", language: "ts", snippet: "one-at-a-time.txt", source: from("SafeTrack", "lib/places.ts") },
+      },
+      { name: "Esri ArcGIS", projects: ["safetrack"], usedFor: "Map pictures for the web version when Mapbox is not set up." },
+    ],
+  },
+  {
+    category: "Maps and APIs",
+    group: "Services",
+    items: [
+      { name: "Firebase Cloud Messaging", projects: ["safetrack"], usedFor: "Push notifications on Android, even when SafeTrack is closed." },
+      { name: "Firebase Authentication", usedFor: "Sign-in for QueueFree, a team project." },
+      { name: "GitHub API", projects: ["new-portfolio"], usedFor: "Recent activity on this site and on my GitHub profile." },
+      { name: "Open-Meteo", projects: ["new-portfolio"], usedFor: "The forecast in Weather." },
+    ],
+  },
+
+  /* -------------------------------------------------------------- hosting */
+  {
+    category: "Hosting and deployment",
+    items: [
+      { name: "Vercel", projects: ["safetrack", "first-portfolio", "new-portfolio"], usedFor: "Hosts both portfolios and SafeTrack's web version." },
+      { name: "Render", projects: ["safetrack", "restocksense"], usedFor: "Hosts RestockSense and SafeTrack's AI service." },
+      {
+        name: "Docker",
+        projects: ["safetrack"],
+        usedFor: "Packs the AI service so it runs the same on any computer.",
+        file: { name: "Dockerfile", language: "docker", snippet: "ai-service-image.txt", source: from("SafeTrack", "ai-service/Dockerfile") },
+      },
+      { name: "Expo EAS Build", projects: ["safetrack"], usedFor: "Builds the SafeTrack app in the cloud." },
+      {
+        name: "GitHub Actions",
+        usedFor: "Redraws the activity card on my GitHub profile every hour.",
+        file: { name: "github-actions.yml", language: "yaml", snippet: "profile-workflow.txt", source: from("GitHub profile", ".github/workflows/profile.yml") },
+      },
+    ],
+  },
+
+  /* -------------------------------------------------------------- testing */
+  {
+    category: "Testing",
+    items: [
+      {
+        name: "Jest",
+        projects: ["safetrack"],
+        usedFor: "Checks SafeTrack's screens and rules.",
+        file: { name: "jest.test.tsx", language: "tsx", snippet: "choose-child-test.txt", source: from("SafeTrack", "__tests__/dashboard/multi-child.test.tsx") },
+      },
+      { name: "React Native Testing Library", projects: ["safetrack"], usedFor: "Presses buttons and reads the screen the way a person would." },
+      {
+        name: "pytest",
+        projects: ["safetrack"],
+        usedFor: "Checks the AI service, including missing keys and bad input.",
+        file: { name: "test_pytest.py", language: "python", snippet: "service-key-tests.txt", source: from("SafeTrack", "ai-service/tests/test_score.py") },
+      },
+      {
+        name: "Deno test",
+        projects: ["safetrack"],
+        usedFor: "Checks SafeTrack's server functions.",
+        file: { name: "deno_test.ts", language: "ts", snippet: "realert-tests.txt", source: from("SafeTrack", "supabase/functions/sos-realert/realert_test.ts") },
+      },
+      {
+        name: "JUnit",
+        projects: ["safetrack-watch"],
+        usedFor: "Checks the watch app's rules, such as telling walking from running.",
+        file: { name: "junit.kt", language: "kotlin", snippet: "travel-mode-tests.txt", source: from("SafeTrack Watch", "app/src/test/java/com/safetrack/watch/SafeTrackLogicTest.kt", "SafeTrackLogicTest.kt") },
+      },
+      { name: "ESLint", projects: ["first-portfolio", "new-portfolio"], usedFor: "Catches mistakes before the code runs." },
+    ],
+  },
+
+  /* ------------------------------------------------------ developer tools */
+  {
+    category: "Developer tools",
+    group: "Everyday",
+    items: [
+      { name: "VS Code", usedFor: "Where the code gets written.", everyday: true },
+      {
+        name: "Git",
+        projects: ["safetrack", "safetrack-watch", "restocksense", "first-portfolio", "new-portfolio"],
+        usedFor: "Version history for every project.",
+        file: { name: "git.sh", language: "bash", snippet: "git.txt" },
+        everyday: true,
+      },
+      { name: "GitHub", projects: ["safetrack", "safetrack-watch", "restocksense", "first-portfolio", "new-portfolio"], usedFor: "Sharing code and working with teammates.", everyday: true },
+      { name: "npm", projects: ["safetrack", "restocksense", "first-portfolio", "new-portfolio"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
+      { name: "XAMPP", usedFor: "A local server for PHP and MySQL.", everyday: true },
+      { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
+    ],
+  },
+  {
+    category: "Developer tools",
+    group: "App development",
+    items: [
+      { name: "Expo Go", projects: ["safetrack"], usedFor: "Tries SafeTrack on a phone while it is being built." },
+      { name: "Supabase CLI", projects: ["safetrack"], usedFor: "Publishes SafeTrack's server functions." },
+      { name: "Gradle", projects: ["safetrack", "safetrack-watch"], usedFor: "Builds the phone and watch apps for Android." },
+      { name: "ADB and Android emulator", projects: ["safetrack-watch"], usedFor: "Installs and runs the watch app on a test watch." },
+    ],
+  },
+  {
+    category: "Developer tools",
+    group: "Scripts",
+    items: [
+      { name: "PowerShell", projects: ["safetrack-watch"], usedFor: "A script that builds, installs and opens the watch app." },
+      { name: "Batch", projects: ["safetrack-watch"], usedFor: "Starts that script with one command." },
+    ],
+  },
+
+  /* ----------------------------------------------------- design and video */
+  {
+    category: "Design",
+    items: [
+      { name: "Figma", projects: ["new-portfolio"], usedFor: "Screens and prototypes.", everyday: true },
+      { name: "Canva", usedFor: "Quick layouts.", everyday: true },
+      { name: "Photoshop", usedFor: "Image editing.", everyday: true },
+      { name: "Lightroom", usedFor: "Photo color.", everyday: true },
+    ],
+  },
+  {
+    category: "Video and filming",
+    group: "Software",
+    items: [
+      { name: "Premiere Pro", level: 4, usedFor: "Editing.", everyday: true },
+      { name: "DaVinci Resolve", level: 3, usedFor: "Editing and color.", everyday: true },
+      { name: "CapCut", level: 4, usedFor: "Short, quick edits.", everyday: true },
+    ],
+  },
+  {
+    category: "Video and filming",
+    group: "Editing skills",
+    items: [
+      { name: "Color grading", level: 4 },
+      { name: "Sound design", level: 3 },
+    ],
+  },
+  {
+    category: "Video and filming",
+    group: "Filming skills",
+    items: [
+      { name: "Cinematic framing", level: 4 },
+      { name: "Composition", level: 4 },
+      { name: "Camera movement", level: 4 },
+      { name: "B-roll", level: 4 },
+      { name: "Phone filming", level: 4 },
+    ],
+  },
+
+  /* ------------------------------------------------------------- learning */
+  {
+    category: "Learning now",
+    items: [
+      { name: "After Effects", level: 1 },
+      { name: "Blender", level: 1 },
+      { name: "Motion graphics", level: 1 },
+    ],
+  },
 ];
+
+export const skills: Skill[] = shelves.flatMap(({ category, group, items }) => items.map((item) => ({ level: 0 as const, projects: [], usedFor: "", ...item, category, group })));

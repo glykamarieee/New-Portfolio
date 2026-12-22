@@ -16,10 +16,14 @@ const marks: Record<string, [string, string, string]> = {
   java: ["J", "#a8480f", "#f0a06a"],
   sh: ["$", "#3f4650", "#b7bfca"],
   json: ["{}", "#7d6000", "#e3c34c"],
+  cs: ["C#", "#5a3e99", "#b8a0f2"],
+  yml: ["!", "#8f3a5c", "#eb9bbb"],
+  md: ["M", "#0b629b", "#5cb0ea"],
+  dockerfile: ["D", "#1f5f8b", "#6cb2ee"],
 };
 
 export function FileMark({ name }: { name: string }) {
-  const [text, light, dark] = marks[name.split(".").pop() ?? ""] ?? ["=", "#54565c", "#b0b1b7"];
+  const [text, light, dark] = marks[name.toLowerCase().split(/[./]/).pop() ?? ""] ?? ["=", "#54565c", "#b0b1b7"];
   return (
     <span aria-hidden="true" className="w-[17px] flex-none text-center font-mono text-[10px] font-bold leading-none tracking-[-0.04em] text-(--l) dark:text-(--d)" style={{ ["--l" as string]: light, ["--d" as string]: dark }}>
       {text}

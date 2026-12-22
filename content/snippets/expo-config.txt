@@ -1,0 +1,30 @@
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const googleServices = "./google-services.json";
+  const hasGoogleServices = existsSync(join(__dirname, googleServices));
+
+  return {
+    ...(config as ExpoConfig),
+    android: {
+      ...config.android,
+      ...(hasGoogleServices ? { googleServicesFile: googleServices } : {}),
+    },
+    plugins: [
+      ...(config.plugins ?? []),
+      "@rnmapbox/maps",
+      // Email links reach the app even after Android closed it (plugins/withLinkIntent.js).
+      "./plugins/withLinkIntent",
+      // SOS auto-dial from the child phone (plugins/withCallPhone.js).
+      "./plugins/withCallPhone",
+      [
+        "expo-notifications",
+        {
+          color: "#137A50",
+          defaultChannel: "safetrack-alerts",
+          // Notification sounds (copied to res/raw). The channels that use
+          // them are created in services/alertNotifier.ts.
+          sounds: ["./assets/sounds/sos_alert.wav", "./assets/sounds/zone_chime.wav"],
+        },
+      ],
+    ],
+  };
+};

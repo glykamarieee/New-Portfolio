@@ -32,7 +32,14 @@ const walk = (e: React.KeyboardEvent<HTMLElement>) => {
 };
 
 export function Explorer({ files, current, onOpen }: { files: CodeFile[]; current: string; onOpen: (path: string, keep: boolean) => void }) {
-  const [closed, setClosed] = useState<string[]>([]);
+  const home = current.includes("/") ? current.split("/")[0] : "";
+  const [opened, setOpened] = useState([home]);
+  const [last, setLast] = useState(current);
+  // A file opened from somewhere else shows up in the list too.
+  if (current !== last) {
+    setLast(current);
+    if (!opened.includes(home)) setOpened([...opened, home]);
+  }
   const folders = [...new Set(files.filter((f) => f.path.includes("/")).map((f) => f.path.split("/")[0]))];
 
   const fileRow = (file: CodeFile, depth: number) => (
@@ -54,10 +61,10 @@ export function Explorer({ files, current, onOpen }: { files: CodeFile[]; curren
   return (
     <ul onKeyDown={walk}>
       {folders.map((folder) => {
-        const open = !closed.includes(folder);
+        const open = opened.includes(folder);
         return (
           <li key={folder}>
-            <button type="button" aria-expanded={open} onClick={() => setClosed(open ? [...closed, folder] : closed.filter((f) => f !== folder))} className={row} style={{ paddingLeft: 8 }}>
+            <button type="button" aria-expanded={open} onClick={() => setOpened(open ? opened.filter((f) => f !== folder) : [...opened, folder])} className={row} style={{ paddingLeft: 8 }}>
               <Glyph name={open ? "down" : "right"} size={12} className="text-label-2" />
               <span className="truncate">{folder}</span>
             </button>

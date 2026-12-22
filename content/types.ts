@@ -130,7 +130,20 @@ export interface Education extends TimelineEntry {
   honors: string[];
 }
 
-export type SkillCategory = "Frontend" | "Backend" | "AI" | "Tools" | "Video and design";
+export type SkillCategory =
+  | "Frontend"
+  | "Mobile and watch"
+  | "Backend"
+  | "Database"
+  | "AI and machine learning"
+  | "Hardware"
+  | "Maps and APIs"
+  | "Hosting and deployment"
+  | "Testing"
+  | "Developer tools"
+  | "Design"
+  | "Video and filming"
+  | "Learning now";
 
 /** 1 learning, 2 basic, 3 comfortable, 4 confident, 5 expert. 0 = not set. */
 export type SkillLevel = 0 | 1 | 2 | 3 | 4 | 5;
@@ -138,6 +151,8 @@ export type SkillLevel = 0 | 1 | 2 | 3 | 4 | 5;
 export interface Skill {
   name: string;
   category: SkillCategory;
+  /** Heading inside the category, such as "Languages". */
+  group?: string;
   level: SkillLevel;
   /** Project slugs that use it. */
   projects: string[];
@@ -148,7 +163,6 @@ export interface Skill {
    * `snippet` is a file in /content/snippets, pasted as plain text.
    */
   file?: {
-    folder: "frontend" | "backend" | "ai" | "tools";
     name: string;
     language: string;
     snippet?: string;

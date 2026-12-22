@@ -29,7 +29,7 @@ All the words live in `content/`. You never need to touch the components.
 | Projects and case studies | `content/projects.ts` |
 | Jobs and schools | `content/experience.ts` |
 | Certificates | `content/certificates.ts` |
-| Skills, levels and code samples | `content/skills.ts`, `content/snippets/` |
+| Skills and tools by type, levels and code samples | `content/skills.ts`, `content/snippets/` |
 | Services in the App Store | `content/services.ts` |
 | Photo albums and video edits | `content/media.ts` |
 | To-do note, things you are learning, books, the Trash | `content/extras.ts` |
@@ -108,7 +108,7 @@ npm run build
 
 Other commands:
 
-- `npm run stack` prints your skills by category.
+- `npm run stack` prints your skills by type.
 - `npm run github` saves a copy of your public GitHub activity, shown when GitHub is busy.
 - `npm run map` redraws the map in Find My.
 - `npm run world` redraws the world map in Clock. The cities are in `lib/cities.ts`.

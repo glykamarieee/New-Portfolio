@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { copyText, openApp } from "@/lib/actions";
-import { projectBySlug, site, SHOW_TODO } from "@/lib/content";
+import { projectBySlug, site, SHOW_TODO, stackOf } from "@/lib/content";
 import { useTrail } from "@/lib/hooks";
 import { appPath, parseLink } from "@/lib/links";
 import { useMenus } from "@/lib/store/ui";
@@ -13,6 +13,7 @@ import { Glyph } from "../icons/glyphs";
 import { useSize, useWindow } from "../system/window-context";
 import { Button, LinkButton, Todo, ToolButton } from "../ui/bits";
 import { Lightbox, Thumb } from "../ui/lightbox";
+import { Names } from "../ui/names";
 
 const FILE = "content/projects.ts";
 const START = "Start Page";
@@ -389,6 +390,7 @@ function CaseStudy({ project: p, go, zoom, viewing }: { project: Project; go: (s
   const { w } = useSize(box);
   const wide = w >= 700;
   const Demo = figures[p.slug];
+  const stack = stackOf(p.slug);
   const next = site.projects[(site.projects.indexOf(p) + 1) % site.projects.length];
   const leadImage = !p.video && !Demo ? p.images[0] : undefined;
   const gallery = leadImage ? p.images.slice(1) : p.images;
@@ -489,6 +491,27 @@ function CaseStudy({ project: p, go, zoom, viewing }: { project: Project; go: (s
             <p className="mt-2 max-w-[62ch] text-base">{s.body}</p>
           </section>
         ))}
+
+        {stack.length > 0 && (
+          <section className={`mt-12 border-t border-line pt-6 ${wide ? "grid grid-cols-[1fr_1.7fr] gap-10" : ""}`}>
+            <h3 className="text-xl font-semibold leading-snug tracking-[-0.012em]">Tech stack</h3>
+            <div className="mt-2 max-w-[62ch] text-base">
+              <dl className="space-y-3">
+                {stack.map(({ category, skills }) => (
+                  <div key={category} className={wide ? "grid grid-cols-[176px_1fr] gap-x-5" : ""}>
+                    <dt className="text-label-2">{category}</dt>
+                    <dd>
+                      <Names list={skills} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <Button className="mt-5" glyph="list" onClick={(e) => openApp("activity", { project: p.slug }, e.currentTarget)}>
+                See what each one does
+              </Button>
+            </div>
+          </section>
+        )}
 
         {gallery.length > 0 && (
           <section className="mt-12 border-t border-line pt-6">

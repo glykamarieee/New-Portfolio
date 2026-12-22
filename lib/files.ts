@@ -1,5 +1,5 @@
 import { apps, launchable, type AppId } from "./apps";
-import { codeFile, site, SHOW_TODO } from "./content";
+import { byType, codeFile, site, SHOW_TODO } from "./content";
 import type { Params } from "./links";
 
 /** The portfolio as a tree of files, for Finder and the Terminal. */
@@ -128,24 +128,23 @@ const skillsFolder: FileNode = {
   kind: "Folder",
   art: { type: "folder", emblem: "code" },
   note: "What I use, and where I used it",
-  children: [...new Set(site.skills.map((s) => s.category))].map((category) => ({
+  children: byType(site.skills).map(({ category, skills }) => ({
     path: `skills/${slug(category)}`,
     name: category,
     kind: "Folder",
     art: { type: "folder" },
-    children: site.skills
-      .filter((s) => s.category === category)
-      .map((s) => {
-        const code = codeFile(s);
-        return {
-          path: `skills/${slug(category)}/${slug(s.name)}`,
-          name: s.name,
-          kind: code ? "Source file" : "Skill",
-          art: { type: "file", tag: code ? code.name.split(".").pop()!.toUpperCase().slice(0, 5) : "SKILL" },
-          note: s.usedFor,
-          open: code ? { app: "vscode", params: { item: code.path } } : { app: "activity", params: { item: s.name } },
-        };
-      }),
+    children: skills.map((s) => {
+      const code = codeFile(s);
+      const [, ending = "file"] = code?.name.match(/\.(\w+)$/) ?? [];
+      return {
+        path: `skills/${slug(category)}/${slug(s.name)}`,
+        name: s.name,
+        kind: code ? "Source file" : "Skill",
+        art: { type: "file", tag: code ? ending.toUpperCase() : "SKILL" },
+        note: s.usedFor,
+        open: code ? { app: "vscode", params: { item: code.path } } : { app: "activity", params: { item: s.name } },
+      };
+    }),
   })),
 };
 

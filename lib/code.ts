@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { codeToTokens, type BundledLanguage } from "shiki";
 import type { Skill } from "@/content/types";
-import { codeFile, LEVELS, projectsUsing, SHOW_TODO, site } from "./content";
+import { byType, codeFile, LEVELS, projectsUsing, SHOW_TODO, site } from "./content";
 
 /** The project shown in VS Code. Runs on the server only. */
 
@@ -12,7 +12,7 @@ export interface CodeFile {
   /** As the status bar names it. */
   language: string;
   indent: number;
-  /** The skill it belongs to. Empty for package.json. */
+  /** The skill it belongs to. Empty for README.md and package.json. */
   skill: string;
   projects: { slug: string; title: string }[];
   source?: { label: string; url: string };
@@ -30,7 +30,7 @@ export interface CodeData {
 
 const NAMES: Record<string, string> = {
   tsx: "TypeScript JSX", ts: "TypeScript", js: "JavaScript", css: "CSS", html: "HTML", kotlin: "Kotlin", sql: "SQL", python: "Python",
-  cpp: "C++", php: "PHP", java: "Java", c: "C", bash: "Shell Script", json: "JSON",
+  cpp: "C++", csharp: "C#", php: "PHP", java: "Java", c: "C", bash: "Shell Script", docker: "Dockerfile", yaml: "YAML", json: "JSON", markdown: "Markdown",
 };
 
 function wrap(text: string, width: number): string[] {
@@ -57,10 +57,18 @@ function intro(skill: Skill, language: string, hasCode: boolean): string[] {
   const body = [skill.name, ""];
   for (const [label, value] of rows) wrap(value, 58).forEach((part, i) => body.push(`${(i ? "" : label).padEnd(10)}${part}`));
 
-  if (language === "python" || language === "bash") return body.map((l) => `# ${l}`.trimEnd());
+  if (["python", "bash", "docker", "yaml"].includes(language)) return body.map((l) => `# ${l}`.trimEnd());
   if (language === "sql") return body.map((l) => `-- ${l}`.trimEnd());
   if (language === "html") return ["<!--", ...body.map((l) => `  ${l}`.trimEnd()), "-->"];
   return [...(language === "php" ? ["<?php"] : []), "/**", ...body.map((l) => ` * ${l}`.trimEnd()), " */"];
+}
+
+/** The whole list, by type. */
+function readme(): string {
+  const types = byType(site.skills).map(({ category, groups }) =>
+    [`## ${category}`, "", ...groups.map(({ name, skills }) => `- ${name && `**${name}:** `}${skills.map((s) => s.name).join(", ")}`)].join("\n"),
+  );
+  return ["# Tech stack", "Everything I have used or learned, by type. The folders have a file for each one with code to show.", ...types].join("\n\n");
 }
 
 function indentOf(code: string): number {
@@ -113,12 +121,21 @@ export async function buildCode(): Promise<CodeData> {
     }),
   );
 
-  const manifest = await readFile(path.join(root, "package.json"), "utf8");
+  const top = async (name: string, language: string, code: string): Promise<CodeFile> => ({
+    path: name,
+    language: NAMES[language],
+    indent: 2,
+    skill: "",
+    projects: [],
+    codeAt: 0,
+    lines: await paint(code.trimEnd(), language),
+  });
   return {
     colors,
     files: [
       ...files.filter((f) => f !== null),
-      { path: "package.json", language: "JSON", indent: 2, skill: "", projects: [], codeAt: 0, lines: await paint(manifest.trimEnd(), "json") },
+      await top("README.md", "markdown", readme()),
+      await top("package.json", "json", await readFile(path.join(root, "package.json"), "utf8")),
     ],
   };
 }

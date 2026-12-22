@@ -1,0 +1,14 @@
+def test_missing_key_is_rejected():
+    response = score({"history": [], "current": walk(1)[0]}, headers={})
+    assert response.status_code == 401
+
+
+def test_wrong_key_is_rejected():
+    response = score({"history": [], "current": walk(1)[0]}, headers={"X-SafeTrack-AI-Key": "nope"})
+    assert response.status_code == 401
+
+
+def test_unconfigured_key_fails_closed(monkeypatch):
+    monkeypatch.delenv("AI_SERVICE_KEY")
+    response = score({"history": [], "current": walk(1)[0]})
+    assert response.status_code == 500
