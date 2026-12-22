@@ -1,133 +1,117 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef } from "react";
-import { site } from "@/lib/content";
-import { useCalm, useNow } from "@/lib/hooks";
-import { useSettings } from "@/lib/store/settings";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCalm } from "@/lib/hooks";
 import { useUI } from "@/lib/store/ui";
 import { Monogram } from "../icons/glyphs";
-import { Portrait } from "../ui/portrait";
+import { LockScreen } from "./lock-screen";
 
 const BOOT_MS = 1150;
+/** Long enough to see the password type itself. */
+const OPEN_MS = 380;
+/** Set after the first visit in a tab. app/layout.tsx reads it before the first paint. */
+const SEEN = "gm.entered";
 
-export function enterDesktop() {
-  sessionStorage.setItem("gm.entered", "1");
-  document.documentElement.dataset.booted = "1";
+function enterDesktop() {
+  sessionStorage.setItem(SEEN, "1");
   useUI.getState().setPhase("ready");
 }
 
-export function lockScreen() {
+function show(phase: "lock" | "boot") {
+  // How this page began no longer counts. It would keep the screen hidden.
+  delete document.documentElement.dataset.start;
   useUI.getState().setOverlay(null);
-  useUI.getState().setPhase("lock");
+  useUI.getState().setPhase(phase);
 }
 
-/** Boot, then lock screen. Any click or key goes straight to the desktop. */
+export const lockScreen = () => show("lock");
+
+/** Shut down and start again, from the logo. */
+export const restart = () => show("boot");
+
+/**
+ * The first visit starts up with the logo. Every load after that goes straight to the
+ * lock screen, like a Mac that was closed and opened again. Only a shared link to an
+ * app skips it, and only the first time.
+ */
 export function Startup() {
   const phase = useUI((s) => s.phase);
   const calm = useCalm();
+  const [opening, setOpening] = useState(false);
+  const timer = useRef(0);
 
-  useEffect(() => {
+  // Before the browser paints, so what the first HTML shows does not flash.
+  useLayoutEffect(() => {
     if (phase !== "boot") return;
-    if (document.documentElement.dataset.booted) {
-      useUI.getState().setPhase("ready");
-      return;
-    }
+    const { start } = document.documentElement.dataset;
+    if (start === "desktop") return enterDesktop();
+    if (start === "lock") return useUI.getState().setPhase("lock");
     // The bar started with the page, so count from there and not from hydration.
     const left = Math.max(150, BOOT_MS - (performance.now() < 6000 ? performance.now() : 0));
-    const timer = window.setTimeout(() => useUI.getState().setPhase("lock"), left);
-    return () => window.clearTimeout(timer);
+    const boot = window.setTimeout(() => useUI.getState().setPhase("lock"), left);
+    return () => window.clearTimeout(boot);
   }, [phase]);
+
+  const open = useCallback(() => {
+    if (timer.current) return;
+    if (calm) return enterDesktop();
+    setOpening(true);
+    timer.current = window.setTimeout(() => {
+      timer.current = 0;
+      enterDesktop();
+      setOpening(false);
+    }, OPEN_MS);
+  }, [calm]);
 
   useEffect(() => {
     if (phase === "ready") return;
     const key = (e: KeyboardEvent) => {
       if (e.key === "Tab" || e.metaKey || e.ctrlKey || e.altKey || e.key === "Shift") return;
       e.preventDefault();
-      enterDesktop();
+      if (phase === "boot") useUI.getState().setPhase("lock");
+      else open();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [phase]);
+  }, [phase, open]);
 
   return (
     <>
       <AnimatePresence initial={false}>
+        {/* Already there under the logo, and in the first HTML. */}
+        {phase !== "ready" && (
+          <motion.div
+            key="lock"
+            data-lock
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.36 }}
+            className="absolute inset-0 z-[890]"
+          >
+            <LockScreen opening={opening} calm={calm} onOpen={open} />
+          </motion.div>
+        )}
         {phase === "boot" && (
           <motion.div
             key="boot"
             data-boot
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={enterDesktop}
-            className="absolute inset-0 z-[900] grid place-items-center bg-paper text-ink"
+            transition={{ duration: 0.4 }}
+            onClick={() => useUI.getState().setPhase("lock")}
+            className="absolute inset-0 z-[900] grid place-items-center bg-black text-white"
           >
             <div className="flex flex-col items-center gap-[clamp(40px,8vh,72px)]">
               <Monogram size={58} />
-              <div role="progressbar" aria-label="Starting up" className="h-[5px] w-[188px] overflow-hidden rounded-full bg-fill-2">
-                <div className="h-full origin-left rounded-full bg-ink" style={{ animation: `boot ${BOOT_MS}ms cubic-bezier(.5,.1,.3,1) both` }} />
+              <div role="progressbar" aria-label="Starting up" className="h-[5px] w-[188px] overflow-hidden rounded-full bg-white/25">
+                <div className="h-full origin-left rounded-full bg-white" style={{ animation: `boot ${BOOT_MS}ms cubic-bezier(.5,.1,.3,1) both` }} />
               </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence>
-        {phase === "lock" && (
-          <motion.div
-            key="lock"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.28 }}
-            className="absolute inset-0 z-[890]"
-          >
-            <LockScreen calm={calm} />
-          </motion.div>
-        )}
-      </AnimatePresence>
       <style>{`@keyframes boot{0%{transform:scaleX(0)}45%{transform:scaleX(.42)}70%{transform:scaleX(.6)}100%{transform:scaleX(1)}}`}</style>
     </>
-  );
-}
-
-function LockScreen({ calm }: { calm: boolean }) {
-  const now = useNow(1000);
-  const date = new Date(now || 0);
-  const wallpaper = useSettings((s) => s.wallpaper);
-  const ref = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
-
-  return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={enterDesktop}
-      aria-label={`${site.profile.name}. Click or press any key to enter`}
-      data-wall={wallpaper}
-      className="flex h-full w-full flex-col items-center justify-between pb-[9vh] pt-[11vh] text-ink outline-none"
-    >
-      <motion.span
-        className="flex flex-col items-center"
-        exit={calm ? undefined : { y: -40 }}
-        transition={{ duration: 0.3 }}
-        suppressHydrationWarning
-      >
-        <span className="text-[clamp(16px,1.6vw,22px)] font-semibold leading-tight">
-          {date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-        </span>
-        <span className="tnum text-[clamp(84px,11vw,148px)] font-semibold leading-[1.02] tracking-[-0.045em]">
-          {date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "")}
-        </span>
-      </motion.span>
-      <motion.span className="flex flex-col items-center" exit={calm ? undefined : { y: 24 }} transition={{ duration: 0.3 }}>
-        <Portrait size={76} />
-        <span className="mt-3 text-lg font-semibold">{site.profile.name}</span>
-        <span className="mt-1 text-sm text-[var(--ink-2)]">
-          <span className="pointer-coarse:hidden">Click or press any key</span>
-          <span className="hidden pointer-coarse:inline">Tap</span> to enter
-        </span>
-      </motion.span>
-    </button>
   );
 }

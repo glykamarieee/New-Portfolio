@@ -22,7 +22,7 @@ export function Toolbar({
   return (
     <div data-drag className={`flex h-[52px] flex-none items-center gap-1.5 border-b border-line pr-3 ${lights ? "lights-gap" : "pl-4"} ${className}`}>
       {back && (
-        <button type="button" onClick={back.onClick} className="-ml-1 flex min-h-[32px] items-center gap-0.5 rounded-[6px] pr-2 text-sm font-medium text-accent-text hover:bg-fill phone:min-h-[44px] tablet:min-h-[44px]">
+        <button type="button" onClick={back.onClick} className="-ml-1 flex min-h-[32px] items-center gap-0.5 rounded-full pr-3 text-sm font-medium text-accent-text hover:bg-fill phone:min-h-[44px] tablet:min-h-[44px]">
           <Glyph name="left" size={18} />
           {back.label}
         </button>
@@ -105,7 +105,7 @@ export function SideItem({
       aria-current={active ? "true" : undefined}
       onClick={onClick}
       className={`group flex min-h-[28px] w-full items-center gap-2 text-left phone:min-h-[48px] tablet:min-h-[44px] ${
-        compact ? "border-b border-line" : `rounded-[6px] px-2 ${active ? (front ? "bg-accent text-white" : "bg-fill-2") : "hover:bg-fill"}`
+        compact ? "border-b border-line" : `rounded-[9px] px-2 ${active ? (front ? "bg-accent text-white" : "bg-fill-2") : "hover:bg-fill"}`
       }`}
     >
       {icon ?? (glyph && <Glyph name={glyph} size={16} className={active && !compact && front ? "" : "text-accent-text"} />)}
@@ -129,7 +129,7 @@ export function Segments<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[7px] bg-fill p-[2px]">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-fill p-[2px]">
       {options.map((o, i) => (
         <button
           key={o.value}
@@ -148,7 +148,7 @@ export function Segments<T extends string>({
             onChange(options[next].value);
             (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
           }}
-          className="grid min-h-[24px] min-w-[32px] place-items-center rounded-[5px] px-2.5 text-label-2 aria-checked:bg-control aria-checked:text-label aria-checked:shadow-control phone:min-h-[40px] tablet:min-h-[40px]"
+          className="grid min-h-[24px] min-w-[32px] place-items-center rounded-full px-2.5 text-label-2 aria-checked:bg-control aria-checked:text-label aria-checked:shadow-control phone:min-h-[40px] tablet:min-h-[40px]"
         >
           {o.glyph ? <Glyph name={o.glyph} size={16} /> : o.label}
         </button>

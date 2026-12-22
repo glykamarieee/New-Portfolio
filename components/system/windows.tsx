@@ -68,7 +68,7 @@ function SnapPreview({ snap }: { snap: NonNullable<Snap> }) {
   const r = snap === "full" ? zoomRect(area) : tileRect(snap, area);
   return (
     <motion.div
-      className="absolute rounded-[12px] border border-accent/60 bg-accent/15"
+      className="absolute rounded-[20px] border border-accent/60 bg-accent/15"
       style={{ left: r.x + 6, top: r.y + 6, width: r.w - 12, height: r.h - 12, zIndex: top }}
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -248,7 +248,7 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
         ref={body}
         data-theme={def.tone === "dark" ? "dark" : undefined}
         data-accent={def.tone === "dark" ? accent : undefined}
-        className={`absolute inset-0 flex flex-col overflow-hidden rounded-[10px] ${active ? "shadow-window" : "shadow-window-idle"} ${def.chrome === "titled" ? "bg-window" : ""} ${def.tone === "dark" ? "text-label" : ""}`}
+        className={`absolute inset-0 flex flex-col overflow-hidden rounded-[20px] ${active ? "shadow-window" : "shadow-window-idle"} ${def.chrome === "titled" ? "bg-window" : ""} ${def.tone === "dark" ? "text-label" : ""}`}
         style={{ ["--lights" as string]: def.chrome === "titled" ? "16px" : shell === "tablet" ? "128px" : "94px" }}
         initial={small}
         animate={{ opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 }}
@@ -257,7 +257,7 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
       >
         <Lights win={win} active={active} fixed={fixed} panel={panel} title={title} touch={shell === "tablet"} unified={def.chrome === "unified"} />
         {def.chrome === "titled" && (
-          <div data-drag className="grid h-[29px] flex-none place-items-center border-b border-line bg-window-2 px-20 text-sm font-semibold tablet:h-[42px]">
+          <div data-drag className="grid h-[33px] flex-none place-items-center border-b border-line bg-window-2 px-20 text-sm font-semibold tablet:h-[42px]">
             <span className={`truncate ${active ? "" : "text-label-3"}`}>{title}</span>
           </div>
         )}
@@ -266,7 +266,7 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
             <AppView app={app} />
           </WindowContext.Provider>
         </div>
-        <div className="pointer-events-none absolute inset-0 rounded-[10px] shadow-[inset_0_0_0_0.5px_var(--edge)]" />
+        <div className="pointer-events-none absolute inset-0 rounded-[20px] shadow-[inset_0_0_0_0.5px_var(--edge)]" />
       </motion.div>
       {!fixed && EDGES.map(([edge, place]) => <div key={edge} data-edge={edge} onPointerDown={stretch(edge)} className={`absolute z-10 touch-none ${place}`} />)}
     </motion.section>
@@ -299,7 +299,7 @@ function Lights({
 
   return (
     <div
-      className={`group/lights absolute z-20 flex items-center ${touch ? "gap-[16px]" : "gap-[10px]"} ${unified ? (touch ? "left-[20px] top-[18px]" : "left-[18px] top-[19px]") : touch ? "left-[14px] top-[13px]" : "left-[10px] top-[7.5px]"}`}
+      className={`group/lights absolute z-20 flex items-center ${touch ? "gap-[16px]" : "gap-[10px]"} ${unified ? (touch ? "left-[20px] top-[18px]" : "left-[18px] top-[19px]") : touch ? "left-[18px] top-[14px]" : "left-[14px] top-[9.5px]"}`}
     >
       {all.map(({ kind, label, color, rim, ink, run, off }) => (
         <button

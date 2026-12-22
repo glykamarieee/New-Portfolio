@@ -20,7 +20,7 @@ export function ToolButton({
       aria-label={label}
       title={label}
       aria-pressed={active}
-      className={`grid h-[28px] min-w-[30px] place-items-center rounded-[6px] px-1.5 text-label-2 transition-colors duration-150 hover:bg-fill hover:text-label active:bg-fill-2 disabled:opacity-40 disabled:hover:bg-transparent aria-pressed:bg-fill-2 aria-pressed:text-label phone:h-[40px] phone:min-w-[40px] tablet:h-[40px] tablet:min-w-[40px] ${className}`}
+      className={`grid h-[28px] min-w-[30px] place-items-center rounded-full px-1.5 text-label-2 transition-colors duration-150 hover:bg-fill hover:text-label active:bg-fill-2 disabled:opacity-40 disabled:hover:bg-transparent aria-pressed:bg-fill-2 aria-pressed:text-label phone:h-[40px] phone:min-w-[40px] tablet:h-[40px] tablet:min-w-[40px] ${className}`}
       {...rest}
     >
       <Glyph name={glyph} size={size} />
@@ -37,7 +37,7 @@ const looks: Record<ButtonLook, string> = {
 };
 
 const shape =
-  "inline-flex min-h-[28px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 py-1 text-sm font-medium transition-[filter,background-color] duration-150 disabled:opacity-45 phone:min-h-[44px] phone:rounded-[10px] phone:px-4 tablet:min-h-[44px] tablet:px-4";
+  "inline-flex min-h-[28px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1 text-sm font-medium transition-[filter,background-color] duration-150 disabled:opacity-45 phone:min-h-[44px] phone:px-5 tablet:min-h-[44px] tablet:px-5";
 
 export function Button({
   look = "plain",
@@ -186,7 +186,7 @@ export function SearchField({
   autoFocus?: boolean;
 }) {
   return (
-    <label className={`flex h-[28px] items-center gap-1.5 rounded-[6px] bg-fill px-2 text-label-2 focus-within:ring-2 focus-within:ring-accent-text phone:h-[38px] phone:rounded-[10px] ${className}`}>
+    <label className={`flex h-[28px] items-center gap-1.5 rounded-full bg-fill px-2.5 text-label-2 focus-within:ring-2 focus-within:ring-accent-text phone:h-[38px] phone:px-3 ${className}`}>
       <Glyph name="search" size={14} />
       <input
         value={value}

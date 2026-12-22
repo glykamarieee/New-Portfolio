@@ -182,7 +182,7 @@ function Spotlight() {
         role="dialog"
         aria-modal="true"
         aria-label="Spotlight"
-        className="vibrant shadow-menu absolute left-1/2 top-[19%] w-[620px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[16px] bg-menu"
+        className="vibrant shadow-menu absolute left-1/2 top-[19%] w-[620px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[24px] bg-menu"
         initial={{ opacity: 0, scale: calm ? 1 : 0.97, x: "-50%" }}
         animate={{ opacity: 1, scale: 1, x: "-50%" }}
         transition={{ duration: 0.16, ease: [0.22, 0.8, 0.3, 1] }}

@@ -19,8 +19,8 @@ type Item = { key: string; label: string } & ({ app: AppId } | { app?: undefined
 
 /** On tablets the Dock keeps the apps a visitor needs most, in this order. */
 const TABLET: AppId[] = ["finder", "launchpad", "safari", "messages", "mail", "contacts", "preview", "notes", "calendar", "wallet", "photos", "vscode", "settings"];
-const PAD_X = 8;
-const PAD_Y = 6;
+const PAD_X = 11;
+const PAD_Y = 7;
 const FOOT = 5; // room under the icons for the running dots
 const DIVIDER = 15;
 
@@ -196,7 +196,7 @@ export function Dock({ shell }: { shell: Shell }) {
       className="absolute z-[500] transition-[left,width] duration-200"
       style={{ left, width, height, bottom: 5 }}
     >
-      <div ref={shelf} className="vibrant absolute inset-y-0 left-0 rounded-[18px] bg-[var(--dock)] shadow-[inset_0_0_0_0.5px_var(--edge),0_0_0_0.5px_var(--hairline-2),0_10px_30px_-8px_rgb(0_0_0/.28)]" style={{ width }} />
+      <div ref={shelf} className="glass absolute inset-y-0 left-0 rounded-[24px] bg-[var(--dock)]" style={{ width }} />
       <ul role="toolbar" aria-label="Apps" className="absolute inset-0">
         {items.map((item, i) => (
           <li
@@ -252,7 +252,7 @@ export function Dock({ shell }: { shell: Shell }) {
             {named === item.key && !fan && (
               <span
                 role="presentation"
-                className="shadow-menu vibrant absolute left-1/2 whitespace-nowrap rounded-[7px] bg-menu px-[10px] py-[3px] text-sm text-label"
+                className="shadow-menu vibrant absolute left-1/2 whitespace-nowrap rounded-full bg-menu px-3 py-[4px] text-sm text-label"
                 style={{ bottom: 0, transform: "translate(-50%, calc(-1 * var(--tall) - 13px))" }}
               >
                 {item.label}
@@ -351,7 +351,7 @@ function Fan({ x, bottom, onClose, calm }: { x: number; bottom: number; onClose:
               }}
               className="group absolute bottom-0 right-[-27px] flex items-center gap-3 outline-none"
             >
-              <span className="shadow-menu vibrant whitespace-nowrap rounded-[7px] bg-menu px-[10px] py-[3px] text-sm group-hover:bg-accent group-hover:text-white group-focus:bg-accent group-focus:text-white">
+              <span className="shadow-menu vibrant whitespace-nowrap rounded-full bg-menu px-3 py-[4px] text-sm group-hover:bg-accent group-hover:text-white group-focus:bg-accent group-focus:text-white">
                 {row.label}
               </span>
               <span className="grid size-[54px] place-items-center">{row.icon}</span>

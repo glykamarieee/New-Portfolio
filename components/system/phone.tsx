@@ -136,7 +136,7 @@ function Welcome() {
     >
       <h1 className="sr-only">Welcome to my portfolio.</h1>
       <span aria-hidden="true" className="block text-[16px] leading-none">welcome to my</span>
-      <Word className="mb-[0.04em] mt-[0.06em] text-[clamp(68px,23.5vw,108px)]" />
+      <Word className="mb-[0.04em] mt-[0.06em] text-[clamp(63px,21.8vw,100px)]" />
       <p className="text-[13px] leading-snug text-[var(--ink-2)]">{site.profile.name}</p>
       <p className="text-[13px] leading-snug text-[var(--ink-2)]">{site.profile.role}</p>
       <p className="mt-0.5 text-xs text-[var(--ink-2)] [@media(max-height:760px)]:hidden">Every letter does something. Tap one.</p>

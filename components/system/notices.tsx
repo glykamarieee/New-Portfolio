@@ -42,7 +42,7 @@ export function Notices() {
             animate={{ opacity: 1, x: 0 }}
             exit={calm ? { opacity: 0 } : { opacity: 0, x: 60 }}
             transition={calm ? { duration: 0.2 } : { type: "spring", stiffness: 320, damping: 32 }}
-            className="vibrant shadow-menu group pointer-events-auto relative mb-2 rounded-[16px] bg-menu p-3"
+            className="vibrant shadow-menu group pointer-events-auto relative mb-2 rounded-[22px] bg-menu p-3.5"
           >
             <div className="flex gap-3">
               {n.brief ? <Timer id={n.id} /> : <Portrait size={38} />}

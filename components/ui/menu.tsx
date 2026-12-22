@@ -73,7 +73,7 @@ export function Menu({ label, items, onClose, onSide, anchor, className = "", st
       onKeyDown={onKeyDown}
       onContextMenu={(e) => e.preventDefault()}
       style={style}
-      className={`vibrant shadow-menu min-w-[208px] rounded-[8px] bg-menu p-[5px] text-sm text-label ${className}`}
+      className={`vibrant shadow-menu min-w-[212px] rounded-[14px] bg-menu p-[6px] text-sm text-label ${className}`}
     >
       {items.map((item, i) =>
         item === "divider" ? (
@@ -100,7 +100,7 @@ function Row({ item, inset, onDone }: { item: MenuItem; inset: boolean; onDone: 
         onDone();
         item.run();
       }}
-      className="group flex min-h-[24px] w-full items-center gap-2 rounded-[5px] px-[10px] py-[3px] text-left outline-none focus:bg-accent focus:text-white aria-disabled:text-label-3 tablet:min-h-[40px]"
+      className="group flex min-h-[24px] w-full items-center gap-2 rounded-[8px] px-[10px] py-[3px] text-left outline-none focus:bg-accent focus:text-white aria-disabled:text-label-3 tablet:min-h-[40px]"
     >
       {inset && <span className="-ml-1 w-[13px]">{item.checked && <Glyph name="check" size={13} />}</span>}
       <span className="flex-1 whitespace-nowrap">{item.label}</span>

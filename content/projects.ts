@@ -184,6 +184,13 @@ export const projects: Project[] = [
         height: 1000,
       },
       {
+        src: "/media/projects/lock-screen.webp",
+        alt: "The lock screen: a large glass clock over the Cebu-Cordova bridge at golden hour, with my photo and name below",
+        caption: "The lock screen. The bridge is drawn in code, by day and by night",
+        width: 1600,
+        height: 1000,
+      },
+      {
         src: "/media/projects/desktop-phone.webp",
         alt: "The portfolio on a phone, as a home screen with app icons and a four-app dock",
         caption: "On a phone it becomes a home screen",

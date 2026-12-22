@@ -28,14 +28,15 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before the first paint, so there is no flash of the wrong theme and the
-// start-up screen only plays once per session (and never on a shared link).
+// Runs before the first paint, so there is no flash of the wrong theme or screen. A new
+// tab starts up with the logo, every reload shows the lock screen, and a link shared to
+// one app opens it right away the first time.
 const beforePaint = `(function(){try{
 var d=document.documentElement,s=(JSON.parse(localStorage.getItem("gm.settings")||"{}").state)||{},a=s.appearance||"auto";
 d.dataset.theme=a==="dark"||(a==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
 if(s.accent)d.dataset.accent=s.accent;
 if(s.motion)d.dataset.motion=s.motion;
-if(sessionStorage.getItem("gm.entered")||/[?&]app=/.test(location.search))d.dataset.booted="1";
+d.dataset.start=sessionStorage.getItem("gm.entered")?"lock":/[?&]app=/.test(location.search)?"desktop":"boot";
 }catch(e){document.documentElement.dataset.theme="light"}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

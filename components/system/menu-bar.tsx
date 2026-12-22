@@ -12,19 +12,16 @@ import { useUI, type MenuEntry, type MenuSpec } from "@/lib/store/ui";
 import { useWindows, type Win } from "@/lib/store/windows";
 import { Glyph, Monogram, type GlyphName } from "../icons/glyphs";
 import { Menu } from "../ui/menu";
-import { lockScreen } from "./startup";
+import { lockScreen, restart } from "./startup";
 import { BatteryGlyph, StatusPanel, useBattery, useOnline } from "./status";
 import { welcome } from "./notices";
 
 const go = (label: string, app: AppId, params?: { project?: string; item?: string }) =>
   apps[app].visible ? [{ label, run: () => openApp(app, params) }] : [];
 
-function restart() {
+function startAgain() {
   closeAll();
-  sessionStorage.removeItem("gm.entered");
-  delete document.documentElement.dataset.booted;
-  useUI.getState().setOverlay(null);
-  useUI.getState().setPhase("boot");
+  restart();
 }
 
 const logoMenu = (simple: () => void): MenuSpec => ({
@@ -35,7 +32,7 @@ const logoMenu = (simple: () => void): MenuSpec => ({
     { label: "System Settings…", run: () => openApp("settings") },
     { label: "Simple View", run: simple },
     "divider",
-    { label: "Restart…", run: restart },
+    { label: "Restart…", run: startAgain },
     { label: "Lock Screen", run: lockScreen },
   ],
 });
@@ -155,8 +152,6 @@ export function MenuBar() {
 
   return (
     <div className="absolute inset-x-0 top-0 z-[600] flex h-[28px] items-stretch justify-between px-[10px] text-sm text-ink">
-      {/* The blur sits on its own layer. Inside a blurred parent, the menus below could not blur anything. */}
-      <div className="vibrant absolute inset-0 -z-10 bg-[var(--bar)] shadow-[0_0.5px_0_var(--hairline)]" />
       <div ref={bar} role="menubar" aria-label="Menu bar" className="flex h-full min-w-0 flex-1 flex-wrap overflow-hidden">
         {menus.map((menu, i) => (
           <button
@@ -181,7 +176,7 @@ export function MenuBar() {
               else return;
               e.preventDefault();
             }}
-            className={`flex h-[28px] items-center rounded-[5px] px-[10px] leading-none outline-offset-[-3px] aria-expanded:bg-fill-2 ${i === 1 ? "font-semibold" : ""}`}
+            className={`flex h-[28px] items-center rounded-full px-[10px] leading-none outline-offset-[-3px] aria-expanded:bg-fill-2 ${i === 1 ? "font-semibold" : ""}`}
           >
             {i === 0 ? <Monogram size={12} /> : menu.title}
           </button>
@@ -256,7 +251,7 @@ function BarButton({ label, expanded, onClick, children }: { label: string; expa
       title={label}
       aria-expanded={expanded}
       onClick={onClick}
-      className="flex h-[24px] items-center rounded-[5px] px-[8px] outline-offset-[-2px] hover:bg-fill aria-expanded:bg-fill-2 tablet:px-[10px]"
+      className="flex h-[24px] items-center rounded-full px-[8px] outline-offset-[-2px] hover:bg-fill aria-expanded:bg-fill-2 tablet:px-[10px]"
     >
       {children}
     </button>

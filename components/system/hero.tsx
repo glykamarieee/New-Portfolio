@@ -1,22 +1,22 @@
 "use client";
 
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { animate, motion, motionValue, useMotionValue, useMotionValueEvent, useSpring, useTransform, type MotionValue } from "motion/react";
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
 import { openApp } from "@/lib/actions";
 import { apps } from "@/lib/apps";
 import { site } from "@/lib/content";
-import { useCalm, useNow } from "@/lib/hooks";
+import { useCalm } from "@/lib/hooks";
 import { useSettings } from "@/lib/store/settings";
 import { useUI } from "@/lib/store/ui";
-import { wallTime } from "@/lib/time";
-import { HOLE, LETTERS } from "./letters";
+import { Badge, Brackets, Film, Head, HeroDefs, Lens, MID, R, Reel, REEL_X, SeaWindow, useLook } from "./hero-art";
+import { anchors, LETTERS } from "./letters";
 
 /** The part of the drawing that is shown, in thousandths of the font size. */
-const VIEW = { x: -162, y: -690, w: 3500, h: 900 };
+const VIEW = { x: -162, y: -700, w: 3780, h: 910 };
 const REACH = 300;
 const FAR = -9999;
-/** The space inside an o leans like the letter: center, then the slant. */
-const INSIDE = "translate(211.5 -207) skewX(-15.6)";
+/** Where each letter starts, or the middle of it when it is a thing. */
+const AT = { p: 0, lens: 740, r: 946, t: 1306, f: 1612, l: 2402, i: 2684, sea: 3206, dot: 3478 };
 
 type Box = [x: number, y: number, w: number, h: number];
 interface Spot {
@@ -30,20 +30,19 @@ interface Spot {
   run: (from: Element) => void;
 }
 
-const restock = site.projects.find((p) => p.emblem === "bottle");
-const safe = site.projects.find((p) => p.emblem === "pin");
+const round = (x: number): Box => [x - R - 8, MID - R - 8, 2 * R + 16, 2 * R + 16];
+const cut = apps.premiere.visible ? apps.premiere : apps.game;
 
 /** Every letter works. This is what each one does. */
 const spots: Spot[] = [
-  { id: "p", name: "Bio", box: [-82, -430, 540, 620], text: "p is for profile. Opens the bio.", show: apps.notes.visible, run: (el) => openApp("notes", undefined, el) },
-  { id: "lens", name: "Photos", box: [512, -440, 378, 465], text: "A lens that keeps an eye on you. Opens Photos.", show: apps.photos.visible, run: (el) => openApp("photos", undefined, el) },
-  { id: "r", name: "Resume", box: [926, -440, 330, 465], text: "r is for resume. Opens the PDF.", show: apps.preview.visible, run: (el) => openApp("preview", undefined, el) },
-  { id: "cut", name: "Calendar", box: [1290, -645, 545, 670], text: "A timeline, cut like a video. Opens Calendar.", show: apps.calendar.visible, run: (el) => openApp("calendar", undefined, el) },
-  { id: "watch", name: "Clock", box: [1848, -440, 378, 465], text: "A watch set to Glyka's time. Opens Clock.", show: apps.clock.visible, run: (el) => openApp("clock", undefined, el) },
-  { id: "level", name: restock?.title ?? "", box: [2272, -655, 236, 680], text: "Soap left in the bottle. Opens the RestockSense site, live.", show: Boolean(restock?.live), run: (el) => openApp("safari", { project: restock?.slug ?? "", view: "live" }, el) },
-  { id: "pin", name: safe?.title ?? "", box: [2514, -665, 256, 690], text: "A pin that keeps someone safe. Opens SafeTrack.", show: Boolean(safe), run: (el) => openApp("safari", { project: safe?.slug ?? "" }, el) },
-  { id: "sky", name: "Day and night", box: [2780, -440, 350, 465], text: "The sky runs the theme. Click for day or night.", show: true, run: () => useSettings.getState().set({ appearance: document.documentElement.dataset.theme === "dark" ? "light" : "dark" }) },
-  { id: "rec", name: "Mail", box: [3136, -118, 142, 146], text: "The record light is on. Say hi by mail.", show: apps.mail.visible, run: (el) => openApp("mail", undefined, el) },
+  { id: "p", name: "Projects", box: [-82, -436, 530, 636], text: "p is for projects. Opens them all in Finder.", show: apps.safari.visible, run: (el) => openApp("finder", { item: "projects" }, el) },
+  { id: "lens", name: apps.photos.name, box: round(AT.lens), text: "The lens sees you too. Opens Photos.", show: apps.photos.visible, run: (el) => openApp("photos", undefined, el) },
+  { id: "r", name: "Resume", box: [962, -436, 340, 456], text: "r is for resume. Opens the PDF.", show: apps.preview.visible, run: (el) => openApp("preview", undefined, el) },
+  { id: "film", name: cut.name, box: [1322, -640, REEL_X + R + 8 - 1322, 662], text: `Film, fresh off the reel. Opens ${cut.name}, ${cut.about.charAt(0).toLowerCase()}${cut.about.slice(1)}.`, show: cut.visible, run: (el) => openApp(cut.id, undefined, el) },
+  { id: "code", name: apps.vscode.name, box: [AT.l + 6, -660, 362, 682], text: "The slash in </>. Opens the code behind the projects.", show: apps.vscode.visible, run: (el) => openApp("vscode", undefined, el) },
+  { id: "me", name: "Bio", box: [AT.i + 22, -664, 298, 686], text: "i is for I. Hi, I'm Glyka. Opens the bio.", show: apps.notes.visible, run: (el) => openApp("notes", undefined, el) },
+  { id: "sea", name: "Day and night", box: round(AT.sea), text: "A window on the sea off Cebu. Click for day or night.", show: true, run: () => useSettings.getState().set({ appearance: document.documentElement.dataset.theme === "dark" ? "light" : "dark" }) },
+  { id: "dot", name: apps.mail.name, box: [AT.dot - 78, -134, 156, 156], text: "One message is missing: yours. Opens Mail.", show: apps.mail.visible, run: (el) => openApp("mail", undefined, el) },
 ];
 
 const place = ([x, y, w, h]: Box) => ({
@@ -57,6 +56,7 @@ export function Hero() {
   const calm = useCalm();
   const ready = useUI((s) => s.phase === "ready");
   const [active, setActive] = useState("");
+  const [tried, setTried] = useState(false);
   const about = spots.find((s) => s.id === active)?.text;
 
   const late = (delay: number) => (calm || !ready ? { duration: 0.2 } : { duration: 0.5, delay });
@@ -65,11 +65,11 @@ export function Hero() {
     <header className="pointer-events-none absolute inset-x-0 top-[44%] flex -translate-y-1/2 flex-col items-center text-center text-ink">
       <h1 className="sr-only">Welcome to my portfolio.</h1>
       <Typed ready={ready} calm={calm} />
-      <Word className="mt-[0.05em] text-[clamp(76px,min(14vw,29vh),250px)]" onPoint={setActive} />
+      <Word className="mt-[0.05em] text-[clamp(72px,min(13.3vw,28vh),240px)]" onPoint={(id) => { setActive(id); setTried(true); }} />
       <motion.p initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={late(0.5)} className="mt-3 text-[clamp(13px,1.05vw,15px)] leading-snug text-[var(--ink-2)]">
         {about ?? `${site.profile.name}, ${site.profile.role.toLowerCase()}`}
       </motion.p>
-      <motion.p initial={false} animate={{ opacity: ready && !about ? 1 : 0 }} transition={late(1.6)} className="mt-1 text-xs text-[var(--ink-2)]">
+      <motion.p initial={false} animate={{ opacity: ready && !about ? 1 : 0 }} transition={tried ? { duration: 0.15 } : late(1.6)} className="mt-1 text-xs text-[var(--ink-2)]">
         Every letter does something. Try one.
       </motion.p>
     </header>
@@ -77,12 +77,16 @@ export function Hero() {
 }
 
 /**
- * The word is a small machine: a lens, a timeline, a watch, a gauge, a pin and a sky.
+ * The word is what Glyka does: a lens, a reel of film, a line of code, a view of the sea.
  * Its size comes from the font size in `className`.
  */
 export function Word({ className, onPoint }: { className: string; onPoint?: (id: string) => void }) {
   const calm = useCalm();
   const ready = useUI((s) => s.phase === "ready");
+  const [hot, setHot] = useState("");
+  const [shots, setShots] = useState(0);
+  // How far each letter has lifted, so its frame can go along.
+  const [lifts] = useState(() => Object.fromEntries(spots.map((s) => [s.id, motionValue(0)])));
   const x = useMotionValue(FAR);
   const y = useMotionValue(FAR);
 
@@ -105,42 +109,74 @@ export function Word({ className, onPoint }: { className: string; onPoint?: (id:
     };
   }, [calm, x, y]);
 
-  const late = (delay: number) => (calm || !ready ? { duration: 0.2 } : { duration: 0.5, delay });
-  const shared = { px: x, py: y, ready, calm };
+  const point = (id: string) => {
+    setHot(id);
+    onPoint?.(id);
+  };
+  const shared = { px: x, py: y, calm };
+  const ink = { ready, calm };
+  const slip = useFilm(x, ready, calm, hot === "film");
 
   return (
-    <div className={`relative h-[0.9em] w-[3.5em] ${className}`}>
+    <div className={`relative h-[0.91em] w-[3.78em] ${className}`}>
       <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
         <defs>
-          <clipPath id="hero-hole">
-            <path d={HOLE} />
-          </clipPath>
-          <clipPath id="hero-l">
-            <path d={LETTERS[6].d} />
-          </clipPath>
+          <HeroDefs />
         </defs>
-        {/* The bar shared by t and f, cut into clips. */}
-        <motion.g initial={false} animate={{ opacity: ready ? 1 : 0, scaleX: ready || calm ? 1 : 0.6 }} transition={late(1.15)}>
-          <rect x="1296" y="-448" width="180" height="68" rx="13" fill="#f2a032" />
-          <rect x="1484" y="-448" width="212" height="68" rx="13" fill="#1f9e8f" />
-          <rect x="1704" y="-448" width="172" height="68" rx="13" fill="#e5603f" />
-        </motion.g>
-        {LETTERS.map((letter, i) => (
-          <Letter key={letter.x} {...letter} index={i} {...shared} fill={i === 9 ? "#f0392b" : "currentColor"}>
-            {i === 1 && <Lens px={x} py={y} calm={calm} />}
-            {i === 5 && <Watch ready={ready} />}
-            {i === 6 && <Level />}
-            {i === 7 && <Pin />}
-            {i === 8 && <Sky />}
-            {i === 9 && <circle cx="62" cy="-38" r="50" fill="none" stroke="#f0392b" strokeWidth="9" className="hero-pulse" />}
-          </Letter>
-        ))}
-        <motion.g initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={late(1.4)}>
-          <g className="hero-play">
-            <path d="M1306-494h36v20l-18 18-18-18Z" fill="#f0392b" />
-            <path d="M1324-470v124" stroke="#f0392b" strokeWidth="8" strokeLinecap="round" />
+        <Piece at={AT.p} out={lifts.p} {...shared}>
+          <Ink d={LETTERS.p} order={0} {...ink} />
+          <Points d={LETTERS.p} show={hot === "p"} />
+        </Piece>
+        <Piece at={AT.lens} out={lifts.lens} y={MID} lean={0} {...shared}>
+          <Pop order={1} {...ink}>
+            <LensHere px={x} py={y} shots={shots} />
+          </Pop>
+        </Piece>
+        <Piece at={AT.r} out={lifts.r} {...shared}>
+          <Ink d={LETTERS.r} order={2} {...ink} />
+          <Points d={LETTERS.r} show={hot === "r"} />
+        </Piece>
+        {/* One machine: the film runs over the t, under the f and onto the reel. */}
+        <Piece at={0} out={lifts.film} lean={0} {...shared}>
+          <g transform={`translate(${AT.t} 0)`}>
+            <Ink d={LETTERS.t} order={3} {...ink} />
           </g>
-        </motion.g>
+          <Film slip={slip} wait={0.95} {...ink} />
+          <g transform={`translate(${AT.f} 0)`}>
+            <Ink d={LETTERS.f} order={4} {...ink} />
+          </g>
+          <g transform={`translate(${REEL_X} ${MID})`}>
+            <Pop order={5} {...ink}>
+              <Reel slip={slip} />
+            </Pop>
+          </g>
+        </Piece>
+        <Piece at={AT.l} out={lifts.code} {...shared}>
+          <Ink d={LETTERS.l} order={6} {...ink} />
+          <g transform="translate(0 -556)">
+            <Pop order={9} {...ink}>
+              <Brackets open={hot === "code"} />
+            </Pop>
+          </g>
+        </Piece>
+        <Piece at={AT.i} out={lifts.me} {...shared}>
+          <Ink d={LETTERS.i} order={7} {...ink} />
+          <g transform="translate(212 -560)">
+            <Pop order={10} {...ink}>
+              <HeadHere px={x} py={y} listening={hot === "me"} />
+            </Pop>
+          </g>
+        </Piece>
+        <Piece at={AT.sea} out={lifts.sea} y={MID} lean={0} {...shared}>
+          <Pop order={8} {...ink}>
+            <SeaHere px={x} py={y} />
+          </Pop>
+        </Piece>
+        <Piece at={AT.dot} out={lifts.dot} y={-56} lean={0} {...shared}>
+          <Pop order={12} {...ink}>
+            <Badge />
+          </Pop>
+        </Piece>
       </svg>
       {spots
         .filter((s) => s.show)
@@ -149,21 +185,24 @@ export function Word({ className, onPoint }: { className: string; onPoint?: (id:
             key={s.id}
             type="button"
             aria-label={s.text}
-            onPointerEnter={() => onPoint?.(s.id)}
-            onPointerLeave={() => onPoint?.("")}
-            onFocus={() => onPoint?.(s.id)}
-            onBlur={() => onPoint?.("")}
-            onClick={(e) => s.run(e.currentTarget)}
+            onPointerEnter={() => point(s.id)}
+            onPointerLeave={() => point("")}
+            onFocus={() => point(s.id)}
+            onBlur={() => point("")}
+            onClick={(e) => {
+              if (s.id === "lens") setShots((n) => n + 1);
+              s.run(e.currentTarget);
+            }}
             className="group/spot pointer-events-auto absolute text-[11px] outline-none"
             style={place(s.box)}
           >
             {/* Picked like a layer in a design file. */}
-            <span className="absolute -inset-[4px] border-[1.5px] border-accent opacity-0 transition-opacity duration-100 group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100">
+            <Frame lift={lifts[s.id]} className="absolute -inset-[4px] border-[1.5px] border-accent opacity-0 transition-opacity duration-100 group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100">
               {["left-[-4px] top-[-4px]", "right-[-4px] top-[-4px]", "bottom-[-4px] left-[-4px]", "bottom-[-4px] right-[-4px]"].map((corner) => (
                 <span key={corner} className={`absolute size-[7px] border-[1.5px] border-accent bg-white ${corner}`} />
               ))}
               <span className="absolute left-1/2 top-full mt-[8px] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-accent px-[7px] py-[2px] font-semibold leading-[1.4] text-white">{s.name}</span>
-            </span>
+            </Frame>
           </button>
         ))}
     </div>
@@ -181,11 +220,55 @@ function Typed({ ready, calm }: { ready: boolean; calm: boolean }) {
   );
 }
 
-/** Where a letter sits on screen, measured when the layout can change. */
-function useHome() {
+/**
+ * How far the film has been pulled. Moving across the page scrubs it, like a
+ * playhead; pointing at it lets it run.
+ */
+function useFilm(px: MotionValue<number>, ready: boolean, calm: boolean, running: boolean) {
+  const start = useMotionValue(0);
+  const ran = useMotionValue(0);
+  const last = useRef(0);
+  const pulled = useTransform(px, (x) => (x === FAR ? last.current : (last.current = x * 1.15)));
+  const total = useTransform([start, ran, pulled], ([a, b, c]: number[]) => a + b + c);
+  const slip = useSpring(total, { stiffness: 90, damping: 20, mass: 0.7 });
+  useEffect(() => {
+    if (calm || !ready) return;
+    // The reel spins up as the film shoots out.
+    const spin = animate(start, start.get() + 900, { duration: 1.7, delay: 0.9, ease: [0.16, 0.84, 0.3, 1] });
+    return () => spin.stop();
+  }, [calm, ready, start]);
+  useEffect(() => {
+    if (calm || !running) return;
+    const run = animate(ran, ran.get() + 6000, { duration: 24, ease: "linear", repeat: Infinity, repeatType: "reverse" });
+    return () => run.stop();
+  }, [calm, ran, running]);
+  return slip;
+}
+
+/** Where the piece a drawing belongs to sits on screen. */
+const Home = createContext({ current: { x: 0, y: 0 } });
+
+/** Moves up and down with the letter it is drawn around. */
+function Frame({ lift, className, children }: { lift: MotionValue<number>; className: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useMotionValueEvent(lift, "change", (v) => {
+    const el = ref.current;
+    const word = el?.closest("div");
+    if (el && word) el.style.transform = `translateY(${((v / VIEW.h) * word.clientHeight).toFixed(2)}px)`;
+  });
+  return (
+    <span ref={ref} className={className}>
+      {children}
+    </span>
+  );
+}
+
+/** Part of the word. It makes way for the cursor, like grass around a hand. */
+function Piece({ at, out, y: down = 0, lean = 1, px, py, calm, children }: { at: number; out: MotionValue<number>; y?: number; lean?: number; px: MotionValue<number>; py: MotionValue<number>; calm: boolean; children: ReactNode }) {
   const ref = useRef<SVGGElement>(null);
   const home = useRef({ x: 0, y: 0 });
   useEffect(() => {
+    // Where it sits on screen, measured when the layout can change.
     const measure = () => {
       const r = ref.current?.getBoundingClientRect();
       if (r) home.current = { x: r.left + r.width / 2, y: r.top + r.height * 0.55 };
@@ -194,161 +277,82 @@ function useHome() {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, []);
-  return { ref, home };
-}
-
-const between = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
-
-function Letter({
-  x: from, d, index, px, py, ready, calm, fill, children,
-}: {
-  x: number;
-  d: string;
-  index: number;
-  px: MotionValue<number>;
-  py: MotionValue<number>;
-  ready: boolean;
-  calm: boolean;
-  fill: string;
-  children?: ReactNode;
-}) {
-  const { ref, home } = useHome();
-  // Close letters part around the cursor like grass around a hand.
   const pull = (axis: "lift" | "lean") => ([cx, cy]: number[]) => {
     const dx = home.current.x - cx;
     const near = Math.max(0, 1 - Math.hypot(dx, (home.current.y - cy) * 1.15) / REACH);
     if (near === 0) return 0;
     const force = near * near * (3 - 2 * near);
-    return axis === "lift" ? -52 * force : between(dx / 90, 1) * 6 * force;
+    return axis === "lift" ? -40 * force : Math.max(-1, Math.min(1, dx / 90)) * 5 * force * lean;
   };
   const spring = { stiffness: 210, damping: 15, mass: 0.55 };
   const lift = useSpring(useTransform([px, py], pull("lift")), spring);
-  const lean = useSpring(useTransform([px, py], pull("lean")), spring);
-  const wait = 0.12 + index * 0.06;
-  const later = (delay: number) => (calm || !ready ? { duration: 0.2 } : { duration: 0.45, delay: wait + delay });
+  const turn = useSpring(useTransform([px, py], pull("lean")), spring);
+  useMotionValueEvent(lift, "change", (v) => out.set(v));
   return (
-    <g ref={ref} transform={`translate(${from} 0)`}>
-      <motion.g style={calm ? undefined : { y: lift, rotate: lean, originX: 0.5, originY: 0.9 }}>
-        {/* First the pen draws the outline, then the ink fills it. */}
-        {!calm && (
-          <motion.path
-            d={d}
-            fill="none"
-            stroke={fill}
-            strokeWidth="5"
-            initial={false}
-            animate={ready ? { pathLength: [0, 1, 1], opacity: [1, 1, 0] } : { pathLength: 0, opacity: 0 }}
-            transition={ready ? { duration: 1.3, times: [0, 0.75, 1], delay: wait, ease: "easeInOut" } : { duration: 0 }}
-          />
-        )}
-        <motion.path d={d} fill={fill} initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={later(0.62)} />
-        {children && (
-          <motion.g initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={later(0.95)}>
-            {children}
-          </motion.g>
-        )}
-      </motion.g>
+    <g ref={ref} transform={`translate(${at} ${down})`}>
+      <motion.g style={calm ? undefined : { y: lift, rotate: turn, originX: 0.5, originY: 0.9 }}><Home value={home}>{children}</Home></motion.g>
     </g>
   );
 }
 
-/** The first o. Its iris follows the cursor. */
-function Lens({ px, py, calm }: { px: MotionValue<number>; py: MotionValue<number>; calm: boolean }) {
-  const { ref, home } = useHome();
-  const look = (axis: "x" | "y") => ([cx, cy]: number[]) => {
-    if (cx === FAR) return 0;
-    return axis === "x" ? between((cx - home.current.x) / 420, 1) * 25 : between((cy - home.current.y) / 320, 1) * 70;
-  };
-  const spring = { stiffness: 140, damping: 18 };
-  const dx = useSpring(useTransform([px, py], look("x")), spring);
-  const dy = useSpring(useTransform([px, py], look("y")), spring);
-  return (
-    <g ref={ref}>
-      <g transform="translate(211.5 -207) scale(.88) translate(-211.5 207)">
-        <path d={HOLE} fill="#14252e" stroke="#86b6c4" strokeWidth="7" />
-      </g>
-      <g clipPath="url(#hero-hole)">
-        <motion.g style={calm ? undefined : { x: dx, y: dy }}>
-          <g transform={INSIDE}>
-            <ellipse rx="50" ry="116" fill="#2f7486" />
-            <ellipse rx="37" ry="86" fill="#1a4855" />
-            <ellipse rx="23" ry="54" fill="#04070a" />
-          </g>
-        </motion.g>
-        <g transform={INSIDE} fill="#fff">
-          <ellipse cx="-29" cy="-92" rx="12" ry="29" opacity=".88" />
-          <ellipse cx="29" cy="94" rx="6.5" ry="15" opacity=".42" />
-        </g>
-      </g>
-    </g>
-  );
-}
-
-/** A point inside the o, by turn (0 to 1, clockwise from the top) and distance. */
-const onDial = (turn: number, reach: number) => `${(78 * reach * Math.sin(turn * 2 * Math.PI)).toFixed(1)} ${(-192 * reach * Math.cos(turn * 2 * Math.PI)).toFixed(1)}`;
-
-/** The second o, telling Glyka's time. */
-function Watch({ ready }: { ready: boolean }) {
-  return (
-    <g transform={INSIDE} stroke="currentColor" strokeLinecap="round">
-      {Array.from({ length: 12 }, (_, i) => (
-        <path key={i} d={`M${onDial(i / 12, i % 3 ? 0.84 : 0.76)}L${onDial(i / 12, 0.93)}`} strokeWidth={i % 3 ? 5 : 9} />
-      ))}
-      {ready && <Hands />}
-    </g>
-  );
-}
-
-function Hands() {
-  const { hour, minute, second } = wallTime(site.profile.timeZone, useNow(1000));
-  const minutes = minute + second / 60;
+/** First the pen draws the outline, then the ink fills it. */
+function Ink({ d, order, ready, calm }: { d: string; order: number; ready: boolean; calm: boolean }) {
+  const wait = 0.12 + order * 0.06;
   return (
     <>
-      <path d={`M0 0L${onDial(((hour % 12) + minutes / 60) / 12, 0.46)}`} strokeWidth="15" />
-      <path d={`M0 0L${onDial(minutes / 60, 0.7)}`} strokeWidth="10" />
-      <path d={`M${onDial(second / 60 + 0.5, 0.14)}L${onDial(second / 60, 0.76)}`} stroke="#f28a1e" strokeWidth="5" />
-      <circle r="9" fill="#f28a1e" stroke="none" />
+      {!calm && (
+        <motion.path
+          d={d}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+          initial={false}
+          animate={ready ? { pathLength: [0, 1, 1], opacity: [1, 1, 0] } : { pathLength: 0, opacity: 0 }}
+          transition={ready ? { duration: 1.3, times: [0, 0.75, 1], delay: wait, ease: "easeInOut" } : { duration: 0 }}
+        />
+      )}
+      <motion.path d={d} fill="currentColor" initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={calm || !ready ? { duration: 0.2 } : { duration: 0.45, delay: wait + 0.62 }} />
     </>
   );
 }
 
-/** The l is a bottle that is a little over half full. */
-function Level() {
+/** Things arrive with a small bounce. */
+function Pop({ order, ready, calm, children }: { order: number; ready: boolean; calm: boolean; children: ReactNode }) {
+  const wait = 0.42 + order * 0.07;
   return (
-    <g clipPath="url(#hero-l)">
-      <path className="hero-wave" d="M-240-352q40-20 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0V60H-240Z" fill="#22b061" />
+    <motion.g
+      initial={false}
+      animate={{ opacity: ready ? 1 : 0, scale: ready || calm ? 1 : 0.5 }}
+      transition={calm || !ready ? { duration: 0.2 } : { scale: { type: "spring", stiffness: 260, damping: 17, delay: wait }, opacity: { duration: 0.18, delay: wait } }}
+    >
+      {children}
+    </motion.g>
+  );
+}
+
+/** The points and handles of a letter, as if it were open in a drawing app. */
+function Points({ d, show }: { d: string; show: boolean }) {
+  if (!show) return null;
+  return (
+    <g className="fill-white stroke-accent" strokeWidth="5">
+      <path d={d} fill="none" strokeWidth="6" />
+      {anchors(d).map(([x, y], i) => (
+        <rect key={i} x={x - 8} y={y - 8} width="16" height="16" />
+      ))}
     </g>
   );
 }
 
-/** The dot of the i. */
-function Pin() {
-  return (
-    <g transform="translate(206 -462)">
-      <ellipse rx="58" ry="20" fill="none" stroke="#e5372c" strokeWidth="7" className="hero-pulse" />
-      <path d="M0 0C-12-36-64-62-64-114a64 64 0 0 1 128 0C64-62 12-36 0 0Z" fill="#e5372c" />
-      <circle cy="-114" r="24" fill="#fff" />
-    </g>
-  );
+function LensHere({ px, py, shots }: { px: MotionValue<number>; py: MotionValue<number>; shots: number }) {
+  return <Lens {...useLook(use(Home), px, py, FAR)} shots={shots} />;
 }
 
-/** The last o. The sun sets when the page goes dark. */
-function Sky() {
-  return (
-    <g clipPath="url(#hero-hole)">
-      <rect x="60" y="-460" width="320" height="520" className="fill-[#bfe2fb] transition-[fill] duration-700 dark:fill-[#22355c]" />
-      <g className="transition-[translate] duration-700 ease-out-soft dark:translate-y-[440px]">
-        <g transform="translate(211.5 -214)">
-          <circle r="47" fill="#ffae12" />
-          <path className="hero-rays" d="M0-60v-21M0 60v21M-60 0h-21M60 0h21M-42.4-42.4l-14.8-14.8M42.4 42.4l14.8 14.8M-42.4 42.4l-14.8 14.8M42.4-42.4l14.8-14.8" stroke="#ffae12" strokeWidth="11" strokeLinecap="round" />
-        </g>
-      </g>
-      <g className="-translate-y-[440px] transition-[translate] duration-700 ease-out-soft dark:translate-y-0" fill="#ffe08a">
-        <path d="M22-54A58 58 0 1 0 54 22 46 46 0 0 1 22-54Z" transform="translate(206 -200)" />
-        <circle cx="262" cy="-318" r="7" />
-        <circle cx="170" cy="-84" r="6" />
-        <circle cx="232" cy="-352" r="4.5" />
-      </g>
-    </g>
-  );
+function HeadHere({ px, py, listening }: { px: MotionValue<number>; py: MotionValue<number>; listening: boolean }) {
+  const { dx } = useLook(use(Home), px, py, FAR);
+  return <Head photo={site.profile.portrait ?? ""} listening={listening} dx={dx} />;
+}
+
+function SeaHere({ px, py }: { px: MotionValue<number>; py: MotionValue<number> }) {
+  const { dx, dy } = useLook(use(Home), px, py, FAR);
+  return <SeaWindow dx={dx} dy={dy} />;
 }

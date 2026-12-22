@@ -283,7 +283,7 @@ export default function VSCode() {
         )}
       </div>
 
-      <footer className={`flex h-[26px] flex-none items-center gap-4 border-t px-3 text-xs text-label-2 touch:h-[34px] ${RULE}`}>
+      <footer className={`flex h-[26px] flex-none items-center gap-4 border-t px-[18px] text-xs text-label-2 touch:h-[34px] ${RULE}`}>
         {code && (
           <a href={code} target="_blank" rel="noreferrer" title="This site's own code on GitHub" className="flex h-full min-h-[24px] items-center gap-1 hover:text-label">
             <Glyph name="branch" size={13} />

@@ -76,7 +76,7 @@ export function BatteryGlyph({ level, charging }: { level: number | null; chargi
   );
 }
 
-const panel = "vibrant shadow-menu rounded-[13px] bg-menu text-label";
+const panel = "vibrant shadow-menu rounded-[24px] bg-menu text-label";
 
 export function StatusPanel({
   kind,
@@ -152,7 +152,7 @@ export function StatusPanel({
   );
 }
 
-const tile = "rounded-[12px] bg-control/60 shadow-control dark:bg-white/[0.07]";
+const tile = "rounded-[17px] bg-control/60 shadow-control dark:bg-white/[0.07]";
 
 export function ControlCenter() {
   const s = useSettings();

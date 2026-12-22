@@ -173,7 +173,7 @@ export default function Finder() {
           <ColumnView path={path} chosen={chosen} setChosen={setChosen} go={go} context={context} touch={touch} />
         )}
 
-        <div className="flex h-[27px] flex-none items-center justify-between gap-3 border-t border-line px-3 text-xs text-label-2 phone:h-[36px]">
+        <div className="flex h-[27px] flex-none items-center justify-between gap-3 border-t border-line px-[18px] text-xs text-label-2 phone:h-[36px]">
           <ol className="flex min-w-0 items-center gap-1 overflow-hidden" aria-label="Path">
             {trail(path).map((node, i, all) => (
               <li key={node.path} className="flex min-w-0 items-center gap-1">
