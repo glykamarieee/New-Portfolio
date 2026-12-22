@@ -156,7 +156,6 @@ export function Product({ slug, eager, sizes = "(min-width: 780px) 420px, 80vw",
       </div>
     );
   if (slug === "restocksense") return <LaptopFrame>{still("restocksense-detail")}</LaptopFrame>;
-  if (slug === "first-portfolio") return <LaptopFrame>{still("portfolio-home-dark")}</LaptopFrame>;
   return <LaptopFrame>{still("desktop-light", "desktop-dark")}</LaptopFrame>;
 }
 export const isTall = (slug: string) => slug === "safetrack" || slug === "safetrack-watch";

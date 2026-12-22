@@ -287,6 +287,13 @@ function ProjectEntry({ project: p }: { project: Project }) {
             </a>
           </li>
         )}
+        {p.downloads?.map((d) => (
+          <li key={d.device}>
+            <a href={d.url} className={link} {...away}>
+              {d.name} (APK, {d.size})
+            </a>
+          </li>
+        ))}
         {p.code && (
           <li>
             <a href={p.code} className={link} {...away}>

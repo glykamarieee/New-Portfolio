@@ -8,6 +8,7 @@ import { describe, toFahrenheit, type Forecast, type Sky } from "@/lib/weather";
 import { SkyIcon } from "../icons/weather";
 import { useWindow } from "../system/window-context";
 import { Button } from "../ui/bits";
+import { Swipe } from "../ui/swipe";
 import { Segments } from "../ui/panes";
 
 /** One flat color for each sky. White text passes AA on all of them. */
@@ -84,7 +85,7 @@ export default function Weather() {
           </div>
 
           <h3 className="sr-only">Next hours</h3>
-          <ul className="no-bar -mx-5 mt-5 flex overflow-x-auto border-y border-line px-4 py-3" tabIndex={0} aria-label="Next hours">
+          <Swipe label="Next hours" className="-mx-5 mt-5 border-y border-line" row="px-4 py-3">
             {data.hours.map((h, i) => {
               const d = describe(h.code, h.day);
               return (
@@ -97,7 +98,7 @@ export default function Weather() {
                 </li>
               );
             })}
-          </ul>
+          </Swipe>
 
           <h3 className="sr-only">This week</h3>
           <Week days={data.days} show={show} />

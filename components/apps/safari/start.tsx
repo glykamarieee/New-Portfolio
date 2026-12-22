@@ -13,23 +13,22 @@ import { AppIcon } from "../../icons/app-icons";
 import { ProjectIcon } from "../../icons/project-icon";
 import { useSize } from "../../system/window-context";
 import { Todo } from "../../ui/bits";
+import { Swipe } from "../../ui/swipe";
 import { Crop, Product } from "./kit";
 
 type Go = (slug: string) => void;
 
 /** Where each product stands. `left` and `width` are shares of the stage, `up` is how far back it stands. */
 const spots: Record<string, { left: number; up: number; width: number; layer: number; drift: number }> = {
-  "first-portfolio": { left: -2.5, up: 19, width: 36, layer: 1, drift: 8 },
-  "new-portfolio": { left: 66.5, up: 19, width: 36, layer: 1, drift: 8 },
-  restocksense: { left: 28, up: 12.5, width: 44, layer: 2, drift: 16 },
-  safetrack: { left: 17.5, up: 3.6, width: 13.6, layer: 3, drift: 30 },
-  "safetrack-watch": { left: 70.4, up: 3.6, width: 11.8, layer: 3, drift: 30 },
+  "new-portfolio": { left: 8, up: 14, width: 39, layer: 1, drift: 9 },
+  restocksense: { left: 48, up: 10.5, width: 43, layer: 2, drift: 16 },
+  safetrack: { left: 15.5, up: 3.4, width: 14, layer: 3, drift: 30 },
+  "safetrack-watch": { left: 77, up: 3.4, width: 12.2, layer: 3, drift: 30 },
 };
 const voices: Record<string, string> = {
   safetrack: "font-jakarta font-extrabold tracking-[-0.06em]",
   "safetrack-watch": "font-jakarta font-extrabold tracking-[-0.06em]",
   restocksense: "font-geist font-light tracking-[-0.07em]",
-  "first-portfolio": "font-geist font-medium tracking-[-0.065em]",
 };
 const plainVoice = "font-bold tracking-[-0.058em]";
 
@@ -166,7 +165,7 @@ function Standing({ project: p, at, on, setOn, go, x, y, calm }: { project: Proj
 /** The same products where there is no room to stand side by side. */
 function Slides({ go }: { go: Go }) {
   return (
-    <ul className="no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-4">
+    <Swipe label="Projects" row="gap-3 px-4 pt-4 pointer-coarse:snap-x pointer-coarse:snap-mandatory">
       {site.projects.map((p, i) => {
         const watch = p.slug === "safetrack-watch";
         return (
@@ -183,7 +182,7 @@ function Slides({ go }: { go: Go }) {
           </li>
         );
       })}
-    </ul>
+    </Swipe>
   );
 }
 

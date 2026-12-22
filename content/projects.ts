@@ -1,4 +1,12 @@
-import type { Project } from "./types";
+import type { Download, Project } from "./types";
+
+// Both SafeTrack apps, in Google Drive. To publish a new version, replace the
+// file in Drive (the link stays the same) and change the details here.
+const drive = (id: string) => `https://drive.google.com/uc?export=download&id=${id}`;
+const safetrackApps: Download[] = [
+  { device: "phone", name: "SafeTrack for Android", file: "SafeTrack-Mobile.apk", url: drive("1GFPGvlWtFbDtqjNg6R331e-A_YALuTD6"), size: "212 MB", needs: "Android 7 or later", version: "1.0.0", date: "2026-12-06" },
+  { device: "watch", name: "SafeTrack for Wear OS", file: "SafeTrack-Watch.apk", url: drive("1e_hvI4iqqazq44hSlgwvfo5kWxMRPLO9"), size: "4 MB", needs: "Wear OS 3 or later", version: "1.0.0", date: "2026-12-06" },
+];
 
 // Order here is the order on the desktop, in Safari and in the Dock stack.
 // To add one, copy a block. Media goes in /public/media/projects.
@@ -33,10 +41,11 @@ export const projects: Project[] = [
     ],
     live: "",
     code: "https://github.com/glykamarieee/SafeTrack",
+    downloads: safetrackApps,
     video: "",
     images: [
       { src: "/media/projects/safetrack-home.webp", alt: "SafeTrack home screen: Mia Santos is safe at school, with the watch at 76 percent and the latest location on a map", caption: "Home: where the child is and whether all is well", width: 780, height: 1688 },
-      { src: "/media/projects/safetrack-location.webp", alt: "SafeTrack map in Mandaue City with three safe zones and the child's marker inside School", caption: "Location: the child on the map, updated live", width: 780, height: 1688 },
+      { src: "/media/projects/safetrack-location.webp", alt: "SafeTrack satellite map of Mandaue City with three safe zones and the child's marker inside School", caption: "Location: the child on the satellite map, updated live", width: 780, height: 1688 },
       { src: "/media/projects/safetrack-safety.webp", alt: "SafeTrack safety center with safe zones, SOS alerts and notices", caption: "Safety center: zones, alerts and notices in one place", width: 780, height: 1688 },
       { src: "/media/projects/safetrack-history.webp", alt: "SafeTrack activity list: the child's day as a list of places and times", caption: "Activity: the day as a list of places", width: 780, height: 1688 },
       { src: "/media/projects/safetrack-sos.webp", alt: "SafeTrack home screen with a red banner: Mia needs help", caption: "An SOS arrives", width: 780, height: 1688 },
@@ -75,6 +84,7 @@ export const projects: Project[] = [
     ],
     live: "",
     code: "https://github.com/glykamarieee/SafeTrack-Wear-Os",
+    downloads: safetrackApps,
     video: "",
     images: [
       { src: "/media/projects/safetrack-watch-face.webp", alt: "The watch face: a round screen with one large red SOS button", caption: "The watch as it opens", width: 824, height: 824 },
@@ -117,35 +127,6 @@ export const projects: Project[] = [
     emblem: "restocksense",
   },
   {
-    slug: "first-portfolio",
-    title: "First Portfolio",
-    year: "2026",
-    role: "Design and development",
-    tagline: "My previous site, built around scroll and motion",
-    stack: ["Next.js", "TypeScript", "React", "Tailwind CSS", "GSAP", "Lenis"],
-    problem: "On a normal portfolio, code, editing and videography read like three different people.",
-    outcome:
-      "One short manifesto that plays three ways as you scroll: typed as code, cut as a film, then framed through a camera.",
-    flow: [],
-    sections: [],
-    live: "https://portfolio-blond-psi-5tdwnwvo90.vercel.app",
-    code: "https://github.com/glykamarieee/Portfolio",
-    video: "",
-    images: [
-      { src: "/media/projects/portfolio-home-dark.webp", alt: "Opening screen in dark mode: Interfaces that feel alive, with a tilted card for each section around it", caption: "The opening screen, in dark mode", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-home.webp", alt: "The same opening screen in light mode", caption: "The opening screen, in light mode", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-film.webp", alt: "The line I design. I build. I create. on a film frame with sprocket holes", caption: "The manifesto, cut like a film", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-manifesto.webp", alt: "The manifesto framed through a camera viewfinder", caption: "The manifesto, seen through a viewfinder", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-pass.webp", alt: "A crew pass with my photo beside the words Hi, I'm Glyka", caption: "The about section, as a crew pass", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-timeline.webp", alt: "Editing skills laid out as clips on a video timeline", caption: "The editing skills, on a timeline", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-archive.webp", alt: "Certificates stacked in depth, one behind the other", caption: "The archive of certificates", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-goodbye.webp", alt: "The closing screen of the first portfolio", caption: "The closing screen", width: 1600, height: 1000 },
-      { src: "/media/projects/portfolio-phone.webp", alt: "The first portfolio on a phone", caption: "The same opening on a phone", width: 780, height: 1688 },
-    ],
-    color: { base: "#0a0a0b", ink: "#ffffff" },
-    emblem: "first-portfolio",
-  },
-  {
     slug: "new-portfolio",
     title: "New Portfolio",
     year: "2026",
@@ -171,7 +152,7 @@ export const projects: Project[] = [
       },
       {
         src: "/media/projects/desktop-dark.webp",
-        alt: "The same desktop in dark mode, with a Safari window showing a phone, a watch and three laptops, each with a project on its screen",
+        alt: "The same desktop in dark mode, with a Safari window showing a phone, a watch and two laptops, each with a project on its screen",
         caption: "Dark mode, with the projects standing in Safari",
         width: 1600,
         height: 1000,

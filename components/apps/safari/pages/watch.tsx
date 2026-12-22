@@ -10,7 +10,9 @@ import { ShakeFigure } from "../../../figures/shake";
 import { ProjectIcon } from "../../../icons/project-icon";
 import { useSize } from "../../../system/window-context";
 import { Switch } from "../../../ui/bits";
+import { Swipe } from "../../../ui/swipe";
 import { Act, Away, BuiltWith, Chapter, Crop, NextUp, Sheet, Story, Truth, WRAP, type PageProps } from "../kit";
+import { Install } from "./install";
 import { safetrackSkin } from "./safetrack";
 
 export function WatchPage(props: PageProps) {
@@ -27,6 +29,7 @@ export function WatchPage(props: PageProps) {
         </Chapter>
       )}
       <Faces />
+      <Install project={p} />
       <BuiltWith project={p} />
       <NextUp {...props} />
     </Sheet>
@@ -100,7 +103,10 @@ function Hero({ project: p }: PageProps) {
             </div>
             <h2 className="mt-7 text-[50px] font-extrabold leading-[.95] tracking-[-0.055em] @3xl:text-[72px]">{p.title}</h2>
             <p className="mt-4 max-w-[20ch] text-[22px] font-bold leading-[1.2] tracking-[-0.025em] @3xl:text-[25px]">{p.tagline}</p>
-            <div className="mt-6">{p.code && <Away href={p.code}>Read the code</Away>}</div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {p.downloads?.filter((d) => d.device === "watch").map((d) => <Away key={d.device} href={d.url} look="light">Watch APK</Away>)}
+              {p.code && <Away href={p.code}>Read the code</Away>}
+            </div>
           </div>
           <div className="relative mt-auto hidden pt-8 @3xl:block">
             <Controls view={view} signal={signal} setSignal={setSignal} shake={shake} />
@@ -190,14 +196,14 @@ function Faces() {
         <h3 className="max-w-[18ch] text-[28px] font-bold leading-[1.1] tracking-[-0.03em] @3xl:text-[36px]">Written for a child to read</h3>
         <p className="mt-3 max-w-[52ch] text-base leading-[1.6] text-white/80">Short words, one thing on each screen, and buttons that a small thumb can hit.</p>
       </div>
-      <ul className="no-bar mt-10 flex gap-9 overflow-x-auto px-5 pb-2 @3xl:justify-center @3xl:gap-7 @3xl:px-12">
+      <Swipe label="Screens of the watch app" className="mt-10" row="gap-9 px-5 pb-2 @3xl:gap-7 @3xl:px-12 @6xl:justify-center" middle="96px">
         {faces.map(([view, text]) => (
           <li key={view} className="w-[190px] flex-none text-center @3xl:w-[186px] @3xl:shrink">
             <div inert><WatchFrame strap={0.08}><WatchApp still={view} /></WatchFrame></div>
             <p className="mx-auto mt-4 max-w-[20ch] text-sm font-medium leading-[1.4] text-white/85">{text}</p>
           </li>
         ))}
-      </ul>
+      </Swipe>
     </section>
   );
 }

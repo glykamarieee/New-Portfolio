@@ -532,16 +532,6 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
       </>
     ),
   },
-  "first-portfolio": {
-    tint: "ink",
-    load: (
-      <>
-        {print("portfolio-timeline", [50, 10, 40, 44], [620, 190, 400], 11)}
-        {print("portfolio-pass", [10, 8, 34, 46], [150, 530, 262], -11)}
-        {print("portfolio-home-dark", [25, 3, 50, 50], [415, 270, 590], -1)}
-      </>
-    ),
-  },
   "new-portfolio": {
     tint: "amber",
     load: (

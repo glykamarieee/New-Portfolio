@@ -6,6 +6,7 @@ import type { Certificate } from "./types";
 export const certificates: Certificate[] = [
   {
     id: "topcit-level-2",
+    mark: "Level 2",
     title: "TOPCIT Competency Level 2",
     issuer: "TOPCIT",
     date: "2026",
@@ -17,6 +18,7 @@ export const certificates: Certificate[] = [
   },
   {
     id: "deans-list-2025-2026",
+    mark: "Dean’s List",
     title: "Dean's Lister, 3rd year",
     issuer: "University of Cebu Lapu-Lapu and Mandaue",
     date: "2026",
@@ -28,6 +30,7 @@ export const certificates: Certificate[] = [
   },
   {
     id: "uiux-ict-congress-2026",
+    mark: "UI/UX",
     title: "UI/UX Competition, 12th UC ICT Congress",
     issuer: "University of Cebu College of Computer Studies",
     date: "2026-04-21",
@@ -39,6 +42,7 @@ export const certificates: Certificate[] = [
   },
   {
     id: "uiux-figma-3rd-place",
+    mark: "3rd",
     title: "3rd Place, UI/UX Figma Competition",
     issuer: "UCLM College of Computer Studies",
     date: "2026-03-03",
@@ -50,6 +54,7 @@ export const certificates: Certificate[] = [
   },
   {
     id: "cares-recognition",
+    mark: "CARES",
     title: "C.A.R.E.S. Media Officer and Graphic Designer",
     issuer: "UCLM College of Computer Studies",
     date: "2025-09-19",
@@ -61,6 +66,7 @@ export const certificates: Certificate[] = [
   },
   {
     id: "academic-excellence",
+    mark: "Excellence",
     title: "Academic Excellence Award",
     issuer: "PSITS and UCLM College of Computer Studies",
     date: "2024-09-21",
@@ -72,6 +78,7 @@ export const certificates: Certificate[] = [
   },
   {
     id: "leadership-award",
+    mark: "Leadership",
     title: "Leadership Award",
     issuer: "UCLM College of Computer Studies",
     date: "2024-09-21",

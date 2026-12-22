@@ -97,6 +97,7 @@ const projectsFolder: FileNode = {
       { path: `projects/${p.slug}/case-study`, name: "Case study", kind: "Web page", art: { type: "app", app: "safari" }, date: p.year, note: p.outcome, open: { app: "safari", params: { project: p.slug } } },
       ...(p.live ? [{ path: `projects/${p.slug}/live-site`, name: "Live site", kind: "Web link", art: { type: "file", tag: "LINK" }, note: p.live.replace(/^https?:\/\//, ""), href: p.live } satisfies FileNode] : []),
       ...(p.code ? [{ path: `projects/${p.slug}/source`, name: "Source code", kind: "Web link", art: { type: "file", tag: "LINK" }, note: p.code.replace(/^https?:\/\//, ""), href: p.code } satisfies FileNode] : []),
+      ...(p.downloads ?? []).map<FileNode>((d) => ({ path: `projects/${p.slug}/${d.device}-app`, name: d.file, kind: d.device === "phone" ? "Android app" : "Wear OS app", art: { type: "file", tag: "APK" }, date: month(d.date), note: `${d.size}, for ${d.needs}`, href: d.url })),
       ...p.images.map<FileNode>((image, i) => ({
         path: `projects/${p.slug}/image-${i + 1}`,
         name: `${pictureName(image.caption, p.images.map((other) => other.caption))}.webp`,

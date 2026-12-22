@@ -211,6 +211,7 @@
     if (e.origin !== location.origin) return;
     if (e.data?.safetrack === "sos") raise(e.data.method);
     if (e.data?.safetrack === "walk") going = true;
+    if (e.data?.safetrack === "map") window.__map?.getState().update({ mapType: e.data.type });
     if (e.data?.safetrack === "cancel") alerts.filter((a) => a.status === "active").forEach((a) => settle(a, "cancelled"));
   });
 
@@ -336,6 +337,8 @@
   const memory = new Map([["sb-safetrack-demo-auth-token", JSON.stringify(session)]]);
   if (as === "child") memory.set("safetrack.childPhone", JSON.stringify({ childId: MIA, deviceToken: "demo" }));
   const theme = query.get("theme");
+  const mapType = query.get("map");
+  if (mapType) memory.set("safetrack.mapPrefs.v1", JSON.stringify({ mapType }));
   if (theme) memory.set("safetrack.appearance", theme);
   const store = {
     getItem: (k) => memory.get(String(k)) ?? null,

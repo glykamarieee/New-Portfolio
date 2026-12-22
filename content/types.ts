@@ -69,6 +69,20 @@ export interface ProjectSection {
   body: string;
 }
 
+/** An app people can install themselves. */
+export interface Download {
+  device: "phone" | "watch";
+  name: string;
+  file: string;
+  url: string;
+  size: string;
+  /** What it runs on. */
+  needs: string;
+  version: string;
+  /** YYYY-MM-DD */
+  date: string;
+}
+
 export interface Project {
   /** Used in the link: /?app=safari&project=<slug> */
   slug: string;
@@ -86,6 +100,8 @@ export interface Project {
   sections: ProjectSection[];
   live: string;
   code: string;
+  /** Optional: app files to install. */
+  downloads?: Download[];
   /** Video file in /public, or a direct link to one. */
   video: string;
   images: ProjectImage[];
@@ -100,6 +116,8 @@ export interface Project {
 
 export interface Certificate {
   id: string;
+  /** One or two words, set large on the pass. */
+  mark: string;
   title: string;
   issuer: string;
   /** YYYY, YYYY-MM or YYYY-MM-DD */

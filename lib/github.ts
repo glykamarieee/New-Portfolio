@@ -57,6 +57,9 @@ export function stepOf(count: number, most: number): number {
 
 type Get = (path: string) => Promise<unknown>;
 
+/** Repositories that stay out of the list. */
+const LEFT_OUT = new Set(["Portfolio"]);
+
 /** `get` fetches one API path. It returns null for a repository with nothing in it. */
 export async function readActivity(user: string, zone: string, get: Get, now = Date.now()): Promise<Activity> {
   const since = firstDay(dayIn(zone, now));
@@ -83,7 +86,7 @@ export async function readActivity(user: string, zone: string, get: Get, now = D
   return {
     asOf: new Date(now).toISOString(),
     days: Object.fromEntries(Object.entries(days).sort()),
-    repos: own.map((r) => ({
+    repos: own.filter((r) => !LEFT_OUT.has(String(r.name))).map((r) => ({
       name: String(r.name),
       url: String(r.html_url),
       about: String(r.description ?? ""),

@@ -12,6 +12,7 @@ import { useSettings } from "@/lib/store/settings";
 import { useUI } from "@/lib/store/ui";
 import { useWindows, type Win } from "@/lib/store/windows";
 import { AppView, preload } from "../apps";
+import { usePull } from "../ui/swipe";
 import { AppIcon, FileIcon, FolderIcon } from "../icons/app-icons";
 import { Glyph } from "../icons/glyphs";
 import { Word } from "./hero";
@@ -53,6 +54,7 @@ export function Phone() {
   }, []);
   const [page, setPage] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
+  usePull(strip, true);
   const busy = Boolean(active);
   const front = list.find((w) => w.id === active);
 

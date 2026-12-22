@@ -8,6 +8,8 @@ import { PhoneFrame, PHONE } from "../../../devices/frames";
 import { LiveScreen, type LiveHandle } from "../../../devices/live-screen";
 import { SafeZoneFigure } from "../../../figures/safe-zone";
 import { ProjectIcon } from "../../../icons/project-icon";
+import { Swipe } from "../../../ui/swipe";
+import { Install } from "./install";
 import { Act, Away, BuiltWith, Chapter, Crop, NextUp, Sheet, Story, Truth, WRAP, type PageProps, type Skin } from "../kit";
 
 export const safetrackSkin: Skin = {
@@ -28,6 +30,9 @@ const TESTS = 177;
 const SCREEN: [number, number] = [PHONE.w, PHONE.h];
 const shot = (name: string) => `/media/projects/safetrack-${name}.webp`;
 
+/** The app's own three kinds of map, with their pictures from its layer sheet. */
+const maps = [["standard", "Map", "street"], ["satellite", "Satellite", "satellite"], ["terrain", "Terrain", "terrain"]] as const;
+
 type Alarm = "" | "active" | "acknowledged" | "cancelled";
 
 export function SafeTrackPage(props: PageProps) {
@@ -43,6 +48,7 @@ export function SafeTrackPage(props: PageProps) {
         </Chapter>
       )}
       <Screens {...props} />
+      <Install project={p} />
       {p.sections[1] && <Tests title={p.sections[1].heading} body={p.sections[1].body} />}
       <BuiltWith project={p} />
       <NextUp {...props} />
@@ -60,6 +66,8 @@ function Hero({ project: p }: PageProps) {
   const [at, setAt] = useState(0);
   const [alarm, setAlarm] = useState<Alarm>("");
   const [dark, setDark] = useState(true);
+  const [map, setMap] = useState<string>("standard");
+  const [startMap, setStartMap] = useState<string>("standard");
   const [notice, setNotice] = useState<{ id: number; title: string; details: string } | null>(null);
   const count = useRef(0);
 
@@ -84,6 +92,7 @@ function Hero({ project: p }: PageProps) {
     setAt(0);
     setAlarm("");
     setDark(true);
+    setStartMap(map);
   };
   const status =
     alarm === "active" ? "Mia needs help. The phone shows it now: tap Open to answer."
@@ -107,6 +116,7 @@ function Hero({ project: p }: PageProps) {
           <h2 className="mt-7 text-[52px] font-extrabold leading-[.95] tracking-[-0.055em] @3xl:text-[88px]">{p.title}</h2>
           <p className="mt-4 max-w-[22ch] text-[22px] font-bold leading-[1.2] tracking-[-0.025em] @3xl:text-[27px]">{p.tagline}</p>
           <div className="mt-6 flex flex-wrap gap-2">
+            {p.downloads?.map((d) => <Away key={d.device} href={d.url} look={d.device === "phone" ? "light" : "ghost"}>{d.device === "phone" ? "Android APK" : "Watch APK"}</Away>)}
             {p.code && <Away href={p.code}>Read the code</Away>}
           </div>
 
@@ -136,7 +146,7 @@ function Hero({ project: p }: PageProps) {
               key={round}
               ref={phone}
               eager
-              src={`/apps/safetrack/home?demo=live&top=44&theme=light`}
+              src={`/apps/safetrack/home?demo=live&top=44&theme=light&map=${startMap}`}
               title="the SafeTrack app"
               poster={shot("home")}
               width={PHONE.w}
@@ -164,6 +174,20 @@ function Hero({ project: p }: PageProps) {
               </motion.div>
             )}
           </AnimatePresence>
+          <div role="group" aria-label="Map on the phone" className="mt-5 flex justify-center gap-4 @3xl:absolute @3xl:-left-[74px] @3xl:bottom-[132px] @3xl:mt-0 @3xl:flex-col @3xl:gap-2.5">
+            {maps.map(([type, label, picture]) => (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={map === type}
+                onClick={() => (setMap(type), phone.current?.send({ safetrack: "map", type }))}
+                className="group grid w-[60px] justify-items-center gap-1 rounded-[16px] pb-0.5 text-xs font-bold"
+              >
+                <Image src={`/apps/safetrack/map/${picture}.webp`} alt="" width={52} height={52} className="size-[52px] rounded-[15px] border-[3px] border-white/45 transition-[border-color,transform] duration-200 ease-out-soft group-hover:scale-105 group-aria-pressed:border-white phone:size-[56px]" />
+                <span className="opacity-80 group-aria-pressed:opacity-100">{label}</span>
+              </button>
+            ))}
+          </div>
           <Truth className="pb-9 pt-4 text-center font-medium @3xl:hidden">The real app, on made-up data. Tap it to use it.</Truth>
         </div>
       </div>
@@ -175,7 +199,7 @@ function Hero({ project: p }: PageProps) {
 }
 
 /** The street pattern from the app's own header, continued across the page. */
-const Streets = () => (
+export const Streets = () => (
   <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 size-full" fill="none" stroke="#fff" strokeOpacity=".075">
     <path strokeWidth="26" d="M-40 560C190 470 330 330 520 236S930 80 1260-30" />
     <path strokeWidth="16" d="M-30 210C150 250 330 330 480 452s260 210 420 290M250-20c40 130 50 260 128 372s180 230 220 380M700-30c-10 120 30 230 110 340s220 210 270 420" />
@@ -274,7 +298,7 @@ function Screens({ project: p, zoom }: PageProps) {
           ))}
         </div>
       </div>
-      <ul className="no-bar mt-8 flex snap-x gap-7 overflow-x-auto px-5 pb-12 @3xl:px-12">
+      <Swipe key={String(night)} label="Screens of the app" className="mt-8" row="gap-7 px-5 pb-12 pointer-coarse:snap-x @3xl:px-12" middle="232px">
         {shown.map(({ image, i }) => (
           <li key={image.src} className="w-[196px] flex-none snap-center @3xl:w-[214px]">
             <button type="button" onClick={() => zoom(i)} aria-label={`Enlarge: ${image.caption}`} className="block w-full rounded-[34px] outline-offset-4 transition-transform duration-300 ease-out-soft hover:-translate-y-2">
@@ -285,7 +309,7 @@ function Screens({ project: p, zoom }: PageProps) {
             <p className="mt-4 text-sm font-medium leading-[1.45] text-[var(--pm)]">{image.caption}</p>
           </li>
         ))}
-      </ul>
+      </Swipe>
     </section>
   );
 }
