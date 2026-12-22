@@ -421,3 +421,19 @@ html[data-booted] [data-boot] {
 .pdf-text ::selection {
   background: rgb(10 99 224 / 0.28);
 }
+
+/* The three dots while the assistant writes. */
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  animation: typing 1.2s ease-in-out infinite;
+}
+.typing i:nth-child(2) { animation-delay: 0.16s; }
+.typing i:nth-child(3) { animation-delay: 0.32s; }
+@keyframes typing {
+  0%, 60%, 100% { opacity: 0.35; transform: none; }
+  30% { opacity: 0.95; transform: translateY(-2.5px); }
+}

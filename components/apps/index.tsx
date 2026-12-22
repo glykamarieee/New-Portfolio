@@ -11,6 +11,7 @@ import type { AppId } from "@/lib/apps";
 const load = {
   finder: () => import("./finder"),
   safari: () => import("./safari"),
+  messages: () => import("./messages"),
   mail: () => import("./mail"),
   contacts: () => import("./contacts"),
   preview: () => import("./preview"),
@@ -37,7 +38,7 @@ const load = {
   game: () => import("./game"),
   about: () => import("./about"),
   info: () => import("./info"),
-} satisfies Partial<Record<AppId, () => Promise<{ default: ComponentType }>>>;
+} satisfies Record<Exclude<AppId, "launchpad">, () => Promise<{ default: ComponentType }>>;
 
 const Waiting = () => <div className="h-full bg-window" aria-busy="true" />;
 
@@ -49,5 +50,5 @@ export const preload = (id: AppId) => void (load as Partial<Record<AppId, () => 
 
 export function AppView({ app }: { app: AppId }) {
   const View = views[app];
-  return View ? <View /> : <div data-drag className="grid h-full place-items-center bg-window text-label-2">Not built yet</div>;
+  return View ? <View /> : null;
 }

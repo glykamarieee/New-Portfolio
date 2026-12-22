@@ -42,6 +42,7 @@ const shapes = {
       <circle cx="13.4" cy="14.5" r="1.5" fill="currentColor" stroke="none" />
     </>
   ),
+  stop: <rect x="5.5" y="5.5" width="9" height="9" rx="1.8" fill="currentColor" stroke="none" />,
   assistant: (
     <>
       <path d="M4.7 3.5h10.6A1.7 1.7 0 0 1 17 5.2v6.6a1.7 1.7 0 0 1-1.7 1.7h-4.5L7.2 16.7v-3.2H4.7A1.7 1.7 0 0 1 3 11.8V5.2a1.7 1.7 0 0 1 1.7-1.7Z" />

@@ -1,0 +1,34 @@
+export async function POST(request: Request) {
+  // The key stays here, on the server. The page never sees it.
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return refuse(503, "off");
+  if (!fromThisSite(request)) return refuse(403, "down");
+
+  const turns = readTurns(await readBody(request));
+  if (!turns) return refuse(400, "down");
+
+  const wait = perVisitor(visitor(request)) || everyone("all");
+  if (wait) return refuse(429, "limit", wait);
+
+  // Stops paying for a reply nobody is reading any more.
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]);
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const events = await ai.interactions.create(
+      {
+        model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+        system_instruction: instructions,
+        input: turns.map(({ role, text }) => ({
+          type: role === "user" ? ("user_input" as const) : ("model_output" as const),
+          content: [{ type: "text" as const, text }],
+        })),
+        generation_config: { max_output_tokens: LIMITS.output, thinking_level: "minimal" },
+        // Google does not keep the conversation for later.
+        store: false,
+        stream: true,
+      },
+      { signal, maxRetries: 0 },
+    );
+    return new Response(reply(events), {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+    });

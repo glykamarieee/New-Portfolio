@@ -44,6 +44,8 @@ export const site = {
   trash,
   assistant: { ...assistant, name: assistant.name || `${profile.firstName}'s assistant` },
   hasResume: process.env.NEXT_PUBLIC_HAS_RESUME === "1",
+  /** True when the server had a Gemini key at build time. The key itself stays there. */
+  hasAssistant: process.env.NEXT_PUBLIC_HAS_ASSISTANT === "1",
 };
 
 export const projectBySlug = (slug: string | undefined) => site.projects.find((p) => p.slug === slug);
