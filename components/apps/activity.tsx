@@ -136,11 +136,13 @@ export default function Activity() {
 
 function Head({ id, label, sort, onSort, right, className = "" }: { id: Key; label: string; sort: { key: Key; down: boolean }; onSort: (key: Key) => void; right?: boolean; className?: string }) {
   const on = sort.key === id;
+  const arrow = <Glyph name={sort.down ? "down" : "up"} size={12} className={on ? "" : "invisible"} />;
   return (
     <th scope="col" aria-sort={on ? (sort.down ? "descending" : "ascending") : "none"} className={`p-0 font-medium ${className}`}>
       <button type="button" onClick={() => onSort(id)} className={`flex min-h-[26px] w-full items-center gap-1 touch:min-h-[44px] ${right ? "justify-end" : ""} ${on ? "font-semibold text-label" : ""}`}>
+        {right && arrow}
         {label}
-        <Glyph name={sort.down ? "down" : "up"} size={12} className={on ? "" : "invisible"} />
+        {!right && arrow}
       </button>
     </th>
   );

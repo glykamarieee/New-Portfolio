@@ -47,6 +47,29 @@ A blank value (`""` or `[]`) means "not supplied yet". `content/types.ts` explai
 
 **Move to another city.** Change it in `content/profile.ts`, then run `npm run map` to redraw the map.
 
+## Change the design in Figma
+
+The Figma file **New Portfolio** holds the desktop, all 17 windows, the phone screens and the simple view as editable layers. Its first page, **Start here**, is a short guide.
+
+1. Edit a frame. Words, colors, spacing and positions are ordinary layers.
+2. Right-click the frame and choose **Copy link to selection**.
+3. Send the link with one sentence about the change to whoever updates the code, a person or Claude.
+
+Figma and the site are separate. An edit shows on the site once the code is updated.
+
+| In Figma | In the code |
+| --- | --- |
+| **Variables**, **Colors** (light and dark) | `app/globals.css`. The names match: `accent` is `--accent` |
+| Text styles | The `--text-` sizes in `app/globals.css`. `sm/Medium` is `text-sm font-medium` |
+| Page **Desktop** | `components/system/`: `hero.tsx`, `menu-bar.tsx`, `dock.tsx`, `desktop-icons.tsx`, `stickies.tsx` |
+| Page **Windows** | `components/apps/`, one file for each app. The window frame is `components/system/windows.tsx` |
+| Page **Phone** | `components/system/phone.tsx` |
+| Page **Simple view** | `app/simple/page.tsx` |
+| Page **Tokens and icons** | `components/icons/app-icons.tsx` |
+| The words themselves | `content/` |
+
+The file shows name@example.com in place of the real address, and pictures as they were when it was made.
+
 ## Turn on the assistant
 
 Without a key, Messages points people to the right app and does not write answers. To switch the AI on:
