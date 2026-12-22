@@ -1,0 +1,20 @@
+# dependencies
+/node_modules
+
+# build output
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: only the empty example is committed
+.env
+.env.*
+!.env.example
+
+# deploy and local tooling
+.vercel
+npm-debug.log*
+.DS_Store
+*.pem
