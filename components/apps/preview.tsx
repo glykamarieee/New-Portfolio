@@ -3,6 +3,7 @@
 import * as pdfjs from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/lib/content";
+import { resumeName } from "@/lib/resume";
 import { useMenus } from "@/lib/store/ui";
 import { useSize, useWindow } from "../system/window-context";
 import { LinkButton, Todo, ToolButton } from "../ui/bits";
@@ -10,7 +11,7 @@ import { LinkButton, Todo, ToolButton } from "../ui/bits";
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 
 const FILE = site.profile.resume;
-const NAME = `${site.profile.name.replace(/\s+/g, "-")}-Resume.pdf`;
+const NAME = resumeName(site.profile.name);
 const STEPS = [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 3];
 
 type Doc = pdfjs.PDFDocumentProxy;
