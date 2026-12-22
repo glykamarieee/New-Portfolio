@@ -14,6 +14,7 @@ import { useWindows, type Win } from "@/lib/store/windows";
 import { AppView, preload } from "../apps";
 import { AppIcon, FileIcon, FolderIcon } from "../icons/app-icons";
 import { Glyph } from "../icons/glyphs";
+import { Word } from "./hero";
 import { BatteryGlyph, useBattery, useOnline } from "./status";
 import { WindowContext, type WindowInfo } from "./window-context";
 
@@ -133,12 +134,12 @@ function Welcome() {
       transition={{ duration: 0.4 }}
       className="flex min-h-[116px] flex-1 flex-col items-center justify-center text-center text-ink"
     >
-      <h1>
-        <span className="block text-[16px] leading-none">welcome to my</span>
-        <span className="block font-hero text-[clamp(68px,22.5vw,104px)] italic leading-[1.12]">portfolio.</span>
-      </h1>
+      <h1 className="sr-only">Welcome to my portfolio.</h1>
+      <span aria-hidden="true" className="block text-[16px] leading-none">welcome to my</span>
+      <Word className="mb-[0.04em] mt-[0.06em] text-[clamp(68px,23.5vw,108px)]" />
       <p className="text-[13px] leading-snug text-[var(--ink-2)]">{site.profile.name}</p>
       <p className="text-[13px] leading-snug text-[var(--ink-2)]">{site.profile.role}</p>
+      <p className="mt-0.5 text-xs text-[var(--ink-2)] [@media(max-height:760px)]:hidden">Every letter does something. Tap one.</p>
     </motion.header>
   );
 }

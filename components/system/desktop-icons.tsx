@@ -81,7 +81,7 @@ function scatter(vw: number, vh: number, dock: number): Record<string, { x: numb
     spots[resume.id] = { x: 172, y: Math.min(floor, top + 226) };
   } else {
     const word = Math.min(250, vw * 0.14, vh * 0.29) * 3.4;
-    const spread = Math.max(84, Math.min(250, (vw - word) / 2 - 52 - CELL.w));
+    const spread = Math.max(84, Math.min(250, (vw - word) / 2 - 32 - CELL.w));
     const top = Math.min(174, vh * 0.2);
     const room = floor - 116 - top;
     const step = projects.length > 1 ? Math.min(106, room / (projects.length - 1)) : 0;

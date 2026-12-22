@@ -523,6 +523,26 @@ html[data-booted] [data-boot] {
 }
 
 /* The moving parts of the title. */
+.typed {
+  animation: typed 0.7s steps(13) both;
+}
+@keyframes typed {
+  from { clip-path: inset(-20% 100% -40% 0); }
+  to { clip-path: inset(-20% 0 -40% 0); }
+}
+.typed-caret {
+  position: absolute;
+  top: -0.04em;
+  left: 0;
+  width: 2px;
+  height: 1.1em;
+  background: var(--accent);
+  animation: typed-caret 1.5s linear both;
+}
+@keyframes typed-caret {
+  47%, 60% { left: 101%; opacity: 1; }
+  to { left: 101%; opacity: 0; }
+}
 .hero-play {
   animation: hero-play 9s linear infinite;
 }

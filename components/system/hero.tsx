@@ -53,14 +53,38 @@ const place = ([x, y, w, h]: Box) => ({
   height: `${(h / VIEW.h) * 100}%`,
 });
 
-/** The word is a small machine: a lens, a timeline, a watch, a gauge, a pin and a sky. */
 export function Hero() {
+  const calm = useCalm();
+  const ready = useUI((s) => s.phase === "ready");
+  const [active, setActive] = useState("");
+  const about = spots.find((s) => s.id === active)?.text;
+
+  const late = (delay: number) => (calm || !ready ? { duration: 0.2 } : { duration: 0.5, delay });
+
+  return (
+    <header className="pointer-events-none absolute inset-x-0 top-[44%] flex -translate-y-1/2 flex-col items-center text-center text-ink">
+      <h1 className="sr-only">Welcome to my portfolio.</h1>
+      <Typed ready={ready} calm={calm} />
+      <Word className="mt-[0.05em] text-[clamp(76px,min(14vw,29vh),250px)]" onPoint={setActive} />
+      <motion.p initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={late(0.5)} className="mt-3 text-[clamp(13px,1.05vw,15px)] leading-snug text-[var(--ink-2)]">
+        {about ?? `${site.profile.name}, ${site.profile.role.toLowerCase()}`}
+      </motion.p>
+      <motion.p initial={false} animate={{ opacity: ready && !about ? 1 : 0 }} transition={late(1.6)} className="mt-1 text-xs text-[var(--ink-2)]">
+        Every letter does something. Try one.
+      </motion.p>
+    </header>
+  );
+}
+
+/**
+ * The word is a small machine: a lens, a timeline, a watch, a gauge, a pin and a sky.
+ * Its size comes from the font size in `className`.
+ */
+export function Word({ className, onPoint }: { className: string; onPoint?: (id: string) => void }) {
   const calm = useCalm();
   const ready = useUI((s) => s.phase === "ready");
   const x = useMotionValue(FAR);
   const y = useMotionValue(FAR);
-  const [active, setActive] = useState("");
-  const about = spots.find((s) => s.id === active)?.text;
 
   useEffect(() => {
     if (calm || !window.matchMedia("(hover: hover)").matches) return;
@@ -85,90 +109,75 @@ export function Hero() {
   const shared = { px: x, py: y, ready, calm };
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-[44%] flex -translate-y-1/2 flex-col items-center text-center text-ink">
-      <h1 className="sr-only">Welcome to my portfolio.</h1>
-      <Typed ready={ready} calm={calm} />
-      <div className="relative mt-[0.05em] h-[0.9em] w-[3.5em] text-[clamp(76px,min(14vw,29vh),250px)]">
-        <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
-          <defs>
-            <clipPath id="hero-hole">
-              <path d={HOLE} />
-            </clipPath>
-            <clipPath id="hero-l">
-              <path d={LETTERS[6].d} />
-            </clipPath>
-          </defs>
-          {/* The bar shared by t and f, cut into clips. */}
-          <motion.g initial={false} animate={{ opacity: ready ? 1 : 0, scaleX: ready || calm ? 1 : 0.6 }} transition={late(1.15)}>
-            <rect x="1296" y="-448" width="180" height="68" rx="13" fill="#f2a032" />
-            <rect x="1484" y="-448" width="212" height="68" rx="13" fill="#1f9e8f" />
-            <rect x="1704" y="-448" width="172" height="68" rx="13" fill="#e5603f" />
-          </motion.g>
-          {LETTERS.map((letter, i) => (
-            <Letter key={letter.x} {...letter} index={i} {...shared} fill={i === 9 ? "#f0392b" : "currentColor"}>
-              {i === 1 && <Lens px={x} py={y} calm={calm} />}
-              {i === 5 && <Watch ready={ready} />}
-              {i === 6 && <Level />}
-              {i === 7 && <Pin />}
-              {i === 8 && <Sky />}
-              {i === 9 && <circle cx="62" cy="-38" r="50" fill="none" stroke="#f0392b" strokeWidth="9" className="hero-pulse" />}
-            </Letter>
-          ))}
-          <motion.g initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={late(1.4)}>
-            <g className="hero-play">
-              <path d="M1306-494h36v20l-18 18-18-18Z" fill="#f0392b" />
-              <path d="M1324-470v124" stroke="#f0392b" strokeWidth="8" strokeLinecap="round" />
-            </g>
-          </motion.g>
-        </svg>
-        {spots
-          .filter((s) => s.show)
-          .map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-label={s.text}
-              onPointerEnter={() => setActive(s.id)}
-              onPointerLeave={() => setActive("")}
-              onFocus={() => setActive(s.id)}
-              onBlur={() => setActive("")}
-              onClick={(e) => s.run(e.currentTarget)}
-              className="group/spot pointer-events-auto absolute text-[11px] outline-none"
-              style={place(s.box)}
-            >
-              {/* Picked like a layer in a design file. */}
-              <span className="absolute -inset-[4px] border-[1.5px] border-accent opacity-0 transition-opacity duration-100 group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100">
-                {["left-[-4px] top-[-4px]", "right-[-4px] top-[-4px]", "bottom-[-4px] left-[-4px]", "bottom-[-4px] right-[-4px]"].map((corner) => (
-                  <span key={corner} className={`absolute size-[7px] border-[1.5px] border-accent bg-white ${corner}`} />
-                ))}
-                <span className="absolute left-1/2 top-full mt-[8px] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-accent px-[7px] py-[2px] font-semibold leading-[1.4] text-white">{s.name}</span>
-              </span>
-            </button>
-          ))}
-      </div>
-      <motion.p initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={late(0.5)} className="mt-3 text-[clamp(13px,1.05vw,15px)] leading-snug text-[var(--ink-2)]">
-        {about ?? `${site.profile.name}, ${site.profile.role.toLowerCase()}`}
-      </motion.p>
-      <motion.p initial={false} animate={{ opacity: ready && !about ? 1 : 0 }} transition={late(1.6)} className="mt-1 text-xs text-[var(--ink-2)]">
-        Every letter does something. Try one.
-      </motion.p>
-    </header>
+    <div className={`relative h-[0.9em] w-[3.5em] ${className}`}>
+      <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
+        <defs>
+          <clipPath id="hero-hole">
+            <path d={HOLE} />
+          </clipPath>
+          <clipPath id="hero-l">
+            <path d={LETTERS[6].d} />
+          </clipPath>
+        </defs>
+        {/* The bar shared by t and f, cut into clips. */}
+        <motion.g initial={false} animate={{ opacity: ready ? 1 : 0, scaleX: ready || calm ? 1 : 0.6 }} transition={late(1.15)}>
+          <rect x="1296" y="-448" width="180" height="68" rx="13" fill="#f2a032" />
+          <rect x="1484" y="-448" width="212" height="68" rx="13" fill="#1f9e8f" />
+          <rect x="1704" y="-448" width="172" height="68" rx="13" fill="#e5603f" />
+        </motion.g>
+        {LETTERS.map((letter, i) => (
+          <Letter key={letter.x} {...letter} index={i} {...shared} fill={i === 9 ? "#f0392b" : "currentColor"}>
+            {i === 1 && <Lens px={x} py={y} calm={calm} />}
+            {i === 5 && <Watch ready={ready} />}
+            {i === 6 && <Level />}
+            {i === 7 && <Pin />}
+            {i === 8 && <Sky />}
+            {i === 9 && <circle cx="62" cy="-38" r="50" fill="none" stroke="#f0392b" strokeWidth="9" className="hero-pulse" />}
+          </Letter>
+        ))}
+        <motion.g initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={late(1.4)}>
+          <g className="hero-play">
+            <path d="M1306-494h36v20l-18 18-18-18Z" fill="#f0392b" />
+            <path d="M1324-470v124" stroke="#f0392b" strokeWidth="8" strokeLinecap="round" />
+          </g>
+        </motion.g>
+      </svg>
+      {spots
+        .filter((s) => s.show)
+        .map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-label={s.text}
+            onPointerEnter={() => onPoint?.(s.id)}
+            onPointerLeave={() => onPoint?.("")}
+            onFocus={() => onPoint?.(s.id)}
+            onBlur={() => onPoint?.("")}
+            onClick={(e) => s.run(e.currentTarget)}
+            className="group/spot pointer-events-auto absolute text-[11px] outline-none"
+            style={place(s.box)}
+          >
+            {/* Picked like a layer in a design file. */}
+            <span className="absolute -inset-[4px] border-[1.5px] border-accent opacity-0 transition-opacity duration-100 group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100">
+              {["left-[-4px] top-[-4px]", "right-[-4px] top-[-4px]", "bottom-[-4px] left-[-4px]", "bottom-[-4px] right-[-4px]"].map((corner) => (
+                <span key={corner} className={`absolute size-[7px] border-[1.5px] border-accent bg-white ${corner}`} />
+              ))}
+              <span className="absolute left-1/2 top-full mt-[8px] -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-accent px-[7px] py-[2px] font-semibold leading-[1.4] text-white">{s.name}</span>
+            </span>
+          </button>
+        ))}
+    </div>
   );
 }
 
-/** "welcome to my", typed out behind a caret. */
+/** "welcome to my", typed out behind a caret. The typing is in globals.css. */
 function Typed({ ready, calm }: { ready: boolean; calm: boolean }) {
-  const shown = ready || calm;
-  const pace = calm || !ready ? { duration: 0 } : { duration: 0.7, ease: "linear" as const };
+  const typing = ready && !calm;
   return (
-    <motion.span aria-hidden="true" initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.1 }} className="relative text-[clamp(17px,1.65vw,25px)] leading-none tracking-[-0.012em]">
-      <motion.span className="block" initial={false} animate={{ clipPath: shown ? "inset(-20% 0% -40% 0%)" : "inset(-20% 100% -40% 0%)" }} transition={pace}>
-        welcome to my
-      </motion.span>
-      {!calm && (
-        <motion.span className="absolute top-[-0.04em] h-[1.1em] w-[2px] bg-accent" initial={false} animate={ready ? { left: ["0%", "101%", "101%"], opacity: [1, 1, 0] } : { left: "0%", opacity: 0 }} transition={ready ? { duration: 1.5, times: [0, 0.47, 1], ease: "linear" } : { duration: 0 }} />
-      )}
-    </motion.span>
+    <span aria-hidden="true" className={`relative text-[clamp(17px,1.65vw,25px)] leading-none tracking-[-0.012em] ${ready ? "" : "opacity-0"}`}>
+      <span className={`block ${typing ? "typed" : ""}`}>welcome to my</span>
+      {typing && <span className="typed-caret" />}
+    </span>
   );
 }
 
