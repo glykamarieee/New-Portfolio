@@ -22,5 +22,21 @@ export function fillLevel(weight: number, bottle: number, full: number): { perce
 }
 
 /** SafeTrack Watch: hold time, then time to cancel. Milliseconds. */
-export const SOS_HOLD = 1500;
-export const SOS_CANCEL = 3000;
+export const SOS_HOLD = 3000;
+export const SOS_CANCEL = 5000;
+
+/**
+ * SafeTrack Watch: a shake is six hard peaks within 2.5 seconds, with the wrist
+ * turning. Acceleration is without gravity, in m/s². Rotation is in rad/s.
+ */
+export const SHAKE = { peak: 20, peaks: 6, window: 2.5, turn: 4 };
+/** The hard peaks in a list of readings, as positions in that list. */
+export function hardPeaks(readings: number[]): number[] {
+  return readings.flatMap((a, i) => (a >= SHAKE.peak && a > (readings[i - 1] ?? 0) && a >= (readings[i + 1] ?? 0) ? [i] : []));
+}
+export const isShake = (readings: number[], turn: number) => turn >= SHAKE.turn && hardPeaks(readings).length >= SHAKE.peaks;
+
+/** RestockSense firmware: small noise is averaged out, a change of more than 5 g shows at once. */
+export const SCALE = { snap: 5, smoothing: 0.5 };
+export const steady = (before: number | null, grams: number) =>
+  before === null || Math.abs(grams - before) > SCALE.snap ? grams : before + (grams - before) * SCALE.smoothing;

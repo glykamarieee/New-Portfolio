@@ -1,9 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { site, SITE_URL } from "@/lib/content";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
+// The typefaces of the projects themselves, loaded only when one is on screen.
+const jakarta = localFont({
+  src: [{ path: "./fonts/jakarta-500.woff2", weight: "500" }, { path: "./fonts/jakarta-700.woff2", weight: "700" }, { path: "./fonts/jakarta-800.woff2", weight: "800" }],
+  variable: "--font-jakarta-file", display: "swap", preload: false,
+});
+const geist = localFont({ src: "./fonts/geist.woff2", weight: "100 900", variable: "--font-geist-file", display: "swap", preload: false });
 
 const { profile, about } = site;
 const title = `${profile.name}, ${profile.role.toLowerCase()}`;
@@ -51,7 +59,7 @@ q(".lock-clock > span",n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-di
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${geist.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
       </head>

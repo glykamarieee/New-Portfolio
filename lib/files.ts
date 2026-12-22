@@ -75,6 +75,11 @@ const aboutFolder: FileNode = {
   ],
 };
 
+const firstPart = (caption: string) => caption.split(/[,.:]/)[0];
+/** The start of the caption, or all of it when another picture starts the same way. */
+const pictureName = (caption: string, all: string[]) =>
+  all.filter((other) => firstPart(other) === firstPart(caption)).length > 1 ? caption.replace(/[,.:]/g, "") : firstPart(caption);
+
 const projectsFolder: FileNode = {
   path: "projects",
   name: "Projects",
@@ -94,7 +99,7 @@ const projectsFolder: FileNode = {
       ...(p.code ? [{ path: `projects/${p.slug}/source`, name: "Source code", kind: "Web link", art: { type: "file", tag: "LINK" }, note: p.code.replace(/^https?:\/\//, ""), href: p.code } satisfies FileNode] : []),
       ...p.images.map<FileNode>((image, i) => ({
         path: `projects/${p.slug}/image-${i + 1}`,
-        name: `${image.caption.split(",")[0]}.webp`,
+        name: `${pictureName(image.caption, p.images.map((other) => other.caption))}.webp`,
         kind: "Image",
         art: { type: "image", src: image.src },
         date: p.year,

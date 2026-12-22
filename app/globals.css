@@ -34,6 +34,9 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
 
+  --font-jakarta: var(--font-jakarta-file), "Plus Jakarta Sans", var(--font-inter), sans-serif;
+  --font-geist: var(--font-geist-file), Geist, var(--font-inter), sans-serif;
+
   --ease-out-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
@@ -732,3 +735,29 @@ html[data-knock] .lock-go {
 @keyframes lock-dot {
   from { opacity: 0; scale: 0.4; }
 }
+
+/* ----------------------------------------------------------------- devices */
+
+.waiting-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: inherit; background: #fff; animation: waiting 1s ease-in-out infinite; }
+@keyframes waiting { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+/* SafeTrack Watch: 1.6 s to breathe, 2.6 s for a ripple, as in the app. */
+.watch-breathe { animation: watch-breathe 1.6s ease-in-out infinite alternate; }
+@keyframes watch-breathe { from { box-shadow: 0 0 0 0 rgb(229 72 58 / 0.34); } to { box-shadow: 0 0 0 7px rgb(229 72 58 / 0.12); } }
+.watch-ripple { animation: watch-ripple 2.6s ease-out infinite; }
+@keyframes watch-ripple { from { transform: scale(0.94); opacity: 0.55; } to { transform: scale(1.16); opacity: 0; } }
+.watch-pulse { animation: watch-pulse 1.3s ease-in-out infinite alternate; }
+@keyframes watch-pulse { to { transform: scale(1.25); opacity: 0.7; } }
+.watch-nudge { animation: watch-nudge 0.8s ease-in-out infinite alternate; }
+@keyframes watch-nudge { to { transform: scale(1.045); } }
+
+/* The map in the safe-zone model, in the colors of the maps SafeTrack uses. */
+.zone-map { --land: #f3eed6; --water: #b9d5ea; --road: #ffffff; --road-main: #f0b98c; --road-edge: rgb(120 96 50 / 0.2); }
+[data-theme="dark"] .zone-map { --land: #2c302e; --water: #15191b; --road: #454b48; --road-main: #59605c; --road-edge: rgb(0 0 0 / 0.35); }
+
+/* RestockSense: soap that sways, bubbles that rise and a board that sends. */
+.soap-wave { animation: soap-wave 9s linear infinite; }
+@keyframes soap-wave { to { transform: translateX(-50%); } }
+.soap-bubble { animation: soap-bubble 7s ease-in infinite; }
+@keyframes soap-bubble { from { transform: translateY(90px) scale(0.7); opacity: 0; } 25%, 70% { opacity: 1; } to { transform: translateY(-60px) scale(1.1); opacity: 0; } }
+.soap-signal { animation: soap-signal 1.1s ease-in-out infinite; }
+@keyframes soap-signal { 0%, 100% { opacity: 0.15; } 40% { opacity: 1; } }

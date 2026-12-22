@@ -115,3 +115,11 @@ export function useTrail(current: string, show: (value: string) => void) {
     forward: () => step(1),
   };
 }
+
+const onTheme = (tell: () => void) => {
+  const seen = new MutationObserver(tell);
+  seen.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => seen.disconnect();
+};
+/** Is the site in dark mode right now? */
+export const useDark = () => useSyncExternalStore(onTheme, () => document.documentElement.dataset.theme === "dark", () => false);

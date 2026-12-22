@@ -89,9 +89,12 @@ export interface Project {
   /** Video file in /public, or a direct link to one. */
   video: string;
   images: ProjectImage[];
-  /** Two colors for the case study header. */
+  /** Two colors for the top of its page. */
   color: { base: string; ink: string };
-  /** The mark on its folder: person, pin, watch, bottle, film, window, code or star. */
+  /**
+   * Its icon. Use the slug when /public/brand/projects has an icon file for it,
+   * or one of the drawn marks: pin, watch, bottle, film, window, code or star.
+   */
   emblem: string;
 }
 

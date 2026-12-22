@@ -15,7 +15,23 @@ const config: NextConfig = {
   },
   images: { formats: ["image/avif", "image/webp"] },
   poweredByHeader: false,
+  // The real SafeTrack app lives in /public/apps/safetrack. It has its own
+  // addresses, such as /apps/safetrack/home, and one page that answers them all.
+  rewrites: async () => [
+    { source: "/apps/safetrack", destination: "/apps/safetrack/index.html" },
+    { source: "/apps/safetrack/:path((?!_expo|assets).*)", destination: "/apps/safetrack/index.html" },
+    { source: "/apps/restocksense", destination: "/apps/restocksense/index.html" },
+  ],
   headers: async () => [
+    {
+      source: "/apps/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+    },
+    {
+      // These names change whenever the file does.
+      source: "/apps/safetrack/:folder(_expo|assets)/:path*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    },
     {
       source: "/:path*",
       headers: [

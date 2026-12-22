@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { AppId } from "@/lib/apps";
+import { hasProjectIcon, ProjectIcon } from "./project-icon";
 
 /**
  * The app icons, drawn for this site in the style of the current Mac icons:
@@ -52,6 +53,8 @@ const tints = {
   amber: ["#ffd884", "#f2a032", "#da8a22", "#a45f0f"],
   ink: ["#757c89", "#3c424c", "#363b45", "#1d2128"],
   rose: ["#ffbcae", "#ee7260", "#d9604e", "#a53b2c"],
+  pine: ["#6f9a84", "#28523d", "#244936", "#0f2a1d"],
+  chalk: ["#fbfcfd", "#cfd5da", "#c2c9cf", "#8f989f"],
 } satisfies Record<string, [string, string, string, string]>;
 
 /** Shared paints. Rendered once at the root of the page. */
@@ -464,75 +467,88 @@ const emblems = {
 
 export type Emblem = keyof typeof emblems;
 
-const stripes = (y: number) => range(5).map((i) => <path key={i} d={`M${29.5 + i * 10.4} ${y}h5.4l-4 8h-5.4Z`} fill="#23262c" />);
+/** A real picture, made small by the image service. */
+const picture = (path: string, width = 256) => `/_next/image?url=${encodeURIComponent(path)}&w=${width}&q=75`;
+const screen = (name: string) => picture(`/media/projects/${name}.webp`);
 
-/** What looks out of a folder: the real thing that project is about. */
+/** A phone with one of the app's real screens on it. */
+const handset = (name: string, x: number, y: number, turn: number) => (
+  <g transform={`rotate(${turn} ${x + 15} ${y + 40})`}>
+    <rect x={x} y={y} width="30" height="63" rx="5.4" fill="#0e1110" />
+    <rect x={x + 0.5} y={y + 0.5} width="29" height="62" rx="5" fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth=".7" />
+    <image href={screen(name)} x={x + 1.7} y={y + 1.7} width="26.6" height="57.6" style={{ clipPath: "inset(0 round 3.8px)" }} />
+  </g>
+);
+
+/** Part of a real screen as a printed card. `from` is its corner and width, in the screen's own units. */
+const print = (name: string, [x, y, w, h]: number[], from: [left: number, top: number, width: number], turn: number, round = 3.4) => (
+  <g transform={`rotate(${turn} ${x + w / 2} ${y + h})`}>
+    <rect x={x} y={y + 0.9} width={w} height={h} rx={round} opacity=".22" />
+    <image
+      href={screen(name)}
+      width="1440"
+      height="900"
+      transform={`translate(${x} ${y}) scale(${w / from[2]}) translate(${-from[0]} ${-from[1]})`}
+      style={{ clipPath: `inset(${from[1]}px ${1440 - from[0] - from[2]}px ${900 - from[1] - (from[2] * h) / w}px ${from[0]}px round ${(round * from[2]) / w}px)` }}
+    />
+    <rect x={x} y={y} width={w} height={h} rx={round} fill="none" stroke="#000" strokeOpacity=".22" strokeWidth=".7" />
+  </g>
+);
+
+const tileOf = (slug: string, x: number, y: number, size: number, turn: number) => (
+  <image href={picture(`/brand/projects/${slug}.webp`, 128)} x={x} y={y} width={size} height={size} transform={`rotate(${turn} ${x + size / 2} ${y + size})`} />
+);
+
+/** What looks out of a folder: the project itself. */
 const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: ReactNode }> = {
-  pin: {
-    tint: "blue",
+  safetrack: {
+    tint: "green",
     load: (
-      <g transform="rotate(-6 50 34)">
-        <rect x="19" y="8" width="62" height="52" rx="5" fill="#edf4e6" stroke="#000" strokeOpacity=".14" />
-        <path d="M19.5 40c12-7 20 4 32 0s18-7 29-3v23h-61Z" fill="#a5d8f7" />
-        <path d="M19.5 22h61M37 8.5v51M65 8.5v51" stroke="#fff" strokeWidth="3.6" />
-        <circle cx="51" cy="30" r="16" fill="#1d7bf0" fillOpacity=".16" stroke="#1d7bf0" strokeWidth="1.5" strokeDasharray="3.2 2.4" />
-        <path d="M51 34.5s-9-8.2-9-14.9a9 9 0 0 1 18 0c0 6.7-9 14.9-9 14.9Z" fill="#e5372c" />
-        <circle cx="51" cy="19.6" r="3.5" fill="#fff" />
-      </g>
+      <>
+        {handset("safetrack-location", 52, 5, 9)}
+        {handset("safetrack-home", 20, 3, -7)}
+      </>
     ),
   },
-  watch: {
-    tint: "slate",
+  "safetrack-watch": {
+    tint: "pine",
     load: (
       <g transform="rotate(8 50 34)">
-        <path d="M39 0h22l3 14H36ZM36 50h28l-3 16H39Z" fill="#2a313c" />
-        <rect x="69.5" y="25" width="3.6" height="9" rx="1.8" fill="#9aa4b2" />
-        <rect x="29.5" y="8.5" width="41" height="46" rx="13" fill="#aab3c0" />
-        <rect x="32" y="11" width="36" height="41" rx="11" fill="#08090c" />
-        <circle cx="50" cy="29.5" r="15" fill="none" stroke="#ff4438" strokeOpacity=".5" strokeWidth="1.8" />
-        <circle cx="50" cy="29.5" r="12" fill="#e5372c" />
-        <text x="50" y="32.9" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="#fff">SOS</text>
+        <path d="M35.5-6h29L68 14H32ZM32 44h36l-3 20H35Z" fill="#191d1b" />
+        <rect x="73.6" y="23.6" width="4" height="9.6" rx="1.8" fill="#8d9491" />
+        <circle cx="50" cy="28.5" r="25" fill="#a9afac" />
+        <circle cx="50" cy="28.5" r="24.2" fill="#0a0c0b" />
+        <image href={screen("safetrack-watch-face")} x="28.4" y="6.9" width="43.2" height="43.2" style={{ clipPath: "circle(50%)" }} />
       </g>
     ),
   },
-  bottle: {
-    tint: "green",
+  restocksense: {
+    tint: "chalk",
     live: true,
     load: (
-      <g transform="rotate(-5 50 36)">
-        <path d="M45 3.5h16a4 4 0 0 1 4 4V11H53v5h-6V9.5h-2a3 3 0 0 1 0-6Z" fill="#dfe5ec" stroke="#000" strokeOpacity=".16" strokeWidth=".8" />
-        <rect x="41.5" y="15" width="17" height="6" rx="1.8" fill="#c5ced9" />
-        <rect x="32" y="21" width="36" height="50" rx="9" fill="#fdfefe" stroke="#000" strokeOpacity=".16" strokeWidth=".8" />
-        <path d="M35.5 32c4.8-2.8 9.6 2.6 14.5 0s9.7-2.2 14.5 0v33a5 5 0 0 1-5 5h-19a5 5 0 0 1-5-5Z" fill="#24b863" />
-        <path d="M60 27h4.5M60 34h4.5M60 41h4.5" stroke="#0d5e30" strokeOpacity=".7" strokeWidth="1.6" />
-      </g>
+      <>
+        {print("restocksense-fleet", [44, 9, 46, 46], [60, 120, 640], 8)}
+        {print("restocksense-detail", [16, 5, 50, 52], [545, 296, 330], -6)}
+      </>
     ),
   },
-  film: {
-    tint: "amber",
-    load: (
-      <g transform="rotate(-6 50 36)">
-        <rect x="23" y="20" width="54" height="42" rx="4" fill="#23262c" />
-        <path d="M23 20h54v8H23Z" fill="#fff" />
-        {stripes(20)}
-        <path d="M30 35h28M30 41h19" stroke="#fff" strokeOpacity=".6" strokeWidth="2.4" strokeLinecap="round" />
-        <g className="folder-clap">
-          <rect x="23" y="10.5" width="54" height="8" rx="1.5" fill="#fff" />
-          {stripes(10.5)}
-        </g>
-      </g>
-    ),
-  },
-  window: {
+  "first-portfolio": {
     tint: "ink",
     load: (
-      <g transform="rotate(4 50 34)">
-        <rect x="16" y="8" width="68" height="52" rx="6" fill="#fbfaf7" stroke="#000" strokeOpacity=".2" />
-        <path d="M27.3 15v44M38.6 15v44M50 15v44M61.3 15v44M72.6 15v44M16.5 26h67M16.5 37h67" stroke="#dedcd4" strokeWidth=".8" />
-        <path d="M16.5 15.5V14A5.5 5.5 0 0 1 22 8.5h56a5.5 5.5 0 0 1 5.5 5.5v1.5Z" fill="#e8e6df" />
-        <g><circle cx="22.5" cy="12" r="1.7" fill="#ff5f57" /><circle cx="27.7" cy="12" r="1.7" fill="#febc2e" /><circle cx="32.9" cy="12" r="1.7" fill="#28c840" /></g>
-        <text x="50" y="34" textAnchor="middle" fontSize="18" className="font-hero italic" fill="#17191c">portfolio.</text>
-      </g>
+      <>
+        {print("portfolio-timeline", [50, 10, 40, 44], [620, 190, 400], 11)}
+        {print("portfolio-pass", [10, 8, 34, 46], [150, 530, 262], -11)}
+        {print("portfolio-home-dark", [25, 3, 50, 50], [415, 270, 590], -1)}
+      </>
+    ),
+  },
+  "new-portfolio": {
+    tint: "amber",
+    load: (
+      <>
+        {print("lock-screen", [40, 7, 48, 48], [270, 0, 900], 9)}
+        {print("desktop-light", [13, 4, 62, 48], [0, 0, 1160], -5)}
+      </>
     ),
   },
   person: {
@@ -540,7 +556,7 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
     load: (
       <g transform="rotate(-7 50 34)">
         <rect x="26" y="2" width="48" height="58" rx="2.5" fill="#fff" stroke="#000" strokeOpacity=".14" />
-        <image href="/_next/image?url=%2Fmedia%2Fportraits%2Fportrait.webp&w=128&q=75" x="29.5" y="5.5" width="41" height="41" preserveAspectRatio="xMidYMin slice" />
+        <image href={picture("/media/portraits/portrait.webp", 128)} x="29.5" y="5.5" width="41" height="41" preserveAspectRatio="xMidYMin slice" />
       </g>
     ),
   },
@@ -548,10 +564,9 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
     tint: "blue",
     load: (
       <>
-        <rect x="26" y="12" width="40" height="50" rx="5" fill="#3cc173" transform="rotate(-14 46 60)" />
-        <rect x="34" y="12" width="40" height="50" rx="5" fill="#ffb52e" transform="rotate(13 54 60)" />
-        <rect x="30" y="9" width="40" height="52" rx="5" fill="#fff" stroke="#000" strokeOpacity=".12" />
-        <path d="M37 19h18M37 26h26M37 33h22" stroke="#9fb2c9" strokeWidth="3" strokeLinecap="round" />
+        {tileOf("safetrack", 10, 9, 38, -13)}
+        {tileOf("restocksense", 52, 9, 38, 13)}
+        {tileOf("new-portfolio", 30, 1, 41, -1)}
       </>
     ),
   },
@@ -592,8 +607,9 @@ export function FolderIcon({ size = 64, emblem = "", className }: { size?: numbe
   );
 }
 
-/** A project's mark on its own color, used where a website would have its icon. */
+/** A project's own icon, or a drawn mark on its color for one that has no icon file yet. */
 export function EmblemTile({ emblem, color, size = 32, className }: { emblem: string; color: string; size?: number; className?: string }) {
+  if (hasProjectIcon(emblem)) return <ProjectIcon slug={emblem} size={size} className={className} />;
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={className} style={{ flex: "none" }}>
       <rect width="100" height="100" rx="23" fill={color} />
