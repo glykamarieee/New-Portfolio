@@ -8,6 +8,7 @@ import { site } from "@/lib/content";
 import { useCalm, useNow } from "@/lib/hooks";
 import { appPath } from "@/lib/links";
 import { track } from "@/lib/pointer";
+import { useSettings } from "@/lib/store/settings";
 import { useUI } from "@/lib/store/ui";
 import { useWindows, type Win } from "@/lib/store/windows";
 import { AppView, preload } from "../apps";
@@ -52,6 +53,7 @@ export function Phone() {
   const [page, setPage] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const busy = Boolean(active);
+  const front = list.find((w) => w.id === active);
 
   // The phone's back button closes the app in front.
   useEffect(() => {
@@ -77,7 +79,7 @@ export function Phone() {
 
   return (
     <>
-      <StatusBar />
+      <StatusBar dark={Boolean(front && apps[front.app].tone === "dark")} />
       <div inert={busy} className="absolute inset-0 flex flex-col pt-[calc(env(safe-area-inset-top)+44px)]">
         <div
           ref={strip}
@@ -168,13 +170,14 @@ function HomeIcon({ tile, bare }: { tile: Tile; bare?: boolean }) {
   );
 }
 
-function StatusBar() {
+/** `dark`: an app that is always dark is in front. */
+function StatusBar({ dark }: { dark: boolean }) {
   const now = useNow(1000);
   const battery = useBattery();
   const online = useOnline();
   const time = now ? new Date(now).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "") : "";
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[env(safe-area-inset-top)] z-[300] flex h-[44px] items-center justify-between px-[26px] text-[16px] font-semibold text-ink">
+    <div data-theme={dark ? "dark" : undefined} className="pointer-events-none absolute inset-x-0 top-[env(safe-area-inset-top)] z-[300] flex h-[44px] items-center justify-between px-[26px] text-[16px] font-semibold text-ink">
       <span className="tnum">{time}</span>
       <span className="flex items-center gap-[7px]" role="img" aria-label={`${online ? "Online" : "Offline"}. ${battery.label}`}>
         <Glyph name={online ? "wifi" : "wifioff"} size={18} />
@@ -187,6 +190,7 @@ function StatusBar() {
 /** One full-screen app. Swipe the bar at the bottom up to go home. */
 function PhoneApp({ win, active }: { win: Win; active: boolean }) {
   const calm = useCalm();
+  const accent = useSettings((s) => s.accent);
   const def = apps[win.app];
   const { id, app, origin } = win;
   const lift = useMotionValue(0);
@@ -236,7 +240,12 @@ function PhoneApp({ win, active }: { win: Win; active: boolean }) {
       exit={calm ? { opacity: 0 } : { ...small, transition: { duration: 0.24, ease: [0.4, 0, 0.6, 1], opacity: { duration: 0.14, delay: 0.09 } } }}
       transition={calm ? { duration: 0.18 } : { type: "spring", visualDuration: 0.34, bounce: 0.08, opacity: { duration: 0.1 } }}
     >
-      <motion.div className="absolute inset-0 flex flex-col overflow-hidden bg-window pt-[calc(env(safe-area-inset-top)+44px)]" style={{ scale, y, borderRadius: radius, ["--lights" as string]: "16px" }}>
+      <motion.div
+        data-theme={def.tone === "dark" ? "dark" : undefined}
+        data-accent={def.tone === "dark" ? accent : undefined}
+        className={`absolute inset-0 isolate flex flex-col overflow-hidden pt-[calc(env(safe-area-inset-top)+44px)] ${def.tone === "grey" ? "bg-[#ececea] dark:bg-[#17181a]" : def.tone === "dark" ? "bg-[#121315] text-label" : "bg-window"}`}
+        style={{ scale, y, borderRadius: radius, ["--lights" as string]: "16px" }}
+      >
         {def.chrome === "titled" && <div className="grid h-[44px] flex-none place-items-center border-b border-line text-[17px] font-semibold">{win.title || def.name}</div>}
         <div className="relative min-h-0 flex-1">
           <WindowContext.Provider value={info}>
@@ -259,7 +268,7 @@ function PhoneApp({ win, active }: { win: Win; active: boolean }) {
               6,
             )
           }
-          className="grid h-[calc(env(safe-area-inset-bottom)+26px)] flex-none touch-none items-start justify-center bg-window pt-[11px]"
+          className="grid h-[calc(env(safe-area-inset-bottom)+26px)] flex-none touch-none items-start justify-center pt-[11px]"
         >
           <span className="h-[5px] w-[138px] rounded-full bg-label/85" />
         </button>

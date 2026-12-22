@@ -65,7 +65,7 @@ export function SafeZoneFigure() {
         <rect width={W} height={H} fill="var(--window-2)" />
         <rect width={W} height={H} fill="url(#blocks)" />
         <circle cx={CX} cy={CY} r={(RADIUS + slack) * K} fill="none" stroke="var(--accent-text)" strokeOpacity=".7" strokeDasharray="3 5" />
-        <circle cx={CX} cy={CY} r={RADIUS * K} fill="var(--accent-soft)" stroke="var(--accent-text)" strokeWidth="1.500" />
+        <circle cx={CX} cy={CY} r={RADIUS * K} fill="var(--accent-soft)" stroke="var(--accent-text)" strokeWidth="1.5" />
         <path d={`M${CX - 11} ${CY + 1}l11-10 11 10v11h-7v-7h-8v7h-7z`} fill="var(--accent-text)" />
         <circle cx={CX + x * K} cy={CY + y * K} r={Math.max(9, accuracy * K)} fill="var(--label)" fillOpacity=".05" stroke="var(--label)" strokeOpacity=".18" />
         <g
@@ -90,9 +90,9 @@ export function SafeZoneFigure() {
           className="cursor-grab active:cursor-grabbing"
         >
           <circle cx={CX + x * K} cy={CY + y * K} r="24" fill="transparent" />
-          <circle cx={CX + x * K} cy={CY + y * K} r="11" fill={inside ? "#1c7d3a" : "#c02525"} stroke="#fff" strokeWidth="2.500" />
-          <circle cx={CX + x * K} cy={CY + y * K - 2.6} r="2.800" fill="#fff" />
-          <path d={`M${CX + x * K - 5} ${CY + y * K + 5.4}a5 4.600 0 0 1 10 0z`} fill="#fff" />
+          <circle cx={CX + x * K} cy={CY + y * K} r="11" fill={inside ? "#1c7d3a" : "#c02525"} stroke="#fff" strokeWidth="2.5" />
+          <circle cx={CX + x * K} cy={CY + y * K - 2.6} r="2.8" fill="#fff" />
+          <path d={`M${CX + x * K - 5} ${CY + y * K + 5.4}a5 4.6 0 0 1 10 0z`} fill="#fff" />
         </g>
         <text x={CX} y={CY + RADIUS * K + 16} textAnchor="middle" fontSize="11" fill="var(--label-2)">
           Home, {RADIUS} m

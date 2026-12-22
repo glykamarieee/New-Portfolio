@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef } from "react";
+import { deleteNote } from "@/lib/actions";
 import { useCalm, useViewport } from "@/lib/hooks";
 import { track } from "@/lib/pointer";
 import { play } from "@/lib/sound";
@@ -48,7 +49,6 @@ function Sticky({ note }: { note: Note }) {
   const { w: vw, h: vh } = useViewport();
   const dock = useWindows((s) => s.dockSpace);
   const update = useDesktop((s) => s.updateNote);
-  const remove = useDesktop((s) => s.removeNote);
   const ref = useRef<HTMLDivElement>(null);
   const x = Math.min(Math.max(0, note.x), vw - WIDTH);
   const y = Math.min(Math.max(MENU_BAR, note.y), vh - dock - 60);
@@ -73,7 +73,7 @@ function Sticky({ note }: { note: Note }) {
             "divider",
             ...NOTE_COLORS.map((color) => ({ label: color[0].toUpperCase() + color.slice(1), checked: color === note.color, run: () => update(note.id, { color }) })),
             "divider",
-            { label: "Delete Note", run: () => remove(note.id) },
+            { label: "Delete Note", run: () => deleteNote(note) },
           ],
         });
       }}
@@ -96,7 +96,7 @@ function Sticky({ note }: { note: Note }) {
         <button
           type="button"
           aria-label={`Close ${note.title}`}
-          onClick={() => remove(note.id)}
+          onClick={() => deleteNote(note)}
           className="relative grid size-[13px] place-items-center rounded-[3px] opacity-0 before:absolute before:-inset-[6px] hover:bg-black/10 focus-visible:opacity-100 group-focus-within/note:opacity-100 group-hover/note:opacity-100 pointer-coarse:opacity-100"
         >
           <Glyph name="close" size={10} />
@@ -127,7 +127,7 @@ export function Lines({ note }: { note: Note }) {
   return (
     <ul ref={list}>
       {note.items.map((item, i) => (
-        <li key={i} className="flex items-start gap-[7px] py-[2.500px]">
+        <li key={i} className="flex items-start gap-[7px] py-[3px] touch:py-[5px]">
           <button
             type="button"
             role="checkbox"
@@ -137,7 +137,7 @@ export function Lines({ note }: { note: Note }) {
               change(note.items.map((each, n) => (n === i ? { ...each, done: !each.done } : each)));
               play("tick");
             }}
-            className="relative mt-[2.500px] grid size-[13px] flex-none place-items-center rounded-[3.500px] border-[1.300px] border-current before:absolute before:-inset-[5px]"
+            className="relative mt-[2.5px] grid size-[13px] flex-none place-items-center rounded-[3.5px] border-[1.3px] border-current before:absolute before:-inset-[5px]"
             style={{ color: item.done ? soft : undefined }}
           >
             {item.done && <Glyph name="check" size={11} />}

@@ -3,7 +3,7 @@
 import { apps, type AppId } from "./apps";
 import type { Params } from "./links";
 import { play } from "./sound";
-import { useDesktop } from "./store/desktop";
+import { useDesktop, type Note } from "./store/desktop";
 import { useUI } from "./store/ui";
 import { useWindows } from "./store/windows";
 import type { Rect } from "./windows/geometry";
@@ -65,6 +65,28 @@ export function closeWindow(id: string) {
 
 export function closeAll() {
   for (const win of useWindows.getState().list) useWindows.getState().close(win.id);
+}
+
+/** Deletes a sticky note, with a way back. */
+export function deleteNote(note: Note) {
+  const { notes, removeNote } = useDesktop.getState();
+  const at = notes.findIndex((n) => n.id === note.id);
+  removeNote(note.id);
+  useUI.getState().notify({
+    id: "note",
+    title: "Note deleted",
+    body: note.title,
+    brief: true,
+    actions: [
+      {
+        label: "Undo",
+        run: () => {
+          useDesktop.setState((s) => ({ notes: [...s.notes.slice(0, at), note, ...s.notes.slice(at)] }));
+          useUI.getState().dismiss("note");
+        },
+      },
+    ],
+  });
 }
 
 export async function copyText(text: string): Promise<boolean> {

@@ -2,7 +2,8 @@ import type { Skill } from "./types";
 
 // `level` is optional: 1 learning, 2 basic, 3 comfortable, 4 confident,
 // 5 expert, 0 not set. `projects` holds slugs from projects.ts.
-// `file.snippet` is a plain text file in /content/snippets.
+// `file.snippet` is a plain text file in /content/snippets. Only paste code you
+// wrote yourself, and say where it comes from in `source`.
 
 const SAFETRACK = "https://github.com/glykamarieee/SafeTrack/blob/HEAD";
 const WATCH = "https://github.com/glykamarieee/SafeTrack-Wear-Os/blob/HEAD";
@@ -22,8 +23,8 @@ export const skills: Skill[] = [
       folder: "frontend",
       name: "react.tsx",
       language: "tsx",
-      snippet: "magnetic.txt",
-      source: { label: "First Portfolio, components/ui/Magnetic.tsx", url: `${FIRST}/components/ui/Magnetic.tsx` },
+      snippet: "use-in-view.txt",
+      source: { label: "First Portfolio, lib/hooks/useInView.ts", url: `${FIRST}/lib/hooks/useInView.ts` },
     },
   },
   {
@@ -60,7 +61,13 @@ export const skills: Skill[] = [
     level: 4,
     projects: ["first-portfolio", "new-portfolio"],
     usedFor: "Styling from one set of design tokens, in light and dark.",
-    file: { folder: "frontend", name: "tailwind.css", language: "css" },
+    file: {
+      folder: "frontend",
+      name: "tailwind.css",
+      language: "css",
+      snippet: "tokens.txt",
+      source: { label: "First Portfolio, styles/tokens.css", url: `${FIRST}/styles/tokens.css` },
+    },
   },
   {
     name: "React Native",
@@ -68,22 +75,28 @@ export const skills: Skill[] = [
     level: 0,
     projects: ["safetrack"],
     usedFor: "One codebase for the guardian, child and administrator sides of a phone app.",
-    file: { folder: "frontend", name: "react-native.tsx", language: "tsx" },
+    file: {
+      folder: "frontend",
+      name: "react-native.tsx",
+      language: "tsx",
+      snippet: "hold-ring.txt",
+      source: { label: "SafeTrack, components/ui/HoldRing.tsx", url: `${SAFETRACK}/components/ui/HoldRing.tsx` },
+    },
   },
   {
     name: "Kotlin and Compose",
     category: "Frontend",
     level: 0,
     projects: ["safetrack-watch"],
-    usedFor: "A Wear OS app with sensors, background work and offline retries.",
+    usedFor: "The watch half of SafeTrack: live location, the SOS button and work that carries on in the background.",
     file: {
       folder: "frontend",
       name: "kotlin.kt",
       language: "kotlin",
-      snippet: "shake-detector.txt",
+      snippet: "travel-mode.txt",
       source: {
-        label: "SafeTrack Watch, services/sensors/ShakeDetector.kt",
-        url: `${WATCH}/app/src/main/java/com/safetrack/watch/services/sensors/ShakeDetector.kt`,
+        label: "SafeTrack Watch, services/location/TravelMode.kt",
+        url: `${WATCH}/app/src/main/java/com/safetrack/watch/services/location/TravelMode.kt`,
       },
     },
   },
@@ -93,7 +106,13 @@ export const skills: Skill[] = [
     level: 4,
     projects: ["restocksense"],
     usedFor: "Small tools and dashboards that do not need a framework.",
-    file: { folder: "frontend", name: "javascript.js", language: "js" },
+    file: {
+      folder: "frontend",
+      name: "javascript.js",
+      language: "js",
+      snippet: "roll-number.txt",
+      source: { label: "RestockSense, web/app.js", url: `${RESTOCK}/web/app.js` },
+    },
   },
   {
     name: "HTML & CSS",
@@ -101,14 +120,27 @@ export const skills: Skill[] = [
     level: 4,
     projects: ["restocksense"],
     usedFor: "Structure that works before any script loads.",
-    file: { folder: "frontend", name: "html.html", language: "html" },
+    file: {
+      folder: "frontend",
+      name: "html.html",
+      language: "html",
+      snippet: "filters.txt",
+      source: { label: "RestockSense, web/index.html", url: `${RESTOCK}/web/index.html` },
+    },
   },
   {
     name: "GSAP",
     category: "Frontend",
     level: 0,
     projects: ["first-portfolio"],
-    usedFor: "Scroll-driven scenes.",
+    usedFor: "Scroll-driven scenes, and small reactions to the cursor.",
+    file: {
+      folder: "frontend",
+      name: "gsap.ts",
+      language: "ts",
+      snippet: "magnetic.txt",
+      source: { label: "First Portfolio, components/ui/Magnetic.tsx", url: `${FIRST}/components/ui/Magnetic.tsx` },
+    },
   },
 
   // Backend
@@ -116,7 +148,7 @@ export const skills: Skill[] = [
     name: "Supabase and PostgreSQL",
     category: "Backend",
     level: 0,
-    projects: ["safetrack", "safetrack-watch", "restocksense"],
+    projects: ["safetrack", "safetrack-watch"],
     usedFor: "Accounts, live updates and rules that run inside the database.",
     file: {
       folder: "backend",
@@ -127,20 +159,6 @@ export const skills: Skill[] = [
         label: "SafeTrack, supabase/migrations/20261128_safe_zone_accuracy_aware.sql",
         url: `${SAFETRACK}/supabase/migrations/20261128_safe_zone_accuracy_aware.sql`,
       },
-    },
-  },
-  {
-    name: "Node.js",
-    category: "Backend",
-    level: 0,
-    projects: ["restocksense"],
-    usedFor: "A small web service that takes sensor readings and serves the dashboard.",
-    file: {
-      folder: "backend",
-      name: "nodejs.js",
-      language: "js",
-      snippet: "fill-level.txt",
-      source: { label: "RestockSense, server.js", url: `${RESTOCK}/server.js` },
     },
   },
   {
@@ -234,7 +252,7 @@ export const skills: Skill[] = [
     category: "AI",
     level: 0,
     projects: ["new-portfolio"],
-    usedFor: "The assistant in Messages. It answers from the files in this portfolio and nothing else.",
+    usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
     file: {
       folder: "ai",
       name: "gemini.ts",

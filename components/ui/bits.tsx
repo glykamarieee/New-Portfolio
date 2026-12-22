@@ -38,7 +38,7 @@ export function ToolButton({
       aria-label={label}
       title={label}
       aria-pressed={active}
-      className={`grid h-[28px] min-w-[30px] place-items-center rounded-[6px] px-1.5 text-label-2 transition-colors duration-150 hover:bg-fill hover:text-label active:bg-fill-2 disabled:opacity-40 disabled:hover:bg-transparent aria-pressed:bg-fill-2 aria-pressed:text-label [[data-shell=phone]_&]:h-[40px] [[data-shell=phone]_&]:min-w-[40px] [[data-shell=tablet]_&]:h-[40px] [[data-shell=tablet]_&]:min-w-[40px] ${className}`}
+      className={`grid h-[28px] min-w-[30px] place-items-center rounded-[6px] px-1.5 text-label-2 transition-colors duration-150 hover:bg-fill hover:text-label active:bg-fill-2 disabled:opacity-40 disabled:hover:bg-transparent aria-pressed:bg-fill-2 aria-pressed:text-label phone:h-[40px] phone:min-w-[40px] tablet:h-[40px] tablet:min-w-[40px] ${className}`}
       {...rest}
     >
       <Glyph name={glyph} size={size} />
@@ -55,7 +55,7 @@ const looks: Record<ButtonLook, string> = {
 };
 
 const shape =
-  "inline-flex min-h-[28px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 py-1 text-sm font-medium transition-[filter,background-color] duration-150 disabled:opacity-45 [[data-shell=phone]_&]:min-h-[44px] [[data-shell=phone]_&]:rounded-[10px] [[data-shell=phone]_&]:px-4 [[data-shell=tablet]_&]:min-h-[44px] [[data-shell=tablet]_&]:px-4";
+  "inline-flex min-h-[28px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-3 py-1 text-sm font-medium transition-[filter,background-color] duration-150 disabled:opacity-45 phone:min-h-[44px] phone:rounded-[10px] phone:px-4 tablet:min-h-[44px] tablet:px-4";
 
 export function Button({
   look = "plain",
@@ -147,10 +147,10 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="relative h-[22px] w-[38px] flex-none rounded-full bg-fill-2 transition-colors duration-200 aria-checked:bg-accent [[data-shell=phone]_&]:h-[31px] [[data-shell=phone]_&]:w-[51px]"
+      className="relative h-[22px] w-[38px] flex-none rounded-full bg-fill-2 transition-colors duration-200 aria-checked:bg-accent phone:h-[31px] phone:w-[51px]"
     >
       <span
-        className={`absolute left-[2px] top-[2px] aspect-square h-[calc(100%-4px)] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/.3)] transition-transform duration-200 ease-out-soft ${checked ? "translate-x-[16px] [[data-shell=phone]_&]:translate-x-[20px]" : ""}`}
+        className={`absolute left-[2px] top-[2px] aspect-square h-[calc(100%-4px)] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/.3)] transition-transform duration-200 ease-out-soft ${checked ? "translate-x-[16px] phone:translate-x-[20px]" : ""}`}
       />
     </button>
   );
@@ -204,7 +204,7 @@ export function SearchField({
   autoFocus?: boolean;
 }) {
   return (
-    <label className={`flex h-[28px] items-center gap-1.5 rounded-[6px] bg-fill px-2 text-label-2 focus-within:ring-2 focus-within:ring-accent-text [[data-shell=phone]_&]:h-[38px] [[data-shell=phone]_&]:rounded-[10px] ${className}`}>
+    <label className={`flex h-[28px] items-center gap-1.5 rounded-[6px] bg-fill px-2 text-label-2 focus-within:ring-2 focus-within:ring-accent-text phone:h-[38px] phone:rounded-[10px] ${className}`}>
       <Glyph name="search" size={14} />
       <input
         value={value}

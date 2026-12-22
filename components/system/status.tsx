@@ -69,9 +69,9 @@ export function BatteryGlyph({ level, charging }: { level: number | null; chargi
   return (
     <svg width="26" height="13" viewBox="0 0 26 13" aria-hidden="true" focusable="false">
       <rect x="0.5" y="0.5" width="22" height="12" rx="3.6" fill="none" stroke="currentColor" opacity="0.42" />
-      <path d="M24 4.300v4.400c.9-.3 1.500-1.200 1.500-2.200S24.900 4.600 24 4.300Z" fill="currentColor" opacity="0.5" />
-      <rect x="2" y="2" width={Math.max(2.5, 19 * fill)} height="9" rx="2.200" fill={fill <= 0.2 && !charging ? "#e0362c" : "currentColor"} />
-      {charging && <path d="M12.600 1.600 8.700 7.100h2.700l-.6 4.300 4-5.700h-2.700l.5-4.100Z" fill="var(--paper)" stroke="var(--paper)" strokeWidth="0.6" strokeLinejoin="round" />}
+      <path d="M24 4.3v4.4c.9-.3 1.5-1.2 1.5-2.2S24.9 4.6 24 4.3Z" fill="currentColor" opacity="0.5" />
+      <rect x="2" y="2" width={Math.max(2.5, 19 * fill)} height="9" rx="2.2" fill={fill <= 0.2 && !charging ? "#e0362c" : "currentColor"} />
+      {charging && <path d="M12.6 1.6 8.7 7.1h2.7l-.6 4.3 4-5.7h-2.7l.5-4.1Z" fill="var(--paper)" stroke="var(--paper)" strokeWidth="0.6" strokeLinejoin="round" />}
     </svg>
   );
 }

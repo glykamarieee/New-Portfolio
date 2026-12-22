@@ -1,0 +1,16 @@
+useEffect(() => {
+  progress.stopAnimation();
+  if (!running) {
+    progress.setValue(0);
+    return;
+  }
+  if (reduceMotion) {
+    progress.setValue(1);
+    return;
+  }
+  progress.setValue(0);
+  // strokeDashoffset is an SVG prop, so this runs on the JS driver.
+  const animation = Animated.timing(progress, { toValue: 1, duration: durationMs, easing: Easing.linear, useNativeDriver: false });
+  animation.start();
+  return () => animation.stop();
+}, [running, durationMs, reduceMotion, progress]);

@@ -119,7 +119,7 @@ export default function Preview() {
         {site.hasResume && !failed && (
           <>
             <ToolButton glyph="zoomout" label="Zoom out" disabled={scale <= STEPS[0]} onClick={() => step(-1)} />
-            <button type="button" onClick={() => setZoom(null)} title="Fit to width" aria-label={`Zoom ${Math.round(scale * 100)} percent. Fit to width.`} className="tnum min-h-[28px] min-w-[46px] rounded-[6px] text-label-2 hover:bg-fill [[data-shell=phone]_&]:hidden">
+            <button type="button" onClick={() => setZoom(null)} title="Fit to width" aria-label={`Zoom ${Math.round(scale * 100)} percent. Fit to width.`} className="tnum min-h-[28px] min-w-[46px] rounded-[6px] text-label-2 hover:bg-fill phone:hidden">
               {Math.round(scale * 100)}%
             </button>
             <ToolButton glyph="zoomin" label="Zoom in" disabled={scale >= STEPS[STEPS.length - 1]} onClick={() => step(1)} />
@@ -171,7 +171,7 @@ export default function Preview() {
               </LinkButton>
             </div>
           ) : (
-            <div className="mx-auto w-fit space-y-5 px-2 py-5 [[data-shell=phone]_&]:py-3">
+            <div className="mx-auto w-fit space-y-5 px-2 py-5 phone:py-3">
               {pages.length ? pages.map((page) => <Sheet key={page.pageNumber} page={page} scale={scale} />) : <div aria-busy="true" className="bg-white shadow-control" style={{ width: natural * scale, height: natural * scale * 1.414 }} />}
             </div>
           )}

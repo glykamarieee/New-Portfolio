@@ -1,0 +1,15 @@
+function stepTweens() {
+  tweenFrame = null;
+  tweening.forEach(el => {
+    const diff = el._target - el._cur;
+    const snap = Math.pow(10, -el._dec) / 2;
+    if (Math.abs(diff) <= snap) {
+      el._cur = el._target;
+      tweening.delete(el);
+    } else {
+      el._cur += diff * 0.45;
+    }
+    el.textContent = el._cur.toFixed(el._dec) + el._suffix;
+  });
+  if (tweening.size) tweenFrame = requestAnimationFrame(stepTweens);
+}

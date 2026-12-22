@@ -173,7 +173,7 @@ export default function Finder() {
           <ColumnView path={path} chosen={chosen} setChosen={setChosen} go={go} context={context} touch={touch} />
         )}
 
-        <div className="flex h-[27px] flex-none items-center justify-between gap-3 border-t border-line px-3 text-xs text-label-2 [[data-shell=phone]_&]:h-[36px]">
+        <div className="flex h-[27px] flex-none items-center justify-between gap-3 border-t border-line px-3 text-xs text-label-2 phone:h-[36px]">
           <ol className="flex min-w-0 items-center gap-1 overflow-hidden" aria-label="Path">
             {trail(path).map((node, i, all) => (
               <li key={node.path} className="flex min-w-0 items-center gap-1">
@@ -261,7 +261,7 @@ function ListView({ items, chosen, handlers, phone }: { items: FileNode[]; chose
             return (
               <tr key={node.path} onContextMenu={handlers(node).onContextMenu} className={on ? "bg-accent text-white" : phone ? "border-b border-line" : i % 2 ? "bg-fill/50" : ""}>
                 <td className="p-0" colSpan={phone ? 3 : 1}>
-                  <button type="button" {...handlers(node)} className={`flex w-full items-center gap-2 px-3 text-left outline-offset-[-2px] ${phone ? "min-h-[56px] gap-3 px-4" : "min-h-[26px] [[data-shell=tablet]_&]:min-h-[44px]"}`}>
+                  <button type="button" {...handlers(node)} className={`flex w-full items-center gap-2 px-3 text-left outline-offset-[-2px] ${phone ? "min-h-[56px] gap-3 px-4" : "min-h-[26px] tablet:min-h-[44px]"}`}>
                     <span className={`grid flex-none place-items-center ${phone ? "size-[36px]" : "size-[18px]"}`}>
                       <FileArtwork art={node.art} size={phone ? 34 : 18} />
                     </span>
@@ -333,7 +333,7 @@ function ColumnView({
                   }}
                   onDoubleClick={(e) => openNode(node, e.currentTarget)}
                   onContextMenu={context(node)}
-                  className={`flex min-h-[25px] w-full items-center gap-2 rounded-[5px] px-1.5 text-left [[data-shell=tablet]_&]:min-h-[44px] ${on ? (inTrail ? "bg-fill-2" : "bg-accent text-white") : ""}`}
+                  className={`flex min-h-[25px] w-full items-center gap-2 rounded-[5px] px-1.5 text-left tablet:min-h-[44px] ${on ? (inTrail ? "bg-fill-2" : "bg-accent text-white") : ""}`}
                 >
                   <span className="grid size-[18px] flex-none place-items-center">
                     <FileArtwork art={node.art} size={18} />

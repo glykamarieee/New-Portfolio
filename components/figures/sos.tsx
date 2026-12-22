@@ -144,7 +144,7 @@ export function SosFigure() {
           <>
             <circle cx="190" cy="128" r="24" fill="none" stroke="#fff" strokeOpacity=".2" strokeWidth="4" />
             <path d="M190 104a24 24 0 0 1 24 24" fill="none" stroke={signal ? "#6bd18b" : "#ffbe5c"} strokeWidth="4" strokeLinecap="round">
-              <animateTransform attributeName="transform" type="rotate" from="0 190 128" to="360 190 128" dur="1.100s" repeatCount="indefinite" />
+              <animateTransform attributeName="transform" type="rotate" from="0 190 128" to="360 190 128" dur="1.1s" repeatCount="indefinite" />
             </path>
             <text x="190" y="184" textAnchor="middle" fontSize="16" fontWeight="600" fill="#fff">
               {signal ? "Sending" : "Saved, retrying"}

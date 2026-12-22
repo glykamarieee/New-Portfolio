@@ -23,7 +23,6 @@ export default function Safari() {
   const project = projectBySlug(slug);
   const [closed, setClosed] = useState<string[]>([]);
   const [zoomed, setZoomed] = useState<number | null>(null);
-  const opener = useRef<HTMLElement | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const phone = shell === "phone";
   const tabs = site.projects.filter((p) => p.slug === slug || !closed.includes(p.slug));
@@ -82,7 +81,7 @@ export default function Safari() {
     <div className="relative flex h-full flex-col bg-window-2">
       {!phone && bar}
       {!phone && (
-        <div role="tablist" aria-label="Case studies" className="no-bar flex h-[34px] flex-none items-stretch overflow-x-auto border-y border-line text-xs [[data-shell=tablet]_&]:h-[44px]">
+        <div role="tablist" aria-label="Case studies" className="no-bar flex h-[34px] flex-none items-stretch overflow-x-auto border-y border-line text-xs tablet:h-[44px]">
           <Tab active={!slug} onOpen={() => go("")} label={START} icon={<Glyph name="star" size={13} />} compact={compact} small />
           {tabs.map((p) => (
             <Tab
@@ -98,28 +97,10 @@ export default function Safari() {
         </div>
       )}
       <div ref={page} role={phone ? undefined : "tabpanel"} aria-label={project?.title ?? START} tabIndex={-1} className="scroll selectable min-h-0 flex-1 bg-window outline-none">
-        {project ? <CaseStudy
-            key={project.slug}
-            project={project}
-            go={go}
-            zoom={(at, from) => {
-              opener.current = from;
-              setZoomed(at);
-            }}
-          /> : slug ? <Missing go={go} /> : <StartPage go={go} />}
+        {project ? <CaseStudy key={project.slug} project={project} go={go} zoom={setZoomed} /> : slug ? <Missing go={go} /> : <StartPage go={go} />}
       </div>
       {phone && bar}
-      {project && (
-        <Lightbox
-          pictures={project.images}
-          at={zoomed}
-          group={project.slug}
-          onChange={(to) => {
-            setZoomed(to);
-            if (to === null) opener.current?.focus({ preventScroll: true });
-          }}
-        />
-      )}
+      {project && <Lightbox pictures={project.images} at={zoomed} group={project.slug} onChange={setZoomed} />}
     </div>
   );
 }
@@ -156,7 +137,7 @@ function Tab({
     if (active) ref.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [active]);
   return (
-    <div ref={ref} className={`group relative flex min-w-0 border-r border-line last:border-r-0 ${compact ? "flex-none" : small ? "flex-1 [[data-shell=tablet]_&]:flex-none [[data-shell=tablet]_&]:px-2" : "flex-1"} ${active ? "bg-window" : "hover:bg-fill"}`}>
+    <div ref={ref} className={`group relative flex min-w-0 border-r border-line last:border-r-0 ${compact ? "flex-none" : small ? "flex-1 tablet:flex-none tablet:px-2" : "flex-1"} ${active ? "bg-window" : "hover:bg-fill"}`}>
       <button
         type="button"
         role="tab"
@@ -174,10 +155,10 @@ function Tab({
             to.click();
           }
         }}
-        className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 px-6 outline-offset-[-3px] [[data-shell=tablet]_&]:px-2 ${active ? "font-medium" : "text-label-2"}`}
+        className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 px-6 outline-offset-[-3px] tablet:px-2 ${active ? "font-medium" : "text-label-2"}`}
       >
         {icon}
-        <span className={`truncate ${small ? "[[data-shell=tablet]_&]:sr-only" : ""}`}>{label}</span>
+        <span className={`truncate ${small ? "tablet:sr-only" : ""}`}>{label}</span>
       </button>
       {onClose && (
         <button
@@ -186,7 +167,7 @@ function Tab({
           aria-hidden="true"
           title={`Close ${label}`}
           onClick={onClose}
-          className="absolute left-[5px] top-1/2 grid size-[16px] -translate-y-1/2 place-items-center rounded-[4px] text-label-2 opacity-0 hover:bg-fill-2 group-focus-within:opacity-100 group-hover:opacity-100 [[data-shell=tablet]_&]:hidden"
+          className="absolute left-[5px] top-1/2 grid size-[16px] -translate-y-1/2 place-items-center rounded-[4px] text-label-2 opacity-0 hover:bg-fill-2 group-focus-within:opacity-100 group-hover:opacity-100 tablet:hidden"
         >
           <Glyph name="close" size={9} />
         </button>
@@ -215,7 +196,7 @@ function AddressField({ address, title, up, go }: { address: string; title: stri
 
   return (
     <div className="relative w-full max-w-[460px]">
-      <label className="flex h-[30px] items-center gap-1.5 rounded-[7px] bg-fill px-2.5 focus-within:bg-window focus-within:ring-2 focus-within:ring-accent-text [[data-shell=phone]_&]:h-[42px] [[data-shell=tablet]_&]:h-[40px]">
+      <label className="flex h-[30px] items-center gap-1.5 rounded-[7px] bg-fill px-2.5 focus-within:bg-window focus-within:ring-2 focus-within:ring-accent-text phone:h-[42px] tablet:h-[40px]">
         <Glyph name={editing ? "search" : "lock"} size={12} className="text-label-2" />
         <input
           ref={input}
@@ -264,7 +245,7 @@ function AddressField({ address, title, up, go }: { address: string; title: stri
                 finish(p.slug);
               }}
               onPointerEnter={() => setCursor(i)}
-              className="flex min-h-[36px] items-center gap-2.5 rounded-[6px] px-2 aria-selected:bg-accent aria-selected:text-white [[data-shell=phone]_&]:min-h-[50px]"
+              className="flex min-h-[36px] items-center gap-2.5 rounded-[6px] px-2 aria-selected:bg-accent aria-selected:text-white phone:min-h-[50px]"
             >
               <EmblemTile emblem={p.emblem} color={p.color.base} size={20} />
               <span className="min-w-0 flex-1 truncate">
@@ -288,7 +269,7 @@ function StartPage({ go }: { go: (slug: string) => void }) {
   const github = site.profile.socials.find((s) => s.label === "GitHub");
   if (!lead) return <p className="p-8"><Todo file={FILE}>Add a project</Todo></p>;
   return (
-    <div ref={box} className="mx-auto max-w-[940px] px-6 pb-10 pt-8 [[data-shell=phone]_&]:px-4 [[data-shell=phone]_&]:pt-4">
+    <div ref={box} className="mx-auto max-w-[940px] px-6 pb-10 pt-8 phone:px-4 phone:pt-4">
       <h2 className="text-2xl font-semibold tracking-[-0.015em]">Favorites</h2>
       <div className={`mt-4 grid gap-6 ${w > 680 ? "grid-cols-[1.08fr_1fr]" : ""}`}>
         <button
@@ -345,7 +326,7 @@ function Missing({ go }: { go: (slug: string) => void }) {
 
 /* ------------------------------------------------------------- case study */
 
-function CaseStudy({ project: p, go, zoom }: { project: Project; go: (slug: string) => void; zoom: (at: number, from: HTMLElement) => void }) {
+function CaseStudy({ project: p, go, zoom }: { project: Project; go: (slug: string) => void; zoom: (at: number) => void }) {
   const box = useRef<HTMLElement>(null);
   const { w } = useSize(box);
   const wide = w >= 700;
@@ -361,12 +342,12 @@ function CaseStudy({ project: p, go, zoom }: { project: Project; go: (slug: stri
   ) : leadImage ? (
     <figure>
       <div className="rounded-[10px] shadow-[0_20px_44px_-20px_rgb(0_0_0/.7)]">
-        <Thumb picture={leadImage} group={p.slug} onOpen={(from) => zoom(0, from)} sizes="(min-width: 780px) 520px, 92vw" rounded={10} />
+        <Thumb picture={leadImage} group={p.slug} onOpen={() => zoom(0)} sizes="(min-width: 780px) 520px, 92vw" rounded={10} />
       </div>
     </figure>
   ) : null;
 
-  const pad = wide ? "px-10" : "px-6 [[data-shell=phone]_&]:px-5";
+  const pad = wide ? "px-10" : "px-6 phone:px-5";
 
   return (
     <article ref={box}>
@@ -448,7 +429,7 @@ function CaseStudy({ project: p, go, zoom }: { project: Project; go: (slug: stri
             <div className={`mt-5 ${wide ? "flex items-start gap-6" : "space-y-7"}`}>
               {gallery.map((image) => (
                 <figure key={image.src} style={wide ? { flex: `${image.width / image.height} 1 0` } : { maxWidth: image.height > image.width ? 260 : undefined }}>
-                  <Thumb picture={image} group={p.slug} onOpen={(from) => zoom(p.images.indexOf(image), from)} sizes="(min-width: 780px) 560px, 92vw" className="shadow-[0_0_0_1px_var(--hairline)] [border-radius:8px]" />
+                  <Thumb picture={image} group={p.slug} onOpen={() => zoom(p.images.indexOf(image))} sizes="(min-width: 780px) 560px, 92vw" className="shadow-[0_0_0_1px_var(--hairline)] [border-radius:8px]" />
                   <figcaption className="mt-2 text-label-2">{image.caption}</figcaption>
                 </figure>
               ))}
@@ -489,7 +470,7 @@ function HeaderLink({ href, color, quiet, children }: { href: string; color: str
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] px-3.5 text-sm font-semibold outline-white [[data-shell=phone]_&]:min-h-[46px] [[data-shell=tablet]_&]:min-h-[44px] ${quiet ? "text-white ring-1 ring-white/50 hover:bg-white/12" : "bg-white hover:bg-white/90"}`}
+      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] px-3.5 text-sm font-semibold outline-white phone:min-h-[46px] tablet:min-h-[44px] ${quiet ? "text-white ring-1 ring-white/50 hover:bg-white/12" : "bg-white hover:bg-white/90"}`}
       style={quiet ? undefined : { color }}
     >
       {children}

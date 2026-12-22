@@ -1,10 +1,10 @@
 import { appPath, type Params } from "./links";
 import { launchable, type AppId } from "./apps";
-import { site } from "./content";
+import { codeFile, site } from "./content";
 
 export interface Entry {
   id: string;
-  group: "Apps" | "Projects" | "Skills" | "Certificates" | "Documents";
+  group: "Apps" | "Projects" | "Services" | "Skills" | "Certificates" | "Documents";
   title: string;
   detail: string;
   app: AppId;
@@ -37,9 +37,18 @@ export const catalog: Entry[] = [
     group: "Skills",
     title: s.name,
     detail: s.usedFor || s.category,
-    app: s.file ? "vscode" : "activity",
-    params: { item: s.file ? `${s.file.folder}/${s.file.name}` : s.name },
+    app: codeFile(s) ? "vscode" : "activity",
+    params: { item: codeFile(s)?.path ?? s.name },
     words: s.category,
+  })),
+  ...site.services.map<Entry>((s) => ({
+    id: `service:${s.id}`,
+    group: "Services",
+    title: s.name,
+    detail: s.subtitle,
+    app: "appstore",
+    params: { item: s.id },
+    words: `${s.category} hire service`,
   })),
   ...site.certificates.map<Entry>((c) => ({
     id: `cert:${c.id}`,
@@ -67,7 +76,7 @@ function score(entry: Entry, terms: string[]): number {
     else if (rest.includes(term)) total += 8;
     else return 0;
   }
-  const bonus = { Projects: 8, Documents: 7, Apps: 6, Certificates: 2, Skills: 0 }[entry.group];
+  const bonus = { Projects: 8, Documents: 7, Apps: 6, Services: 3, Certificates: 2, Skills: 0 }[entry.group];
   return total / terms.length + bonus - title.length * 0.05;
 }
 

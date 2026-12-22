@@ -47,7 +47,7 @@ export default function Contacts() {
 
       <div className={`selectable min-w-0 flex-1 ${wide ? "scroll" : ""}`}>
         <div data-drag className={wide ? "h-[34px]" : "hidden"} />
-        <div className="px-6 pb-6 pt-1 [[data-shell=phone]_&]:px-5 [[data-shell=phone]_&]:pt-5">
+        <div className="px-6 pb-6 pt-1 phone:px-5 phone:pt-5">
           <h2 className="text-2xl font-semibold leading-tight tracking-[-0.015em]">{profile.name}</h2>
           <p className="text-base text-label-2">{profile.role}</p>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -61,7 +61,7 @@ export default function Contacts() {
 
           <dl className="mt-5 border-t border-line">
             <Row label="Email">
-              <a href={`mailto:${profile.email}`} className="inline-flex min-h-[28px] min-w-0 items-center break-all text-accent-text hover:underline [[data-shell=phone]_&]:min-h-[44px]">
+              <a href={`mailto:${profile.email}`} className="inline-flex min-h-[28px] min-w-0 items-center break-all text-accent-text hover:underline phone:min-h-[44px]">
                 {profile.email}
               </a>
               <CopyIcon text={profile.email} label="Copy email address" />
@@ -69,7 +69,7 @@ export default function Contacts() {
             {profile.socials.map((s) => (
               <Row key={s.label} label={s.label}>
                 {s.url ? (
-                  <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[28px] items-center gap-1.5 text-accent-text hover:underline [[data-shell=phone]_&]:min-h-[44px]">
+                  <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[28px] items-center gap-1.5 text-accent-text hover:underline phone:min-h-[44px]">
                     {s.handle || s.url.replace(/^https?:\/\/(www\.)?/, "")}
                     <Glyph name="external" size={12} />
                     <span className="sr-only">(opens in a new tab)</span>
@@ -104,7 +104,7 @@ export default function Contacts() {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-[40px] grid-cols-[104px_1fr] items-center gap-2 border-b border-line py-1 [[data-shell=phone]_&]:min-h-[52px]">
+    <div className="grid min-h-[40px] grid-cols-[104px_1fr] items-center gap-2 border-b border-line py-1 phone:min-h-[52px]">
       <dt className="text-label-2">{label}</dt>
       <dd className="flex min-w-0 flex-wrap items-center justify-between gap-x-2">{children}</dd>
     </div>

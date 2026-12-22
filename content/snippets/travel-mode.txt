@@ -1,0 +1,15 @@
+fun fromSpeed(speedMps: Float?, accuracyMeters: Float?): Estimate {
+    if (speedMps == null || speedMps.isNaN() || speedMps < 0f) return Estimate(UNKNOWN, 0f)
+    val quality = when {
+        accuracyMeters == null -> 0.8f
+        accuracyMeters <= 20f -> 1f
+        accuracyMeters <= 50f -> 0.7f
+        else -> 0.4f
+    }
+    return when {
+        speedMps < STILL_BELOW_MPS -> Estimate(STILL, 0.9f * quality)
+        speedMps < WALKING_BELOW_MPS -> Estimate(WALKING, 0.8f * quality)
+        speedMps < RUNNING_BELOW_MPS -> Estimate(RUNNING, (if (speedMps < SURE_RUN_BELOW_MPS) 0.75f else 0.55f) * quality)
+        else -> Estimate(VEHICLE, (if (speedMps < 7f) 0.55f else 0.8f) * quality)
+    }
+}

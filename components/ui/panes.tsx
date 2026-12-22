@@ -22,7 +22,7 @@ export function Toolbar({
   return (
     <div data-drag className={`flex h-[52px] flex-none items-center gap-1.5 border-b border-line pr-3 ${lights ? "lights-gap" : "pl-4"} ${className}`}>
       {back && (
-        <button type="button" onClick={back.onClick} className="-ml-1 flex min-h-[32px] items-center gap-0.5 rounded-[6px] pr-2 text-accent-text hover:bg-fill [[data-shell=phone]_&]:min-h-[44px] [[data-shell=tablet]_&]:min-h-[44px]">
+        <button type="button" onClick={back.onClick} className="-ml-1 flex min-h-[32px] items-center gap-0.5 rounded-[6px] pr-2 text-sm font-medium text-accent-text hover:bg-fill phone:min-h-[44px] tablet:min-h-[44px]">
           <Glyph name="left" size={18} />
           {back.label}
         </button>
@@ -66,7 +66,7 @@ export function Split({
           style={{ width: compact ? "100%" : sideWidth }}
         >
           <div data-drag className="lights-gap flex h-[52px] flex-none items-center gap-2 pr-3">
-            {sideTop ?? (compact && <h2 className="text-lg font-semibold [[data-shell=phone]_&]:text-[24px]">{sideLabel}</h2>)}
+            {sideTop ?? (compact && <h2 className="text-lg font-semibold phone:text-[24px]">{sideLabel}</h2>)}
           </div>
           <nav aria-label={sideLabel} className={`scroll min-h-0 flex-1 pb-3 ${shell === "phone" ? "px-4" : "px-[10px]"}`}>
             {side}
@@ -103,7 +103,7 @@ export function SideItem({
       type="button"
       aria-current={active ? "true" : undefined}
       onClick={onClick}
-      className={`group flex min-h-[28px] w-full items-center gap-2 rounded-[6px] px-2 text-left [[data-shell=phone]_&]:min-h-[48px] [[data-shell=tablet]_&]:min-h-[44px] ${
+      className={`group flex min-h-[28px] w-full items-center gap-2 rounded-[6px] px-2 text-left phone:min-h-[48px] tablet:min-h-[44px] ${
         active && !compact ? (front ? "bg-accent text-white" : "bg-fill-2") : compact ? "rounded-none border-b border-line" : "hover:bg-fill"
       }`}
     >
@@ -128,7 +128,7 @@ export function Segments<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-[7px] bg-fill p-[2px]">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-[7px] bg-fill p-[2px]">
       {options.map((o, i) => (
         <button
           key={o.value}
@@ -147,7 +147,7 @@ export function Segments<T extends string>({
             onChange(options[next].value);
             (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
           }}
-          className="grid min-h-[24px] min-w-[32px] place-items-center rounded-[5px] px-2.5 text-label-2 aria-checked:bg-control aria-checked:text-label aria-checked:shadow-control [[data-shell=phone]_&]:min-h-[40px] [[data-shell=tablet]_&]:min-h-[40px]"
+          className="grid min-h-[24px] min-w-[32px] place-items-center rounded-[5px] px-2.5 text-label-2 aria-checked:bg-control aria-checked:text-label aria-checked:shadow-control phone:min-h-[40px] tablet:min-h-[40px]"
         >
           {o.glyph ? <Glyph name={o.glyph} size={16} /> : o.label}
         </button>

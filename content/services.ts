@@ -29,7 +29,7 @@ export const services: Service[] = [
       "An app for the device your people carry. SafeTrack runs on phones and on a smartwatch, and keeps working when the signal drops.",
     includes: ["React Native app for Android and iOS", "Wear OS companion app in Kotlin", "Location, notifications and background work"],
     proof: ["safetrack", "safetrack-watch"],
-    icon: "code",
+    icon: "phone",
   },
   {
     id: "design",

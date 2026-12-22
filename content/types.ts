@@ -169,7 +169,8 @@ export interface Service {
   includes: string[];
   /** Project slugs that show this service. */
   proof: string[];
-  icon: "code" | "film" | "camera" | "layout";
+  /** Picks the artwork and color of the listing. */
+  icon: "code" | "phone" | "layout" | "film" | "camera";
 }
 
 export type EditTrack = "V2" | "V1" | "A1" | "A2";

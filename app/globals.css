@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Set on the desktop root. Phones get full-screen apps, tablets bigger targets. */
+@custom-variant phone (&:where([data-shell="phone"] *));
+@custom-variant tablet (&:where([data-shell="tablet"] *));
+@custom-variant touch (&:where([data-shell="phone"] *, [data-shell="tablet"] *));
 
 /* ------------------------------------------------------------------ tokens */
 

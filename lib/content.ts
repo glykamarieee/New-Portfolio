@@ -8,6 +8,7 @@ import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { services } from "@/content/services";
 import { skills } from "@/content/skills";
+import type { Skill } from "@/content/types";
 
 /**
  * True while working locally: blanks show as [TODO] and every app is visible.
@@ -47,8 +48,15 @@ export const site = {
 
 export const projectBySlug = (slug: string | undefined) => site.projects.find((p) => p.slug === slug);
 
+/** What each skill level means, 1 to 5. */
+export const LEVELS = ["", "Learning", "Basic", "Comfortable", "Confident", "Expert"] as const;
+
 /** Projects that use a skill, in portfolio order. */
 export const projectsUsing = (slugs: string[]) => site.projects.filter((p) => slugs.includes(p.slug));
+
+/** The skill's file in VS Code, once there is something to say in it. */
+export const codeFile = (skill: Skill) =>
+  skill.file && (SHOW_TODO || skill.file.snippet || isSet(skill.usedFor)) ? { ...skill.file, path: `${skill.file.folder}/${skill.file.name}` } : undefined;
 
 /** What each section needs before it is worth opening. */
 export const has = {
@@ -57,7 +65,8 @@ export const has = {
   timeline: [...experience, ...education].some((e) => isSet(e.organization)),
   place: isSet(profile.city) && isSet(profile.timeZone),
   photos: albums.some((a) => a.photos.some((p) => isSet(p.src))),
-  introVideo: isSet(profile.introVideo),
+  /** FaceTime needs something to do: a video to play or a call to book. */
+  call: isSet(profile.introVideo) || isSet(profile.bookingUrl),
   learning: learning.some((l) => isSet(l.title)),
   services: services.some((s) => isSet(s.name)),
   skills: skills.some((s) => isSet(s.name)),

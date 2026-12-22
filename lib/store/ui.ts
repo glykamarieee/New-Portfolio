@@ -22,6 +22,8 @@ export interface Notice {
   title: string;
   body: string;
   actions?: { label: string; run: () => void }[];
+  /** A short confirmation. It leaves by itself. */
+  brief?: boolean;
 }
 
 export type Overlay = "launchpad" | "spotlight" | "control" | "battery" | "wifi" | "calendar" | null;

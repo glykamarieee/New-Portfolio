@@ -7,6 +7,7 @@ import { apps } from "@/lib/apps";
 import { useCalm, useShell } from "@/lib/hooks";
 import { track } from "@/lib/pointer";
 import { play } from "@/lib/sound";
+import { useSettings } from "@/lib/store/settings";
 import { desktopArea, useWindows, type Win } from "@/lib/store/windows";
 import { genie } from "@/lib/windows/genie";
 import { clampRect, resizeRect, tileRect, zoomRect, type Edge, type Rect } from "@/lib/windows/geometry";
@@ -81,6 +82,7 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
   const def = apps[win.app];
   const calm = useCalm();
   const shell = useShell();
+  const accent = useSettings((s) => s.accent);
   const frame = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const x = useMotionValue(win.rect.x);
@@ -244,7 +246,9 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
     >
       <motion.div
         ref={body}
-        className={`absolute inset-0 flex flex-col overflow-hidden rounded-[10px] ${active ? "shadow-window" : "shadow-window-idle"} ${def.chrome === "titled" ? "bg-window" : ""}`}
+        data-theme={def.tone === "dark" ? "dark" : undefined}
+        data-accent={def.tone === "dark" ? accent : undefined}
+        className={`absolute inset-0 flex flex-col overflow-hidden rounded-[10px] ${active ? "shadow-window" : "shadow-window-idle"} ${def.chrome === "titled" ? "bg-window" : ""} ${def.tone === "dark" ? "text-label" : ""}`}
         style={{ ["--lights" as string]: def.chrome === "titled" ? "16px" : shell === "tablet" ? "128px" : "94px" }}
         initial={small}
         animate={{ opacity: 1, x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1 }}
@@ -253,7 +257,7 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
       >
         <Lights win={win} active={active} fixed={fixed} panel={panel} title={title} touch={shell === "tablet"} unified={def.chrome === "unified"} />
         {def.chrome === "titled" && (
-          <div data-drag className="grid h-[29px] flex-none place-items-center border-b border-line bg-window-2 px-20 text-sm font-semibold [[data-shell=tablet]_&]:h-[42px]">
+          <div data-drag className="grid h-[29px] flex-none place-items-center border-b border-line bg-window-2 px-20 text-sm font-semibold tablet:h-[42px]">
             <span className={`truncate ${active ? "" : "text-label-3"}`}>{title}</span>
           </div>
         )}
@@ -270,9 +274,9 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
 }
 
 const signs = {
-  close: <path d="m3.600 3.600 4.800 4.800M8.400 3.600 3.600 8.400" />,
+  close: <path d="m3.6 3.6 4.8 4.8M8.4 3.6 3.6 8.4" />,
   minimize: <path d="M3 6h6" />,
-  zoom: <path d="M3.600 6.600v1.800h1.800M8.400 5.400V3.600H6.600" />,
+  zoom: <path d="M3.6 6.6v1.8h1.8M8.4 5.4V3.6H6.6" />,
 };
 
 function Lights({
@@ -295,7 +299,7 @@ function Lights({
 
   return (
     <div
-      className={`group/lights absolute z-20 flex items-center ${touch ? "gap-[16px]" : "gap-[10px]"} ${unified ? (touch ? "left-[20px] top-[18px]" : "left-[18px] top-[19px]") : touch ? "left-[14px] top-[13px]" : "left-[10px] top-[7.500px]"}`}
+      className={`group/lights absolute z-20 flex items-center ${touch ? "gap-[16px]" : "gap-[10px]"} ${unified ? (touch ? "left-[20px] top-[18px]" : "left-[18px] top-[19px]") : touch ? "left-[14px] top-[13px]" : "left-[10px] top-[7.5px]"}`}
     >
       {all.map(({ kind, label, color, rim, ink, run, off }) => (
         <button
@@ -312,7 +316,7 @@ function Lights({
           }
         >
           {!off && (
-            <svg viewBox="0 0 12 12" width="100%" height="100%" fill="none" stroke={active ? ink : "var(--label-2)"} strokeWidth="1.250" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="opacity-0 group-hover/lights:opacity-100 group-focus-within/lights:opacity-100">
+            <svg viewBox="0 0 12 12" width="100%" height="100%" fill="none" stroke={active ? ink : "var(--label-2)"} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="opacity-0 group-hover/lights:opacity-100 group-focus-within/lights:opacity-100">
               {signs[kind]}
             </svg>
           )}

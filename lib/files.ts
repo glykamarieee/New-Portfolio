@@ -1,5 +1,5 @@
 import { apps, launchable, type AppId } from "./apps";
-import { site, SHOW_TODO } from "./content";
+import { codeFile, site, SHOW_TODO } from "./content";
 import type { Params } from "./links";
 
 /** The portfolio as a tree of files, for Finder and the Terminal. */
@@ -25,8 +25,16 @@ export interface FileNode {
   href?: string;
 }
 
-const slug = (text: string) =>
-  text.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** "C++" becomes "cpp", so it does not land on the same path as "C". */
+export const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\+/g, "p")
+    .replace(/#/g, "sharp")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 const month = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
@@ -127,14 +135,17 @@ const skillsFolder: FileNode = {
     art: { type: "folder" },
     children: site.skills
       .filter((s) => s.category === category)
-      .map((s) => ({
-        path: `skills/${slug(category)}/${slug(s.name)}`,
-        name: s.name,
-        kind: s.file ? "Source file" : "Skill",
-        art: s.file ? { type: "file", tag: s.file.name.split(".").pop()!.toUpperCase().slice(0, 5) } : { type: "file", tag: "SKILL" },
-        note: s.usedFor,
-        open: s.file ? { app: "vscode", params: { item: `${s.file.folder}/${s.file.name}` } } : { app: "activity", params: { item: s.name } },
-      })),
+      .map((s) => {
+        const code = codeFile(s);
+        return {
+          path: `skills/${slug(category)}/${slug(s.name)}`,
+          name: s.name,
+          kind: code ? "Source file" : "Skill",
+          art: { type: "file", tag: code ? code.name.split(".").pop()!.toUpperCase().slice(0, 5) : "SKILL" },
+          note: s.usedFor,
+          open: code ? { app: "vscode", params: { item: code.path } } : { app: "activity", params: { item: s.name } },
+        };
+      }),
   })),
 };
 

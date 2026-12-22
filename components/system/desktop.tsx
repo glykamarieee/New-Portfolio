@@ -10,6 +10,7 @@ import { applySettings, useSettings } from "@/lib/store/settings";
 import { useDesktop } from "@/lib/store/desktop";
 import { useUI } from "@/lib/store/ui";
 import { IconDefs } from "../icons/app-icons";
+import { Burst } from "./burst";
 import { DesktopIcons } from "./desktop-icons";
 import { Dock } from "./dock";
 import { Hero } from "./hero";
@@ -74,6 +75,7 @@ export function Desktop() {
           <div className="pointer-events-none absolute inset-0 max-sm:hidden">{(!mounted || shell !== "phone") && <Hero />}</div>
           {mounted && (shell === "phone" ? <Phone /> : <Mac shell={shell} />)}
           {mounted && <Notices />}
+          {mounted && <Burst />}
         </div>
         <Startup />
         {brightness < 100 && (

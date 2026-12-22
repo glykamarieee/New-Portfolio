@@ -7,6 +7,7 @@ import { apps, dockApps, type AppId } from "@/lib/apps";
 import { site } from "@/lib/content";
 import { useCalm, useMedia, useViewport, type Shell } from "@/lib/hooks";
 import { appPath } from "@/lib/links";
+import { useBin } from "@/lib/store/bin";
 import { useSettings } from "@/lib/store/settings";
 import { useUI, type MenuEntry } from "@/lib/store/ui";
 import { useWindows } from "@/lib/store/windows";
@@ -37,6 +38,7 @@ function measure(vw: number, count: number, wanted: number, zoom: number) {
 export function Dock({ shell }: { shell: Shell }) {
   const { w: vw } = useViewport();
   const calm = useCalm();
+  const emptied = useBin((s) => s.from !== null);
   const hover = useMedia("(hover: hover)");
   const wanted = useSettings((s) => s.dockSize);
   const magnify = useSettings((s) => s.magnify) && hover && !calm;
@@ -243,7 +245,7 @@ export function Dock({ shell }: { shell: Shell }) {
                 className={`block size-full ${bouncing === item.key && !calm ? "animate-[bounce-in_640ms_cubic-bezier(.3,.6,.4,1)]" : ""}`}
                 onAnimationEnd={() => setBouncing(null)}
               >
-                {item.key === "projects" ? <FolderIcon size="100%" emblem="star" /> : item.key === "trash" ? <TrashIcon size="100%" full /> : <AppIcon id={item.app!} size="100%" />}
+                {item.key === "projects" ? <FolderIcon size="100%" emblem="star" /> : item.key === "trash" ? <TrashIcon size="100%" full={!emptied} /> : <AppIcon id={item.app!} size="100%" />}
               </span>
             </button>
             {item.app && running.has(item.app) && <span className="absolute left-1/2 size-[4px] -translate-x-1/2 rounded-full bg-ink/75" style={{ bottom: -FOOT - 2 }} />}

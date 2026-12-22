@@ -138,7 +138,7 @@ export default function Mail() {
           className="scroll selectable h-full w-full resize-none bg-transparent px-4 py-3 text-base outline-none placeholder:text-label-3"
         />
         {empty && (
-          <div className="absolute left-4 top-[48px] flex flex-wrap gap-2 [[data-shell=phone]_&]:top-[72px]">
+          <div className="absolute left-4 top-[48px] flex flex-wrap gap-2 phone:top-[72px]">
             {starters.map((s) => (
               <Button
                 key={s.label}
@@ -182,7 +182,7 @@ export default function Mail() {
 
 function Line({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-[38px] items-center gap-2 border-b border-line [[data-shell=phone]_&]:min-h-[50px]">
+    <div className="flex min-h-[38px] items-center gap-2 border-b border-line phone:min-h-[50px]">
       <label htmlFor={htmlFor} className="text-label-2">
         {label}:
       </label>

@@ -256,7 +256,7 @@ function BarButton({ label, expanded, onClick, children }: { label: string; expa
       title={label}
       aria-expanded={expanded}
       onClick={onClick}
-      className="flex h-[24px] items-center rounded-[5px] px-[8px] outline-offset-[-2px] hover:bg-fill aria-expanded:bg-fill-2 [[data-shell=tablet]_&]:px-[10px]"
+      className="flex h-[24px] items-center rounded-[5px] px-[8px] outline-offset-[-2px] hover:bg-fill aria-expanded:bg-fill-2 tablet:px-[10px]"
     >
       {children}
     </button>

@@ -1,0 +1,13 @@
+<div class="toolbar">
+  <div class="filter-tabs" role="tablist">
+    <button class="filter-tab active" data-filter="all" onclick="setFleetFilter('all')">All</button>
+    <button class="filter-tab" data-filter="empty" onclick="setFleetFilter('empty')">Empty</button>
+    <button class="filter-tab" data-filter="half" onclick="setFleetFilter('half')">Half</button>
+    <button class="filter-tab" data-filter="full" onclick="setFleetFilter('full')">Full</button>
+    <button class="filter-tab" data-filter="offline" onclick="setFleetFilter('offline')">Offline</button>
+  </div>
+  <label class="search-wrap">
+    <svg class="ic"><use href="#i-search"/></svg>
+    <input id="fleetSearch" type="search" placeholder="Search by name or room" oninput="renderFleet()">
+  </label>
+</div>

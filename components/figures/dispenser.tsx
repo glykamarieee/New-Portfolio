@@ -60,8 +60,8 @@ export function DispenserFigure() {
         <path d="M154 100v92" stroke="#fff" strokeOpacity=".45" strokeWidth="4" strokeLinecap="round" />
         <rect x="118" y="215" width="144" height="8" rx="3" fill="var(--label-2)" />
         <path d="M108 224h164l8 15H100z" fill="var(--label)" />
-        <rect x="164" y="227.500" width="52" height="9" rx="2" fill="#0d3a26" />
-        <text x="190" y="235.200" textAnchor="middle" fontSize="8" fontWeight="600" fill="#9df5c4" className="tnum">
+        <rect x="164" y="227.5" width="52" height="9" rx="2" fill="#0d3a26" />
+        <text x="190" y="235.2" textAnchor="middle" fontSize="8" fontWeight="600" fill="#9df5c4" className="tnum">
           {weight} g
         </text>
       </svg>

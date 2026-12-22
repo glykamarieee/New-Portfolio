@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { useEffect } from "react";
 import { openApp } from "@/lib/actions";
 import { apps } from "@/lib/apps";
 import { site } from "@/lib/content";
@@ -44,7 +45,7 @@ export function Notices() {
             className="vibrant shadow-menu group pointer-events-auto relative mb-2 rounded-[16px] bg-menu p-3"
           >
             <div className="flex gap-3">
-              <Portrait size={38} />
+              {n.brief ? <Timer id={n.id} /> : <Portrait size={38} />}
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-tight">{n.title}</p>
                 <p className="mt-[3px] leading-snug text-label-2">{n.body}</p>
@@ -68,7 +69,7 @@ export function Notices() {
                       dismiss(n.id);
                       a.run();
                     }}
-                    className="min-h-[28px] flex-1 rounded-[8px] bg-fill px-2 font-medium transition-colors hover:bg-fill-2 [[data-shell=tablet]_&]:min-h-[44px]"
+                    className="min-h-[28px] flex-1 rounded-[8px] bg-fill px-2 font-medium transition-colors hover:bg-fill-2 tablet:min-h-[44px]"
                   >
                     {a.label}
                   </button>
@@ -80,4 +81,13 @@ export function Notices() {
       </AnimatePresence>
     </div>
   );
+}
+
+/** Clears a short notice after six seconds. */
+function Timer({ id }: { id: string }) {
+  useEffect(() => {
+    const wait = window.setTimeout(() => useUI.getState().dismiss(id), 6000);
+    return () => window.clearTimeout(wait);
+  }, [id]);
+  return null;
 }
