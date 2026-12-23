@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-23T01:38:18.435Z",
+  "asOf": "2026-12-23T06:54:00.000Z",
   "days": {
     "2026-08-11": 1,
     "2026-09-10": 1,
@@ -42,7 +42,7 @@
     "2026-12-20": 16,
     "2026-12-21": 13,
     "2026-12-22": 27,
-    "2026-12-23": 5
+    "2026-12-23": 15
   },
   "repos": [
     {
@@ -50,10 +50,10 @@
       "url": "https://github.com/glykamarieee/New-Portfolio",
       "about": "",
       "language": "TypeScript",
-      "pushed": "2026-12-23T01:21:50Z",
+      "pushed": "2026-12-23T06:24:13Z",
       "days": {
         "2026-12-22": 20,
-        "2026-12-23": 5
+        "2026-12-23": 15
       }
     },
     {
@@ -137,6 +137,50 @@
         "2026-12-11": 2,
         "2026-12-12": 8
       }
+    }
+  ],
+  "latest": [
+    {
+      "id": "775af9609309e788d76690dc81883bdb0dfeca57",
+      "repo": "New-Portfolio",
+      "url": "https://github.com/glykamarieee/New-Portfolio/commit/775af9609309e788d76690dc81883bdb0dfeca57",
+      "text": "Let the assistant talk about what it knows more naturally",
+      "at": "2026-12-23T06:24:11Z"
+    },
+    {
+      "id": "502796d2a002e9015e0764519c214727b95c2094",
+      "repo": "New-Portfolio",
+      "url": "https://github.com/glykamarieee/New-Portfolio/commit/502796d2a002e9015e0764519c214727b95c2094",
+      "text": "Keep a word in place when the assistant puts a button in a sentence",
+      "at": "2026-12-23T06:22:46Z"
+    },
+    {
+      "id": "71da7e8f13afc28b572aa71ca2905d2dece8d45c",
+      "repo": "New-Portfolio",
+      "url": "https://github.com/glykamarieee/New-Portfolio/commit/71da7e8f13afc28b572aa71ca2905d2dece8d45c",
+      "text": "Make the assistant say what it does not know in plain words",
+      "at": "2026-12-23T06:20:42Z"
+    },
+    {
+      "id": "affd90beb1419fc8be652415703c54199863a49f",
+      "repo": "New-Portfolio",
+      "url": "https://github.com/glykamarieee/New-Portfolio/commit/affd90beb1419fc8be652415703c54199863a49f",
+      "text": "Answer faster when a model is busy, and shorten the tab title",
+      "at": "2026-12-23T06:18:38Z"
+    },
+    {
+      "id": "db7c46e4af5abe773fa007e857adee7ae7cc754f",
+      "repo": "New-Portfolio",
+      "url": "https://github.com/glykamarieee/New-Portfolio/commit/db7c46e4af5abe773fa007e857adee7ae7cc754f",
+      "text": "Fix quick map changes in Find My and typing in a new sticky note",
+      "at": "2026-12-23T06:03:13Z"
+    },
+    {
+      "id": "5311d0f6c0d515ce9928a7a520f568a80597f00e",
+      "repo": "New-Portfolio",
+      "url": "https://github.com/glykamarieee/New-Portfolio/commit/5311d0f6c0d515ce9928a7a520f568a80597f00e",
+      "text": "Fix layouts and text fields on phones and tablets",
+      "at": "2026-12-23T05:41:00Z"
     }
   ]
 }

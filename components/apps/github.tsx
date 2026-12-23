@@ -1,9 +1,10 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { site } from "@/lib/content";
-import { bounds, calendar, dayIn, factsOf, type Activity, type Repo } from "@/lib/github";
-import { useCalm, useDark } from "@/lib/hooks";
+import { ask, bounds, calendar, dayIn, factsOf, FRESH, readActivity, type Activity, type Push, type Repo } from "@/lib/github";
+import { useCalm, useDark, useNow } from "@/lib/hooks";
 import { useJson } from "@/lib/use-json";
 import { Brand, hasBrand } from "../icons/brand";
 import { ProjectIcon } from "../icons/project-icon";
@@ -21,10 +22,39 @@ const { profile } = site;
 const link = profile.socials.find((s) => s.label === "GitHub");
 const written = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(new Date(`${date}T00:00:00Z`));
 const count = (n: number) => `${n || "No"} ${n === 1 ? "commit" : "commits"}`;
+const projectOf = (repo: string) => site.projects.find((p) => p.code?.endsWith(`/${repo}`));
+
+const relative = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });
+/** "just now", "5 minutes ago", "yesterday", then a date. */
+function ago(at: string, now: number): string {
+  const minutes = Math.floor((now - Date.parse(at)) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return relative.format(-minutes, "minute");
+  if (minutes < 1440) return relative.format(-Math.floor(minutes / 60), "hour");
+  if (minutes < 7 * 1440) return relative.format(-Math.floor(minutes / 1440), "day");
+  return written(dayIn(profile.timeZone, at), { month: "short", day: "numeric" });
+}
+
+/** Read again while the window is open. If GitHub turns the site away, the visitor's own browser asks. */
+function useActivity() {
+  const { data, failed, retry } = useJson<Activity>("/api/github", FRESH);
+  const [own, setOwn] = useState<Activity | null>(null);
+  useEffect(() => {
+    if (!data?.saved || !link) return;
+    let wanted = true;
+    readActivity(link.handle, profile.timeZone, (path, settled) => ask(path, { cache: settled ? "force-cache" : "default" }))
+      .then((activity) => wanted && setOwn(activity))
+      .catch(() => {});
+    return () => {
+      wanted = false;
+    };
+  }, [data]);
+  return { data: data?.saved ? (own ?? data) : data, failed, retry };
+}
 
 export default function GitHub() {
   const { setTitle } = useWindow();
-  const { data, failed, retry } = useJson<Activity>("/api/github");
+  const { data, failed, retry } = useActivity();
   useEffect(() => setTitle("GitHub"), [setTitle]);
 
   if (data) return <Board data={data} />;
@@ -57,7 +87,10 @@ function Board({ data }: { data: Activity }) {
   const [view, setView] = useState<View>("city");
   const [pin, setPin] = useState("");
   const [near, setNear] = useState<Lit>(null);
-  const weeks = useMemo(() => calendar(data.days, dayIn(profile.timeZone, data.asOf)), [data]);
+  const now = useNow(20_000);
+  // Compared as text, so a reading with nothing new in it leaves the city standing.
+  const [counts, today] = [JSON.stringify(data.days), dayIn(profile.timeZone, data.asOf)];
+  const weeks = useMemo(() => calendar(JSON.parse(counts), today), [counts, today]);
   const facts = useMemo(() => {
     const days = weeks.flat();
     const found = factsOf(days);
@@ -102,6 +135,14 @@ function Board({ data }: { data: Activity }) {
           <p className="tnum text-label-2">
             on {facts.active} days since {written(weeks[0][0].date, { month: "long" })}, all in public
           </p>
+          {data.saved ? (
+            <p className="tnum mt-1 text-sm text-label-2">GitHub is busy. This is the copy from {written(today, { month: "long", day: "numeric" })}.</p>
+          ) : (
+            <p className="tnum mt-1.5 flex items-center gap-2 text-sm font-medium">
+              <span aria-hidden="true" className="size-[7px] rounded-full bg-[#1fc15b] [animation:live_2.2s_ease-out_infinite]" />
+              Live from GitHub, checked {ago(data.asOf, now)}
+            </p>
+          )}
         </div>
         <div className="absolute inset-x-6 bottom-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 phone:inset-x-4">
           {view === "calendar" ? <Steps most={facts.busiest?.count ?? 1} /> : <p className="text-xs text-label-2">{view === "city" ? "One floor for every commit. Drag to turn the city." : "Newest week first"}</p>}
@@ -131,6 +172,21 @@ function Board({ data }: { data: Activity }) {
         ))}
       </ul>
 
+      {data.latest.length > 0 && (
+        <>
+          <h3 className="px-6 pt-5 text-base font-semibold phone:px-4">Latest commits</h3>
+          <ol className="relative px-3 pt-1 phone:px-1">
+            <AnimatePresence initial={false} mode="popLayout">
+              {data.latest.map((push, i) => (
+                <motion.li key={push.id} layout initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 28 }}>
+                  <Latest push={push} now={now} last={i === data.latest.length - 1} {...point(new Map([[dayIn(profile.timeZone, push.at), 1]]))} />
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ol>
+        </>
+      )}
+
       <h3 className="px-6 pt-5 text-base font-semibold phone:px-4">Repositories</h3>
       <ul className="px-3 pb-2 pt-1 phone:px-1">
         {data.repos.map((repo) => (
@@ -140,15 +196,42 @@ function Board({ data }: { data: Activity }) {
         ))}
       </ul>
       <p className="tnum px-6 pb-5 text-xs text-label-2 phone:px-4">
-        Read from GitHub on {new Intl.DateTimeFormat("en-US", { timeZone: profile.timeZone, month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(data.asOf))}, {profile.city} time
+        Read from GitHub on {new Intl.DateTimeFormat("en-US", { timeZone: profile.timeZone, month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(data.asOf))}, {profile.city} time. It is checked again every two minutes.
       </p>
       </div>
     </div>
   );
 }
 
-function Row({ repo, weeks, ...point }: { repo: Repo; weeks: Day[][]; onPointerEnter: (e: React.PointerEvent) => void; onPointerLeave: () => void }) {
-  const project = site.projects.find((p) => p.code?.endsWith(`/${repo.name}`));
+interface Point {
+  onPointerEnter: (e: React.PointerEvent) => void;
+  onPointerLeave: () => void;
+}
+
+/** A commit on the branch, marked with its project's icon. */
+function Latest({ push, now, last, ...point }: { push: Push; now: number; last: boolean } & Point) {
+  const project = projectOf(push.repo);
+  return (
+    <a href={push.url} target="_blank" rel="noreferrer" {...point} className="relative grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[12px] px-3 py-1.5 outline-offset-[-2px] transition-colors hover:bg-fill">
+      {!last && <span aria-hidden="true" className="absolute left-[31px] top-1/2 h-full w-[2px] bg-line-2" />}
+      <span className="relative grid size-[26px] place-items-center justify-self-center rounded-[7px] bg-window">
+        {project ? <ProjectIcon slug={project.slug} size={24} /> : <Brand name="GitHub" size={20} />}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate font-medium phone:line-clamp-2 phone:whitespace-normal">{push.text}</span>
+        <span className="tnum block truncate text-xs text-label-2">
+          {project?.title ?? push.repo}
+          <span className="hidden phone:inline">, {ago(push.at, now)}</span>
+        </span>
+      </span>
+      <time dateTime={push.at} className="tnum text-right text-xs text-label-2 phone:hidden">{ago(push.at, now)}</time>
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+function Row({ repo, weeks, ...point }: { repo: Repo; weeks: Day[][] } & Point) {
+  const project = projectOf(repo.name);
   const about = project?.tagline ?? (repo.name === link?.handle ? "The front page of my GitHub profile" : repo.about);
   const sums = weeks.map((week) => week.reduce((sum, d) => sum + (repo.days[d.date] ?? 0), 0));
   const [total, most] = [sums.reduce((a, b) => a + b, 0), Math.max(1, ...sums)];
