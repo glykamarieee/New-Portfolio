@@ -8,10 +8,21 @@ import { stackText } from "./stack";
 
 export type Tone = "soft" | "bad" | "good" | "strong";
 
+export interface Row {
+  left: string;
+  right: string;
+  run?: string;
+  /** How long its bar is. */
+  value?: number;
+}
+
 export type Out =
   | { kind: "text"; text: string; tone?: Tone }
-  /** Two columns. With `run`, the left one is a button that runs that command. */
-  | { kind: "rows"; rows: { left: string; right: string; run?: string }[] }
+  /**
+   * Two columns. With `run`, the left one is a button that runs that command.
+   * `look` draws them as the portrait with facts, as bars, or as project cards.
+   */
+  | { kind: "rows"; rows: Row[]; look?: "me" | "bars" | "cards" }
   /** Keeps its spacing. `label` is read aloud in place of a drawing. */
   | { kind: "pre"; text: string; label?: string };
 
@@ -40,7 +51,7 @@ const first = profile.firstName;
 const HOME = `/Users/${first.toLowerCase()}`;
 
 const say = (text: string, tone?: Tone): Out => ({ kind: "text", text, tone });
-const rows = (list: { left: string; right: string; run?: string }[]): Out => ({ kind: "rows", rows: list });
+const rows = (list: Row[], look?: "me" | "bars" | "cards"): Out => ({ kind: "rows", rows: list, look });
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9+#]/g, "");
 
 /* ------------------------------------------------------------------- files */
@@ -146,14 +157,6 @@ function nearest(word: string, names: string[]): string | undefined {
 
 /* ---------------------------------------------------------------- drawings */
 
-const MONOGRAM = [
-  " ███████   ███    ███",
-  "██         ████  ████",
-  "██   ████  ██ ████ ██",
-  "██     ██  ██  ██  ██",
-  " ███████   ██      ██",
-].join("\n");
-
 const CUP = ["    (  )", "     )  (", "  .--------.", "  |        |__", "  |        |  )", "  |        |-'", "  '--------'"].join("\n");
 
 function clapper(take: number): string {
@@ -213,7 +216,7 @@ const commands: Record<string, Command> = {
 
   projects: () => ({
     out: site.projects.length
-      ? [rows(site.projects.map((p) => ({ left: p.slug, right: `${p.tagline || p.title} (${p.year})`, run: `open ${p.slug}` }))), say("Click a name, or type open and the name.", "soft")]
+      ? [rows(site.projects.map((p) => ({ left: p.slug, right: `${p.tagline || p.title} (${p.year})`, run: `open ${p.slug}` })), "cards"), say("Click a name, or type open and the name.", "soft")]
       : [say("Nothing here yet.")],
   }),
 
@@ -235,7 +238,13 @@ const commands: Record<string, Command> = {
       };
     return {
       out: [
-        rows(list.map((a) => ({ left: a, right: site.skills.filter((s) => s.category === a).map((s) => s.name).join(", "), run: `skills ${a.toLowerCase()}` }))),
+        rows(
+          list.map((a) => {
+            const names = site.skills.filter((s) => s.category === a).map((s) => s.name);
+            return { left: a, right: names.join(", "), run: `skills ${a.toLowerCase()}`, value: names.length };
+          }),
+          "bars",
+        ),
         ...(apps.activity.visible ? [rows([{ left: "open activity-monitor", right: "What each one is for, and the projects behind it", run: "open activity-monitor" }])] : []),
       ],
     };
@@ -352,7 +361,20 @@ const commands: Record<string, Command> = {
   cut: () => (apps.game.visible ? { out: [say(`Now do it on the beat. Opening ${apps.game.name}.`)], open: { app: "game" } } : { out: [say("That's a wrap.")] }),
 
   neofetch: (_, { facts }) => ({
-    out: [{ kind: "pre", text: MONOGRAM, label: `${profile.monogram} monogram` }, rows([{ left: "Host", right: `${profile.name}'s portfolio` }, ...facts])],
+    out: [
+      rows(
+        [
+          { left: "Name", right: profile.name },
+          { left: "Role", right: profile.role },
+          { left: "Based in", right: `${profile.city}, ${profile.country}` },
+          { left: "Work", right: profile.availability },
+          { left: "Projects", right: site.projects.map((p) => p.title).join(", ") },
+          { left: "Stack", right: `${site.skills.length} skills and tools` },
+          ...facts,
+        ].filter((f) => f.right),
+        "me",
+      ),
+    ],
   }),
 
   npm: (args, { columns }) =>
@@ -370,6 +392,21 @@ const commands: Record<string, Command> = {
 
 /** Offered by Tab. The hidden ones stay hidden. */
 const listed = ["help", "whoami", "projects", "skills", "resume", "contact", "open", "ls", "cd", "cat", "pwd", "clear", "date", "echo", "history", "theme", "exit"];
+
+/** Is this something that can be typed first on a line? */
+export const known = (name: string) => Object.hasOwn(commands, name.toLowerCase()) || Boolean(findTarget(name));
+
+/** The rest of the line, guessed from what was typed before and from what exists. */
+export function guess(line: string, cwd: string, history: string[]): string {
+  if (!line.trim()) return "";
+  const before = history.findLast((old) => old.startsWith(line) && old !== line);
+  if (before) return before.slice(line.length);
+  const next = complete(line, cwd);
+  if (next.line.length > line.length && next.line.startsWith(line)) return next.line.slice(line.length).trimEnd();
+  const typed = line.match(/\S*$/)?.[0] ?? "";
+  const [option] = next.options;
+  return typed && option?.startsWith(typed) ? option.slice(typed.length) : "";
+}
 
 /** Splits a line into words. Quotes and "\ " keep spaces. */
 export function words(line: string): string[] {

@@ -10,6 +10,7 @@ const menu = [
   ["Who Is This?", "whoami"],
   ["List Projects", "projects"],
   ["List Skills", "skills"],
+  ["Show Everything That Works", "help"],
   ...(site.hasResume ? [["Open Resume", "resume"]] : []),
   ["Show Contact Details", "contact"],
 ];
@@ -40,8 +41,8 @@ export default function Terminal() {
   );
 
   return (
-    <div className="h-full bg-white dark:bg-[#1b1c1f]">
-      <Console ref={shell} greeting={greeting} first="help" onExit={close} />
+    <div className="h-full bg-[#17181b]">
+      <Console ref={shell} greeting={greeting} first="neofetch" keys onExit={close} />
     </div>
   );
 }

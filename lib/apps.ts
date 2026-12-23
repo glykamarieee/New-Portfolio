@@ -20,7 +20,7 @@ export interface AppDef {
   chrome: "unified" | "titled";
   place: "dock" | "launchpad" | "system";
   /** "dark" keeps an app dark in light mode. "grey" is a tray behind paper. */
-  tone?: "dark" | "grey";
+  tone?: "dark" | "grey" | "sage";
   visible: boolean;
 }
 
@@ -30,7 +30,7 @@ const rows: Row[] = [
   { id: "finder", name: "Finder", about: "Everything here, as files", keywords: "files folders browse", size: [920, 560], min: [560, 340], chrome: "unified", place: "dock" },
   { id: "launchpad", name: "Launchpad", about: "Every app in one grid", keywords: "apps all grid", size: [0, 0], min: [0, 0], chrome: "unified", place: "dock" },
   { id: "safari", name: "Safari", about: "Projects and case studies", keywords: "projects work case studies portfolio web", size: [1040, 680], min: [560, 400], chrome: "unified", place: "dock", ready: has.projects },
-  { id: "messages", name: "Messages", about: "Ask the AI assistant", keywords: "chat ai assistant ask question gemini", size: [860, 600], min: [520, 420], chrome: "unified", place: "dock" },
+  { id: "messages", name: "Messages", about: "Ask the AI assistant", keywords: "chat ai assistant ask question gemini", size: [900, 690], min: [520, 420], chrome: "unified", place: "dock", tone: "sage" },
   { id: "mail", name: "Mail", about: "Write to Glyka", keywords: "contact email hire message write", size: [700, 540], min: [440, 420], chrome: "unified", place: "dock" },
   { id: "findmy", name: "Find My", about: "Location, local time and time overlap", keywords: "map location city time zone remote", size: [900, 580], min: [520, 400], chrome: "unified", place: "dock", ready: has.place },
   { id: "photos", name: "Photos", about: "Portraits, behind the scenes and design work", keywords: "pictures images portrait design album", size: [940, 620], min: [520, 400], chrome: "unified", place: "dock", ready: has.photos },
@@ -42,7 +42,7 @@ const rows: Row[] = [
   { id: "wallet", name: "Wallet", about: "Certificates as passes", keywords: "certificates awards credentials passes dean topcit", size: [460, 660], min: [340, 480], chrome: "unified", place: "dock", tone: "grey", ready: has.certificates },
   { id: "appstore", name: "App Store", about: "Services on offer", keywords: "services hire freelance offer price", size: [980, 640], min: [540, 420], chrome: "unified", place: "dock", ready: has.services },
   { id: "activity", name: "Activity Monitor", about: "Every skill and tool, by type", keywords: "skills level technology tech stack tools languages list", size: [1000, 660], min: [540, 400], chrome: "unified", place: "dock", ready: has.skills },
-  { id: "terminal", name: "Terminal", about: "For people who prefer typing", keywords: "command line shell help", size: [700, 500], min: [420, 280], chrome: "titled", place: "dock" },
+  { id: "terminal", name: "Terminal", about: "For people who prefer typing", keywords: "command line shell help", size: [780, 540], min: [420, 280], chrome: "titled", place: "dock", tone: "dark" },
   { id: "preview", name: "Preview", about: "Resume, ready to print or download", keywords: "resume cv pdf download print", size: [860, 700], min: [480, 420], chrome: "unified", place: "dock", ready: has.resume },
   { id: "settings", name: "System Settings", about: "Wallpaper, accent color, Dock and motion", keywords: "preferences wallpaper dark mode theme accent sound", size: [760, 560], min: [520, 420], chrome: "unified", place: "dock" },
   { id: "vscode", name: "VS Code", about: "The tech stack, with real code", keywords: "code stack technology snippets editor", size: [1080, 680], min: [600, 420], chrome: "unified", place: "dock", ready: has.skills },

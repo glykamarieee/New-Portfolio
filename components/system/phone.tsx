@@ -20,6 +20,8 @@ import { BatteryGlyph, useBattery, useOnline } from "./status";
 import { WindowContext, type WindowInfo } from "./window-context";
 
 const BAR: AppId[] = ["safari", "messages", "mail", "contacts"];
+/** Behind the status bar, so an app's own color reaches the edges of the screen. */
+const BACKS = { grey: "bg-[#ececea] dark:bg-[#17181a]", dark: "bg-[#121315] text-label", sage: "bg-[#eef1ec] dark:bg-[#141715]" };
 const FIRST: AppId[] = ["notes", "calendar", "wallet", "photos", "appstore", "vscode", "findmy", "activity", "settings"];
 
 interface Tile {
@@ -246,7 +248,7 @@ function PhoneApp({ win, active }: { win: Win; active: boolean }) {
       <motion.div
         data-theme={def.tone === "dark" ? "dark" : undefined}
         data-accent={def.tone === "dark" ? accent : undefined}
-        className={`absolute inset-0 isolate flex flex-col overflow-hidden pt-[calc(env(safe-area-inset-top)+44px)] ${def.tone === "grey" ? "bg-[#ececea] dark:bg-[#17181a]" : def.tone === "dark" ? "bg-[#121315] text-label" : "bg-window"}`}
+        className={`absolute inset-0 isolate flex flex-col overflow-hidden pt-[calc(env(safe-area-inset-top)+44px)] ${def.tone ? BACKS[def.tone] : "bg-window"}`}
         style={{ scale, y, borderRadius: radius, ["--lights" as string]: "16px" }}
       >
         {def.chrome === "titled" && <div className="grid h-[44px] flex-none place-items-center border-b border-line text-[17px] font-semibold">{win.title || def.name}</div>}

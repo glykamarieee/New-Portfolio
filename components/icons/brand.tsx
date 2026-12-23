@@ -97,7 +97,7 @@ export function Brand({ name, size = 20, plain, className = "" }: { name: string
   const logo = bySkill.get(name);
   if (logo) {
     const shade = light(logo.color);
-    const color = plain ? undefined : shade < 0.24 ? `light-dark(${logo.color}, #f3f3f4)` : shade > 0.8 ? `light-dark(color-mix(in srgb, ${logo.color}, #000 24%), ${logo.color})` : logo.color;
+    const color = plain ? undefined : shade < 0.24 ? `light-dark(${logo.color}, #f3f3f4)` : shade < 0.5 ? `light-dark(${logo.color}, color-mix(in oklab, ${logo.color}, #fff ${Math.round((0.62 - shade) * 100)}%))` : shade > 0.8 ? `light-dark(color-mix(in srgb, ${logo.color}, #000 24%), ${logo.color})` : logo.color;
     return (
       <svg width={size} height={size} aria-hidden="true" fill="currentColor" className={`flex-none ${className}`} style={color ? { color } : undefined}>
         <use href={`/brand/tech.svg#${logo.id}`} />
