@@ -1,19 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { copyText, openApp } from "@/lib/actions";
 import { site } from "@/lib/content";
 import { useNow } from "@/lib/hooks";
 import { useChat } from "@/lib/store/chat";
 import { useMenus } from "@/lib/store/ui";
+import { Glyph } from "../icons/glyphs";
 import { useWindow } from "../system/window-context";
 import { ToolButton } from "../ui/bits";
 import { Portrait } from "../ui/portrait";
-import { Mark } from "./messages/cards";
-import { Composer, topics } from "./messages/composer";
+import { Composer } from "./messages/composer";
 import { Face, type Mood } from "./messages/face";
 import { Thread } from "./messages/thread";
+import { Fold, Topics } from "./messages/topics";
 
 const { assistant, profile } = site;
 
@@ -77,6 +78,8 @@ export default function Messages() {
 /** The assistant and the person side by side, then things to ask about. */
 function Sidebar({ mood, at, busy, onAsk }: { mood: Mood; at: number; busy: boolean; onAsk: (text: string) => void }) {
   const { active } = useWindow();
+  const [open, setOpen] = useState(true);
+  const list = useId();
   return (
     <div className="vibrant flex w-[250px] flex-none flex-col bg-sidebar shadow-[inset_-0.5px_0_0_var(--hairline)]">
       <div data-drag className="h-[48px] flex-none" />
@@ -97,17 +100,17 @@ function Sidebar({ mood, at, busy, onAsk }: { mood: Mood; at: number; busy: bool
           </button>
         </li>
       </ul>
-      <h3 className="mt-3.5 px-5 text-2xs font-semibold text-label-2">Ask about</h3>
-      <ul className="scroll min-h-0 flex-1 px-2.5 pb-2.5 pt-1">
-        {topics.map((t) => (
-          <li key={t.label}>
-            <button type="button" disabled={busy} onClick={() => onAsk(t.ask)} className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-[5px] text-left transition-colors duration-150 hover:bg-fill active:bg-fill-2 disabled:opacity-55">
-              <Mark icon={t.icon} size={32} />
-              <span className="min-w-0 flex-1 truncate font-medium">{t.label}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <h3 className="mt-2.5 flex-none px-2.5">
+        <button type="button" aria-expanded={open} aria-controls={open ? list : undefined} onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-1 text-left text-2xs font-semibold text-label-2 outline-offset-[-2px] transition-colors duration-150 hover:bg-fill hover:text-label">
+          <span className="flex-1">Ask about</span>
+          <Glyph name="down" size={12} className={`mr-0.5 flex-none transition-[rotate] duration-300 ${open ? "rotate-180" : ""}`} />
+        </button>
+      </h3>
+      <div className="scroll min-h-0 flex-1 overscroll-contain px-2.5 pb-1 pt-0.5 [mask-image:linear-gradient(#000_calc(100%-14px),transparent)]">
+        <Fold open={open} id={list}>
+          <div className="p-px"><Topics busy={busy} onAsk={onAsk} /></div>
+        </Fold>
+      </div>
       <Here />
     </div>
   );

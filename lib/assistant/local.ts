@@ -56,15 +56,18 @@ function part(p: Project): string {
   return team ? `${me} worked on **${p.title}** in ${p.year} as a ${small(job)} ${/^team of/.test(team) ? "in a" : "on the"} ${team}.` : `${me} did the ${small(job)} for **${p.title}**, in ${p.year}.`;
 }
 
+/** What there is to ask about a project. Blank when its file has no answer. */
+export const questionsOn = (p: Project) => ({
+  how: p.flow.length ? `How does ${p.title} work?` : "",
+  stack: `What is ${p.title} built with?`,
+  // Whoever asks about this site is already trying it.
+  try: p.slug === "new-portfolio" ? "" : `Can I try ${p.title}?`,
+  hard: p.sections.length ? `What was hard about ${p.title}?` : "",
+});
+
 function onProject(p: Project, q: string): Reply {
   const page = [`project:${p.slug}`];
-  const more = {
-    how: p.flow.length ? `How does ${p.title} work?` : "",
-    stack: `What is ${p.title} built with?`,
-    // Whoever asks about this site is already trying it.
-    try: p.slug === "new-portfolio" ? "" : `Can I try ${p.title}?`,
-    hard: p.sections.length ? `What was hard about ${p.title}?` : "",
-  };
+  const more = questionsOn(p);
   const rest = (asked: keyof typeof more) => Object.entries(more).filter(([key, text]) => key !== asked && text).map(([, text]) => text);
 
   if (/\b(try|demo|live|links?|installs?|downloads?|apk|see it|use it|open it|visit)\b/.test(q)) {
@@ -281,7 +284,7 @@ const answers: Answer[] = [
     const list = site.learning;
     if (!list.length || !/\b(learning|goals?|what'?s next|next step|plans?|future|improv\w+)\b/.test(q)) return undefined;
     const going = list.filter((l) => !l.done);
-    return say([`Right now ${me} is learning ${join((going.length ? going : list).map((l) => small(l.title)))}.`], ["learning"], [`What is ${me} good at?`, `What has ${me} built?`]);
+    return say([`Right now ${me} is learning ${join((going.length ? going : list).map((l) => l.title))}.`], ["learning"], [`What is ${me} good at?`, `What has ${me} built?`]);
   },
   (q, raw) => {
     const other = ELSE.exec(raw)?.[1]?.trim();

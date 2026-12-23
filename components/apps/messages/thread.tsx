@@ -10,6 +10,7 @@ import { Glyph } from "../../icons/glyphs";
 import { Button } from "../../ui/bits";
 import { Cards } from "./cards";
 import { Rich } from "./rich";
+import { Rise } from "./rise";
 import { Starters } from "./starters";
 import { Reaction, TapBar } from "./taps";
 
@@ -131,9 +132,7 @@ export function Thread() {
         {state !== "idle" && <Typing first={state === "waiting"} />}
       </div>
 
-      {!messages.length && greeting === hello.length && (
-        <Starters onAsk={send} wrap={(item, i, key) => <Rise as="li" key={key} order={i}>{item}</Rise>} />
-      )}
+      {!messages.length && greeting === hello.length && <Starters onAsk={send} />}
       {state === "idle" && latest?.role === "assistant" && latest.asks && latest.asks.length > 0 && (
         <ul aria-label="Questions you could ask next" className="mt-4 flex flex-wrap justify-end gap-2 pl-8">
           {latest.asks.map((question, i) => (
@@ -217,14 +216,3 @@ const Receipt = ({ message, read }: { message: Message; read: boolean }) => (
     {read ? <>Read <span className="tnum font-normal">{clock(message.at)}</span></> : "Delivered"}
   </p>
 );
-
-/** For everything around the bubbles: cards and suggestions slide up a little. */
-function Rise({ as = "div", order = 0, children }: { as?: "div" | "li"; order?: number; children: ReactNode }) {
-  const calm = useCalm();
-  const Box = as === "li" ? motion.li : motion.div;
-  return (
-    <Box initial={{ opacity: 0, y: calm ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: calm ? 0.15 : 0.34, delay: calm ? 0 : order * 0.06, ease: [0.2, 0.8, 0.2, 1] }}>
-      {children}
-    </Box>
-  );
-}

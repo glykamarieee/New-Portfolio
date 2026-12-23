@@ -6,17 +6,9 @@ import { LIMITS } from "@/lib/assistant/config";
 import { site } from "@/lib/content";
 import { useCalm } from "@/lib/hooks";
 import { Glyph } from "../../icons/glyphs";
-import { Mark } from "./cards";
+import { Topics } from "./topics";
 
-const { assistant, profile } = site;
-
-/** Things to ask about. A row in the sidebar, or behind the plus on a phone. */
-export const topics: { label: string; ask: string; icon: string }[] = [
-  ...site.projects.map((p) => ({ label: p.title, ask: `Tell me about ${p.title}`, icon: p.slug })),
-  { label: "Skills", ask: `What is ${profile.firstName} good at?`, icon: "activity" },
-  { label: "A website or app", ask: `Can ${profile.firstName} build an app for me?`, icon: "appstore" },
-  { label: "A video", ask: "I need a video edited", icon: "premiere" },
-];
+const { assistant } = site;
 
 export function Composer({ field, busy, draft, onDraft, onSend, onStop, plus }: {
   field: RefObject<HTMLTextAreaElement | null>;
@@ -49,7 +41,7 @@ export function Composer({ field, busy, draft, onDraft, onSend, onStop, plus }: 
           <button type="button" aria-label="Things to ask about" aria-expanded={open} disabled={busy} onClick={() => setOpen(!open)} className="grid size-[40px] flex-none place-items-center rounded-full bg-white text-label-2 shadow-control transition-transform duration-200 aria-expanded:rotate-45 disabled:opacity-45 dark:bg-[#2c312f] touch:size-[46px]">
             <Glyph name="plus" size={20} />
           </button>
-          {open && <Topics onClose={() => setOpen(false)} onPick={onSend} />}
+          {open && <TopicMenu onClose={() => setOpen(false)} onPick={onSend} />}
         </>
       )}
       <div className="flex min-h-[40px] min-w-0 flex-1 items-end gap-1 rounded-[20px] bg-white pl-4 pr-[5px] shadow-[0_0_0_.5px_rgb(0_0_0/.14),0_1px_2px_rgb(0_0_0/.06),0_6px_16px_-10px_rgb(0_0_0/.3)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-1px] focus-within:outline-accent-text dark:bg-[#1f2321] dark:shadow-[0_0_0_.5px_rgb(255_255_255/.18)] touch:min-h-[46px] touch:rounded-[23px]">
@@ -92,8 +84,8 @@ export function Composer({ field, busy, draft, onDraft, onSend, onStop, plus }: 
   );
 }
 
-function Topics({ onClose, onPick }: { onClose: () => void; onPick: (text: string) => void }) {
-  const box = useRef<HTMLUListElement>(null);
+function TopicMenu({ onClose, onPick }: { onClose: () => void; onPick: (text: string) => void }) {
+  const box = useRef<HTMLDivElement>(null);
   const calm = useCalm();
   useEffect(() => {
     const away = (e: PointerEvent) => !box.current?.parentElement?.contains(e.target as Node) && onClose();
@@ -101,8 +93,9 @@ function Topics({ onClose, onPick }: { onClose: () => void; onPick: (text: strin
     return () => document.removeEventListener("pointerdown", away, true);
   }, [onClose]);
   return (
-    <motion.ul
+    <motion.div
       ref={box}
+      role="group"
       aria-label="Things to ask about"
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
@@ -113,23 +106,16 @@ function Topics({ onClose, onPick }: { onClose: () => void; onPick: (text: strin
       animate={{ opacity: 1, scale: 1 }}
       transition={calm ? { duration: 0.15 } : { type: "spring", visualDuration: 0.28, bounce: 0.2 }}
       style={{ transformOrigin: "22px 100%" }}
-      className="absolute bottom-[calc(100%-2px)] left-3 z-10 w-[250px] rounded-[20px] bg-white p-1.5 shadow-menu dark:bg-[#2a2f2d]"
+      className="scroll absolute bottom-[calc(100%-2px)] left-3 z-10 max-h-[min(600px,66dvh)] w-[272px] overscroll-contain rounded-[20px] bg-white p-1.5 shadow-menu dark:bg-[#2a2f2d]"
     >
-      {topics.map((t) => (
-        <li key={t.label}>
-          <button
-            type="button"
-            onClick={() => {
-              onPick(t.ask);
-              onClose();
-            }}
-            className="flex min-h-[46px] w-full items-center gap-3 rounded-[14px] px-2 text-left font-medium hover:bg-fill active:bg-fill-2"
-          >
-            <Mark icon={t.icon} size={32} />
-            {t.label}
-          </button>
-        </li>
-      ))}
-    </motion.ul>
+      <Topics
+        roomy
+        busy={false}
+        onAsk={(text) => {
+          onPick(text);
+          onClose();
+        }}
+      />
+    </motion.div>
   );
 }
