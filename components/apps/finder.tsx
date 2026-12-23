@@ -224,12 +224,12 @@ export default function Finder() {
           )}
         </div>
 
-        <div className="flex h-[32px] flex-none items-center gap-4 border-t border-line px-4 text-xs text-label-2 phone:h-[40px]">
+        <div className="flex h-[32px] flex-none items-center gap-4 border-t border-line px-4 text-xs text-label-2 touch:h-[44px]">
           <ol className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden" aria-label="Path">
             {trail(path).map((node, i, all) => (
               <li key={node.path} className="flex min-w-0 items-center gap-1">
                 {i > 0 && <Glyph name="right" size={9} />}
-                <button type="button" onClick={() => go(node.path)} aria-current={i === all.length - 1 ? "location" : undefined} className="flex min-w-0 items-center gap-1.5 rounded-[5px] px-1 py-0.5 hover:bg-fill hover:text-label">
+                <button type="button" onClick={() => go(node.path)} aria-current={i === all.length - 1 ? "location" : undefined} className="flex min-w-0 items-center gap-1.5 rounded-[5px] px-1 py-0.5 hover:bg-fill hover:text-label touch:min-h-[40px] touch:px-1.5">
                   <span className="flex-none phone:hidden"><FileArtwork art={node.art} size={15} /></span>
                   <span className="truncate">{node.name}</span>
                 </button>

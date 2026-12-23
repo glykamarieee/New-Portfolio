@@ -42,7 +42,7 @@ function save(card: string, name: string) {
 export default function Contacts() {
   const { id } = useWindow();
   const box = useRef<HTMLDivElement>(null);
-  const { w } = useSize(box);
+  const { w, h } = useSize(box);
   const wide = w >= 620;
   const [color, setColor] = useState(COLORS[0]);
   const card = useMemo(() => vcard(profile, window.location.origin), []);
@@ -51,7 +51,7 @@ export default function Contacts() {
 
   return (
     <div ref={box} className={`flex h-full bg-window ${wide ? "" : "scroll flex-col"}`}>
-      <Poster color={color} beside={wide} />
+      <Poster color={color} beside={wide} low={wide && h < Math.min(360, w * 0.41) * 1.45} />
       <div className={`selectable min-w-0 flex-1 ${wide ? "scroll" : ""}`}>
         <div data-drag className={wide ? "h-[26px]" : "h-[18px]"} />
         <div className="mx-auto max-w-[520px] px-7 pb-7 phone:px-5">
@@ -148,7 +148,8 @@ const QUICK: { app: "mail" | "messages" | "github"; glyph: GlyphName; label: str
 ];
 
 /** The picture a phone fills its screen with when a friend calls. */
-function Poster({ color, beside }: { color: Color; beside: boolean }) {
+/** `low`: the poster is wider than its shape, so the portrait no longer reaches both edges. */
+function Poster({ color, beside, low }: { color: Color; beside: boolean; low: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const calm = useCalm();
   const lean = (e: Point) => {
@@ -162,12 +163,12 @@ function Poster({ color, beside }: { color: Color; beside: boolean }) {
       data-drag
       onPointerMove={lean}
       onPointerLeave={() => root.current?.style.setProperty("--lean", "0")}
-      className={`@container relative flex-none overflow-hidden transition-[background,color] duration-500 ${beside ? "w-[41%] max-w-[360px]" : "mx-3 mt-1 h-[452px] rounded-[28px]"}`}
+      className={`relative flex-none overflow-hidden transition-[background,color] duration-500 ${beside ? "w-[41%] max-w-[360px] [--u:min(1cqw,.69cqh)] [container-type:size]" : "@container mx-3 mt-1 h-[clamp(452px,118vw,520px)] rounded-[28px]"}`}
       style={{ background: `radial-gradient(110% 62% at 50% 46%, rgb(255 255 255 / .17), transparent), ${color.paper}`, color: color.ink }}
     >
-      <h2 className="absolute inset-x-0 text-center" style={{ bottom: beside ? "96cqw" : "calc(min(104cqw, 440px) - 104px)", transform: "translateX(calc(var(--lean, 0) * -7px))", transition: "transform .35s ease-out" }}>
-        <span className={`block font-semibold leading-none tracking-[-0.01em] ${beside ? "text-[7.4cqw]" : "text-[21px]"}`}>{family ? given : ""}</span>
-        <span className="mt-[1.5cqw] block origin-top scale-y-[1.5] font-extrabold leading-[0.95] tracking-[-0.055em]" style={{ fontSize: `min(${(94 / (0.655 * Math.max(4, (family || given).length))).toFixed(1)}cqw, 116px)`, marginBottom: "0.3em" }}>
+      <h2 className="absolute inset-x-0 text-center" style={{ bottom: beside ? "calc(96 * var(--u))" : "calc(min(104cqw, 440px) - 104px)", transform: "translateX(calc(var(--lean, 0) * -7px))", transition: "transform .35s ease-out" }}>
+        <span className={`block font-semibold leading-none tracking-[-0.01em] ${beside ? "text-[length:calc(7.4*var(--u))]" : "text-[21px]"}`}>{family ? given : ""}</span>
+        <span className="mt-[1.5cqw] block origin-top scale-y-[1.5] font-extrabold leading-[0.95] tracking-[-0.055em]" style={{ fontSize: `min(${(94 / (0.655 * Math.max(4, (family || given).length))).toFixed(1)} * ${beside ? "var(--u)" : "1cqw"}, 116px)`, marginBottom: "0.3em" }}>
           {family || given}
         </span>
       </h2>
@@ -180,7 +181,7 @@ function Poster({ color, beside }: { color: Color; beside: boolean }) {
           priority
           sizes="(min-width: 640px) 380px, 100vw"
           className="pointer-events-none absolute left-1/2 max-w-none drop-shadow-[0_0_26px_rgb(0_0_0/.22)]"
-          style={{ ...(beside ? { width: "108cqw", bottom: 0 } : { width: "min(104cqw, 440px)", bottom: -60, maskImage: "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)" }), transform: "translateX(calc(-50% + var(--lean, 0) * 6px))", transition: "transform .35s ease-out" }}
+          style={{ ...(beside ? { width: "calc(108 * var(--u))", bottom: 0 } : { width: "min(104cqw, 440px)", bottom: -60 }), maskImage: beside && !low ? undefined : "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)", transform: "translateX(calc(-50% + var(--lean, 0) * 6px))", transition: "transform .35s ease-out" }}
           draggable={false}
         />
       ) : (

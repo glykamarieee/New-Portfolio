@@ -113,7 +113,7 @@ export default function HardCut() {
         cut(e.timeStamp);
       }}
     >
-      <div className="relative min-h-[150px] flex-1 overflow-hidden">
+      <div className="relative min-h-[96px] flex-1 overflow-hidden">
         <Shot n={n * 3 + cuts.length} />
         {stage !== "rolling" && (
           <div role="status" className="absolute left-1/2 top-1/2 grid w-[min(400px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 gap-1.5 rounded-[14px] bg-[#17181a] px-6 py-5 text-center">
@@ -145,7 +145,7 @@ export default function HardCut() {
         )}
       </div>
       <Track take={take} cuts={cuts} first={n * 3} head={head} rolling={stage === "rolling"} />
-      <div className="flex h-[60px] flex-none items-center gap-3 px-4 phone:h-[84px] phone:pb-4">
+      <div className="flex h-[60px] flex-none items-center gap-3 px-4 phone:[@media(min-height:481px)]:h-[84px] phone:[@media(min-height:481px)]:pb-4">
         <p className="tnum flex-1 text-label-2">{best === null ? "No best yet" : `Best: ${frames(best)}`}</p>
         <Button look="primary" className="min-w-[128px]" onClick={roll}>
           {{ ready: "Start", rolling: "Cut", cut: "Next take", done: "Play again" }[stage]}

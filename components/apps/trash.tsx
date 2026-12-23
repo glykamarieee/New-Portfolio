@@ -85,11 +85,15 @@ function Bin({ open, setOpen, gone, times }: { open: number | null; setOpen: (in
   }, [open, calm]);
 
   const beside = w >= 640;
-  const depth = beside ? 176 : 164;
+  /** Both buttons stay on one line on the smallest phones. */
+  const slim = w < 360 ? "px-3!" : "";
+  const depth = beside ? 176 : h < 600 ? 128 : 164;
   const wide = Math.min(w - 20, 660);
   const ball = Math.min(116, wide * 0.24);
   const room = h - depth;
-  const size = beside ? Math.min(1.12, (room - 34) / SHEET.h, (w * 0.56 - 28) / SHEET.w) : Math.min((w - 32) / SHEET.w, (h * 0.4) / SHEET.h, 1);
+  /** Where the highest paper in the bin begins. The words end above it. */
+  const pile = room + 22 - ball / 2;
+  const size = beside ? Math.min(1.12, (room - 34) / SHEET.h, (w * 0.56 - 28) / SHEET.w) : Math.max(0.5, Math.min((w - 32) / SHEET.w, (h * 0.4) / SHEET.h, (pile - 196) / SHEET.h, 1));
   const stage = beside ? { x: 30 + (SHEET.w * size) / 2, y: 16 + (SHEET.h * size) / 2 } : { x: w / 2, y: 14 + (SHEET.h * size) / 2 };
 
   const pick = (index: number | null) => {
@@ -109,7 +113,7 @@ function Bin({ open, setOpen, gone, times }: { open: number | null; setOpen: (in
         <div
           role="status"
           className={`selectable absolute flex flex-col justify-center ${beside ? "pr-7" : "px-5 text-center"}`}
-          style={beside ? { left: 30 + SHEET.w * size + 30, right: 0, top: 16, height: SHEET.h * size } : { left: 0, right: 0, top: 14 + SHEET.h * size + 6, height: Math.max(0, room - SHEET.h * size - 26) }}
+          style={beside ? { left: 30 + SHEET.w * size + 30, right: 0, top: 16, height: SHEET.h * size } : { left: 0, right: 0, top: 14 + SHEET.h * size + 6, height: Math.max(0, pile - SHEET.h * size - 26) }}
         >
           {idea ? (
             <>
@@ -130,9 +134,9 @@ function Bin({ open, setOpen, gone, times }: { open: number | null; setOpen: (in
             </p>
           )}
           <div className={`mt-4 flex flex-wrap gap-2 phone:mt-2.5 ${beside ? "" : "justify-center"}`}>
-            {!gone && <Button onClick={() => pick(open === null ? 0 : (open + 1) % site.trash.length)}>{idea ? "Next bad idea" : "Show me one"}</Button>}
+            {!gone && <Button className={slim} onClick={() => pick(open === null ? 0 : (open + 1) % site.trash.length)}>{idea ? "Next bad idea" : "Show me one"}</Button>}
             {idea && (
-              <Button look="quiet" onClick={crumple}>
+              <Button look="quiet" className={slim} onClick={crumple}>
                 Crumple it up
               </Button>
             )}

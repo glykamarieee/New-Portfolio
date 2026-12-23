@@ -70,14 +70,14 @@ export default function Reminders() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setParams({ item: l.id })}
-                className={`rounded-[14px] p-3 text-left transition-[transform,background] active:scale-[0.98] ${on ? "text-white" : "bg-control text-label shadow-control"}`}
+                className={`rounded-[14px] p-3 text-left transition-[transform,background] active:scale-[0.98] phone:px-2.5 ${on ? "text-white" : "bg-control text-label shadow-control"}`}
                 style={on ? { background: l.color } : undefined}
               >
                 <span className="flex items-start justify-between gap-1">
-                  <span className="grid size-[30px] place-items-center rounded-full" style={on ? { background: "#fff", color: l.color } : { background: l.color, color: "#fff" }}>
+                  <span className="grid size-[30px] flex-none place-items-center rounded-full phone:size-[26px]" style={on ? { background: "#fff", color: l.color } : { background: l.color, color: "#fff" }}>
                     <Glyph name={l.glyph} size={17} />
                   </span>
-                  <span className="tnum text-2xl font-semibold leading-none">{counts[l.id]}</span>
+                  <span className="tnum text-2xl font-semibold leading-none phone:text-xl phone:leading-none">{counts[l.id]}</span>
                 </span>
                 <span className="mt-2 block font-semibold leading-tight">{l.name}</span>
               </button>

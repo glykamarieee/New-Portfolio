@@ -62,7 +62,7 @@ export default function Photos() {
   const target = pictures.length <= 2 ? Math.min(420, inner) : compact ? 170 : 224;
   const shelves = [{ name: ALL, photos: mixed, count: everything.length }, ...site.albums.map((a) => ({ name: a.name, photos: a.photos, count: a.photos.length }))];
   const show = (shelf: string) => setParams(shelf === ALL ? {} : { item: shelf });
-  const memories = <Memories key={name} albums={album ? [album] : site.albums} onOpen={album ? undefined : show} className={phone ? "mx-3 mt-1 h-[312px] rounded-[26px]" : compact ? "h-[240px] flex-none" : "h-[330px]"} />;
+  const memories = <Memories key={name} albums={album ? [album] : site.albums} onOpen={album ? undefined : show} className={phone ? "mx-3 mt-1 h-[312px] rounded-[26px] landscape:h-[236px]" : compact ? "h-[240px] flex-none" : "h-[330px]"} />;
 
   return (
     <div className={`relative flex h-full ${compact && !phone ? "flex-col" : ""}`}>

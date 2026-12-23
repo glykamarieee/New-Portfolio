@@ -14,11 +14,19 @@ interface Cell extends Box {
   skill: Skill;
   /** Words that stand in for a logo, and the size that fits them. */
   text?: number;
+  /** Shown in place of the name when that would be too small to read. */
+  mark?: string;
 }
 interface Block extends Box {
   category: SkillCategory;
   cells: Cell[];
 }
+
+/** Row Level Security becomes RLS, and Uvicorn becomes Uv. */
+const initials = (name: string) => {
+  const words = name.split(/[ -]/).filter((word) => /^\w/.test(word));
+  return words.length > 1 ? words.slice(0, 3).map((word) => word[0].toUpperCase()).join("") : name.slice(0, 2);
+};
 
 /** Room for the name of a block, above its cells. */
 const LABEL = 15;
@@ -40,7 +48,10 @@ function plan(w: number, h: number): Block[] {
       const cell = { x: c.x + 1, y: c.y + 1, w: c.w - 2, h: c.h - 2, skill };
       if (hasBrand(skill.name)) return cell;
       const words = skill.name.split(/[ -]/);
-      return { ...cell, text: Math.max(5.5, Math.min(10.5, (cell.w - 5) / (Math.max(...words.map((x) => x.length)) * 0.57), (cell.h - 5) / (words.length * 1.15))) };
+      const text = Math.min(10.5, (cell.w - 5) / (Math.max(...words.map((x) => x.length)) * 0.57), (cell.h - 5) / (words.length * 1.15));
+      if (text >= 8) return { ...cell, text };
+      const mark = initials(skill.name);
+      return { ...cell, mark, text: Math.min(15, (cell.w - 4) / (mark.length * 0.7), (cell.h - 4) / 1.15) };
     });
     return { ...block, category, cells };
   });
@@ -117,7 +128,7 @@ export function Die({ picked, type, project, found, onPick, onType, still }: {
         <i key={side} aria-hidden="true" data-side={side} className="die-pads absolute" />
       ))}
       <div ref={box} className="relative min-h-0 flex-1">
-        <div className="absolute inset-0 overflow-hidden rounded-[4px] bg-[#070809] shadow-[0_0_0_1px_rgb(255_255_255/.1),0_2px_10px_rgb(0_0_0/.6)]">
+        <div className="absolute inset-0 isolate overflow-hidden rounded-[4px] bg-[#070809] shadow-[0_0_0_1px_rgb(255_255_255/.1),0_2px_10px_rgb(0_0_0/.6)]">
           <div
             onKeyDown={steer}
             className={`absolute inset-0 origin-top-left ${calm ? "" : "transition-transform duration-[620ms] ease-[cubic-bezier(.22,.9,.26,1)]"}`}
@@ -145,7 +156,7 @@ export function Die({ picked, type, project, found, onPick, onType, still }: {
                     const body = (
                       <>
                         {c.text ? (
-                          <span className="font-semibold leading-[1.12] tracking-[-0.01em]" style={{ fontSize: near === b ? 12.5 / zoom : c.text }}>{c.skill.name}</span>
+                          <span className="font-semibold leading-[1.12] tracking-[-0.01em]" style={{ fontSize: near === b ? 12.5 / zoom : c.text }}>{near === b ? c.skill.name : (c.mark ?? c.skill.name)}</span>
                         ) : (
                           <>
                             <Brand name={c.skill.name} size={Math.min(c.w, c.h) * (near === b ? 0.4 : c.w < 30 ? 0.62 : 0.52)} />

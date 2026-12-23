@@ -8,7 +8,7 @@ import { useCalm } from "@/lib/hooks";
 import { play } from "@/lib/sound";
 import { useMenus } from "@/lib/store/ui";
 import { Glyph } from "../icons/glyphs";
-import { useWindow } from "../system/window-context";
+import { useSize, useWindow } from "../system/window-context";
 import { Lcd } from "./calculator/lcd";
 
 type Look = "digit" | "tool" | "op" | "equals" | "clear";
@@ -30,7 +30,12 @@ const COLORS: Record<Look, [face: string, ink: string]> = {
 const LINE = 21;
 
 export default function Calculator() {
-  const { id, setTitle, active } = useWindow();
+  const { id, setTitle, active, shell } = useWindow();
+  const box = useRef<HTMLDivElement>(null);
+  const { w, h } = useSize(box);
+  const flat = shell === "phone" && w > h;
+  /** Too little paper to stack its two buttons beside it. */
+  const low = shell === "phone" && !flat && h < 530;
   const [{ calc, tape, roll }, set] = useState<{ calc: typeof START; tape: Line[]; roll: number }>({ calc: START, tape: [], roll: 0 });
   const [hit, setHit] = useState<string | null>(null);
   const timer = useRef(0);
@@ -81,29 +86,29 @@ export default function Calculator() {
   }, [active]);
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#ddd8cb] dark:bg-[#33302c]">
-      <div data-drag className="relative min-h-0 flex-1">
-        <div className="absolute inset-y-0 left-[76px] right-[20px] phone:left-[84px] phone:right-[28px]">
+    <div ref={box} className={`flex h-full overflow-hidden bg-[#ddd8cb] dark:bg-[#33302c] ${flat ? "" : "flex-col"}`}>
+      <div data-drag className="relative min-h-0 min-w-0 flex-1">
+        <div className={`absolute inset-y-0 left-[76px] right-[20px] ${low ? "phone:left-[132px]" : "phone:left-[84px]"} phone:right-[28px]`}>
           <AnimatePresence initial={false}>
             <Paper key={roll} tape={tape} />
           </AnimatePresence>
         </div>
-        <div className="absolute bottom-[14px] left-[18px] grid gap-1.5 phone:left-[22px]">
+        <div className={`absolute left-[18px] flex gap-1.5 phone:left-[22px] ${low ? "bottom-[9px]" : "bottom-[14px] flex-col"}`}>
           <Tool label="Copy the paper tape" glyph="copy" disabled={tape.length === 0} onClick={() => void copyText(written)} />
           <Tool label="Tear off the paper" glyph="cut" disabled={tape.length === 0} onClick={tear} />
         </div>
       </div>
 
-      <div className="relative flex-none rounded-t-[20px] bg-[linear-gradient(180deg,#322f2d,#1f1d1c_16%,#191817)] px-[17px] pb-[18px] pt-[22px] shadow-[inset_0_1px_0_rgb(255_255_255/.22),0_-10px_20px_-8px_rgb(0_0_0/.5)] phone:mx-auto phone:w-full phone:max-w-[440px] phone:px-6 phone:pb-7">
-        <i aria-hidden="true" className="absolute left-[70px] right-[14px] top-[7px] h-[5px] rounded-full bg-[#050505] shadow-[0_1px_0_rgb(255_255_255/.16)] phone:left-[78px] phone:right-[22px]" />
+      <div className={`relative flex-none bg-[linear-gradient(180deg,#322f2d,#1f1d1c_16%,#191817)] ${flat ? "flex w-[54%] flex-col rounded-l-[20px] px-5 pb-3 pt-4 shadow-[-10px_0_20px_-8px_rgb(0_0_0/.5)]" : "rounded-t-[20px] px-[17px] pb-[18px] pt-[22px] shadow-[inset_0_1px_0_rgb(255_255_255/.22),0_-10px_20px_-8px_rgb(0_0_0/.5)] phone:mx-auto phone:w-full phone:max-w-[440px] phone:px-6 phone:pb-7"}`}>
+        {!flat && <i aria-hidden="true" className={`absolute left-[70px] right-[14px] top-[7px] h-[5px] rounded-full bg-[#050505] shadow-[0_1px_0_rgb(255_255_255/.16)] ${low ? "phone:left-[126px]" : "phone:left-[78px]"} phone:right-[22px]`} />}
         <output aria-live="polite" aria-label="Result" className="relative block rounded-[7px] bg-[linear-gradient(180deg,#a5b097,#b7c2a8_30%,#bcc6ae)] px-2.5 pb-[7px] pt-[15px] text-[#1c2218] shadow-[inset_0_3px_7px_rgb(0_0_0/.5),0_1px_0_rgb(255_255_255/.14)]">
           <span className="sr-only">{text}</span>
           <span aria-hidden="true" className="absolute left-3 top-[3px] text-[11px] font-bold leading-none">
             {KEYS.find(([k]) => k === calc.waiting.at(-1)?.op)?.[1]}
           </span>
-          <Lcd text={text} className="block w-full" />
+          <Lcd text={text} className={`block w-full ${flat ? "max-h-[38px]" : ""}`} />
         </output>
-        <div role="group" aria-label="Keys" className="mt-[15px] grid grid-cols-4 justify-items-center gap-[10px] phone:gap-[14px]">
+        <div role="group" aria-label="Keys" className={flat ? "mt-3 grid min-h-0 flex-1 grid-cols-4 gap-[8px]" : "mt-[15px] grid grid-cols-4 justify-items-center gap-[10px] phone:gap-[min(14px,1.7dvh)]"}>
           {KEYS.map(([key, face, name, look]) => {
             const [color, ink] = COLORS[look];
             const entry = key === "clear" && canClearEntry(calc);
@@ -117,7 +122,7 @@ export default function Calculator() {
                 // Keeps the keyboard with the window, so Enter still means equals.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => enter(key)}
-                className="grid aspect-square w-[54px] place-items-center rounded-full text-[21px] font-medium leading-none shadow-[0_3px_4px_rgb(0_0_0/.65),0_0_0_1.5px_#0c0b0b,inset_0_1px_0_rgb(255_255_255/.2)] outline-offset-[3px] transition-[scale,filter] duration-100 hover:brightness-[1.12] active:scale-[0.94] active:brightness-90 data-[hit]:scale-[0.94] data-[hit]:brightness-90 phone:w-[min(74px,9.2dvh)] phone:text-[27px]"
+                className={`grid place-items-center rounded-full text-[21px] font-medium leading-none ${flat ? "min-h-0 w-full" : "aspect-square w-[54px] phone:w-[min(74px,8.3dvh)] phone:text-[min(27px,3.4dvh)]"} shadow-[0_3px_4px_rgb(0_0_0/.65),0_0_0_1.5px_#0c0b0b,inset_0_1px_0_rgb(255_255_255/.2)] outline-offset-[3px] transition-[scale,filter] duration-100 hover:brightness-[1.12] active:scale-[0.94] active:brightness-90 data-[hit]:scale-[0.94] data-[hit]:brightness-90`}
                 style={{ color: ink, background: `radial-gradient(circle at 50% 22%, color-mix(in srgb, ${color}, white 20%), ${color} 62%, color-mix(in srgb, ${color}, black 20%))`, outlineColor: "#f1bf2f" }}
               >
                 {key === "back" ? <Glyph name="left" size={19} /> : entry ? "C" : face}

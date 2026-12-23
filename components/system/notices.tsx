@@ -31,9 +31,10 @@ export function Notices() {
   const notices = useUI((s) => s.notices);
   const dismiss = useUI((s) => s.dismiss);
   const calm = useCalm();
+  const covered = useUI((s) => s.overlay === "launchpad");
 
   return (
-    <div role="region" aria-label="Notifications" aria-live="polite" className="pointer-events-none absolute right-3 top-[40px] z-[580] w-[336px] max-w-[calc(100vw-24px)]">
+    <div role="region" aria-label="Notifications" aria-live="polite" className={`pointer-events-none absolute right-3 top-[40px] z-[580] w-[336px] max-w-[calc(100vw-24px)] ${covered ? "invisible" : ""}`}>
       <AnimatePresence>
         {notices.map((n) => (
           <motion.div

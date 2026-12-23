@@ -8,13 +8,12 @@ import { site, SHOW_TODO } from "@/lib/content";
 import { useCalm, useViewport, type Shell } from "@/lib/hooks";
 import { appPath } from "@/lib/links";
 import { track } from "@/lib/pointer";
+import { CELL, FIRST_NOTE, scatter } from "@/lib/scatter";
 import { useDesktop, type IconSpot } from "@/lib/store/desktop";
 import { useUI, type MenuEntry } from "@/lib/store/ui";
 import { useWindows } from "@/lib/store/windows";
 import { MENU_BAR } from "@/lib/windows/geometry";
 import { FileIcon, FolderIcon, TrashIcon } from "../icons/app-icons";
-
-const CELL = { w: 128, h: 126 };
 
 interface DesktopItem {
   id: string;
@@ -65,37 +64,7 @@ const projects = site.projects.map<DesktopItem>((p) => ({
 
 const items: DesktopItem[] = [about, ...(site.hasResume || SHOW_TODO ? [resume] : []), ...projects, bin];
 
-/** A loose scatter that never covers the hero, whatever the screen size. */
-function scatter(vw: number, vh: number, dock: number): Record<string, { x: number; y: number }> {
-  const spots: Record<string, { x: number; y: number }> = {};
-  const floor = vh - dock - 18 - CELL.h;
-  const wobble = [0, 13, -11, 8, -15, 10, -6, 14];
-  const portrait = vh > vw;
-
-  if (portrait) {
-    const count = projects.length;
-    const pitch = count > 1 ? (vw - 72 - CELL.w) / (count - 1) : 0;
-    const top = vh * 0.56;
-    projects.forEach((p, i) => (spots[p.id] = { x: 36 + i * pitch, y: top + (i % 2) * 64 + wobble[i % 8] }));
-    spots[about.id] = { x: 44, y: Math.min(floor, top + 214) };
-    spots[resume.id] = { x: 172, y: Math.min(floor, top + 226) };
-  } else {
-    const word = Math.min(250, vw * 0.14, vh * 0.29) * 3.4;
-    const spread = Math.max(84, Math.min(250, (vw - word) / 2 - 32 - CELL.w));
-    const top = Math.min(174, vh * 0.2);
-    const room = floor - 116 - top;
-    const step = projects.length > 1 ? Math.min(106, room / (projects.length - 1)) : 0;
-    projects.forEach((p, i) => {
-      const inner = i % 2 === 0;
-      spots[p.id] = { x: vw - CELL.w - 26 - spread * (inner ? 0.86 : 0.14) - wobble[i % 8], y: top + i * step };
-    });
-    const under = Math.min(336, vh * 0.42);
-    spots[about.id] = { x: 34, y: Math.min(under, floor - 134) };
-    spots[resume.id] = { x: 48, y: Math.min(under + 134, floor) };
-  }
-  spots[bin.id] = { x: vw - CELL.w - 40, y: floor };
-  return spots;
-}
+const ids = { projects: projects.map((p) => p.id), about: about.id, resume: resume.id, bin: bin.id };
 
 /** After Clean Up: columns from the top right, as on a Mac. */
 function columns(vw: number, vh: number, dock: number) {
@@ -121,7 +90,7 @@ export function DesktopIcons({ shell }: { shell: Shell }) {
   const dragged = useRef(false);
 
   const places = useMemo(() => {
-    const base = tidy ? columns(vw, vh, dock) : scatter(vw, vh, dock);
+    const base = tidy ? columns(vw, vh, dock) : scatter(vw, vh, dock, shell === "tablet" ? FIRST_NOTE.touch : FIRST_NOTE.mouse, ids);
     return Object.fromEntries(
       items.map(({ id }) => {
         const spot = saved[id];
@@ -129,7 +98,7 @@ export function DesktopIcons({ shell }: { shell: Shell }) {
         return [id, { x: Math.min(Math.max(0, at.x), vw - CELL.w), y: Math.min(Math.max(MENU_BAR + 4, at.y), Math.max(MENU_BAR + 4, vh - dock - CELL.h)) }];
       }),
     );
-  }, [saved, tidy, vw, vh, dock]);
+  }, [saved, tidy, vw, vh, dock, shell]);
 
   const drag = (item: DesktopItem) => (e: React.PointerEvent) => {
     if (e.button !== 0) return;

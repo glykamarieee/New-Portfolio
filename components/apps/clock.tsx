@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cityNamed, daylight, findCities, sunAt, type City } from "@/lib/cities";
 import { site } from "@/lib/content";
-import { useNow } from "@/lib/hooks";
+import { useNow, useViewport } from "@/lib/hooks";
 import { useClock } from "@/lib/store/clock";
 import { differenceText, hourText, localZone, offsetOf, wallTime, type Wall } from "@/lib/time";
 import world from "@/lib/world.json";
@@ -143,7 +143,8 @@ function WorldMap({ at, home, pins }: { at: number; home: { name: string; lat: n
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const { w } = useSize(box);
-  const h = Math.round(Math.min(250, Math.max(130, w * 0.3)));
+  const { h: screen } = useViewport();
+  const h = Math.round(Math.min(250, screen * 0.3, Math.max(130, w * 0.3)));
   const minute = Math.floor(at / 60_000) * 60_000;
   // The world keeps its shape: it is centered, and the ocean fills the rest.
   const scale = Math.min(w / 360, h / SPAN) * 1.02;
@@ -177,19 +178,31 @@ function WorldMap({ at, home, pins }: { at: number; home: { name: string; lat: n
   }, [w, h, minute, scale, left, top]);
 
   const homeAt = spot(home.lat, home.lon);
+  // A name goes right of its dot, or left of it. One that would cover another name is left out.
+  const taken = [{ x: homeAt.x - 7, y: homeAt.y - 9, w: 18 + home.name.length * 7.2, h: 18 }];
+  const sides = pins.map((c) => {
+    const { x, y } = spot(c.lat, c.lon);
+    const long = c.name.length * 6.3;
+    return (["start", "end"] as const).find((side) => {
+      const name = { x: side === "start" ? x - 4 : x - 8 - long, y: y - 8, w: long + 13, h: 16 };
+      const fits = name.x > 0 && name.x + name.w < w && !taken.some((t) => name.x < t.x + t.w && name.x + name.w > t.x && name.y < t.y + t.h && name.y + name.h > t.y);
+      if (fits) taken.push(name);
+      return fits;
+    });
+  });
   return (
     <div ref={box} className="relative flex-none overflow-hidden bg-[#0d1526]" style={{ height: h }}>
       <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label="World map. Bright dots are where it is day, dark blue dots are where it is night." />
       {w > 0 && (
         <svg width={w} height={h} className="absolute inset-0" aria-hidden="true">
-          {pins.map((c) => {
+          {pins.map((c, i) => {
             const { x, y } = spot(c.lat, c.lon);
-            const end = x > w - 90;
+            const side = sides[i];
             return (
               <g key={c.name}>
                 <circle cx={x} cy={y} r="3.4" fill="#fff" stroke="#0d1526" strokeWidth="1.4" />
-                {w > 560 && (
-                  <text x={x + (end ? -7 : 7)} y={y + 3.6} textAnchor={end ? "end" : "start"} fontSize="11" fontWeight="600" fill="#fff" stroke="#0d1526" strokeWidth="3" paintOrder="stroke">
+                {w > 560 && side && (
+                  <text x={x + (side === "end" ? -7 : 7)} y={y + 3.6} textAnchor={side} fontSize="11" fontWeight="600" fill="#fff" stroke="#0d1526" strokeWidth="3" paintOrder="stroke">
                     {c.name}
                   </text>
                 )}

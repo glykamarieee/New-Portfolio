@@ -115,7 +115,7 @@ function Card({ service: s, wide, height, onOpen }: { service: Service; wide: bo
   const strip = s.icon === "layout" || s.icon === "camera";
   const words = (
     <>
-      <h3 className={`font-bold leading-[1.02] tracking-[-0.04em] ${wide && !strip ? "text-[clamp(30px,4.6cqw,42px)]" : "text-[28px]"}`}>
+      <h3 className={`font-bold leading-[1.02] tracking-[-0.04em] ${wide && !strip ? "max-w-[7.4em] text-[clamp(30px,4.6cqw,42px)]" : "text-[clamp(23px,8.3cqw,28px)]"}`}>
         <button type="button" onClick={() => onOpen(s)} className="text-left outline-current after:absolute after:inset-0">{s.name}</button>
       </h3>
       <p className={`mt-1.5 text-base font-medium leading-snug ${look.light ? "text-white/85" : "text-label-2"}`}>{s.subtitle}</p>

@@ -78,7 +78,7 @@ function Hero({ project: p, go }: PageProps) {
               <ProjectIcon slug={p.slug} size={62} eager />
               <p className="pt-1 text-sm leading-[1.5]">{p.role}<br />{p.year}</p>
             </div>
-            <h2 className="mt-7 text-[54px] font-light leading-[.92] tracking-[-0.065em] @3xl:text-[104px]">{p.title}</h2>
+            <h2 className="mt-7 text-[min(54px,15.2cqw)] font-light leading-[.92] tracking-[-0.065em] @3xl:text-[70px] @5xl:text-[104px]">{p.title}</h2>
             <p className="mt-4 max-w-[25ch] text-[22px] leading-[1.22] tracking-[-0.03em] @3xl:text-[27px]">{p.tagline}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {p.live && (
@@ -91,7 +91,7 @@ function Hero({ project: p, go }: PageProps) {
             </div>
           </div>
           <div className="@3xl:pt-[92px] @3xl:text-right">
-            <p role="status" aria-label={`${percent} percent left in ${name}`} className="tnum text-[84px] font-light leading-[.8] tracking-[-0.075em] @3xl:text-[124px]">
+            <p role="status" aria-label={`${percent} percent left in ${name}`} className="tnum text-[84px] font-light leading-[.8] tracking-[-0.075em] @3xl:text-[96px] @5xl:text-[124px]">
               {percent}<span className="text-[.45em] tracking-[-0.04em]">%</span>
             </p>
             <p className="mt-3 text-base">{percent <= 20 ? "Refill now" : percent <= 50 ? "Running low" : "Plenty left"} in {name}</p>
@@ -112,7 +112,7 @@ function Hero({ project: p, go }: PageProps) {
             </PhoneFrame>
           )}
         </div>
-        <Truth className="mx-auto max-w-[62ch] pb-6 pt-5 text-center text-[#111312]">The real dashboard, on made-up dispensers. Click around in it, or open the live site.</Truth>
+        <Truth className="mx-auto max-w-[62ch] pb-6 pt-5 text-center text-[#111312]">The real dashboard, on made-up dispensers. Try it here, or open the live site.</Truth>
       </div>
     </header>
   );

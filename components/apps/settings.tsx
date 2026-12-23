@@ -29,12 +29,14 @@ const PAGES: { id: string; name: string; glyph: GlyphName; color: string; now?: 
 ];
 
 export default function Settings() {
-  const { id, params, setParams, setTitle, compact } = useWindow();
+  const { id, params, setParams, setTitle, compact, shell } = useWindow();
   const settings = useSettings();
-  const page = PAGES.find((p) => p.id === params.item) ?? PAGES[0];
+  // The row of apps on a phone does not swell, so there is nothing to choose.
+  const pages = shell === "phone" ? PAGES.filter((p) => p.id !== "dock") : PAGES;
+  const page = pages.find((p) => p.id === params.item) ?? pages[0];
 
   useEffect(() => setTitle(page.name), [page.name, setTitle]);
-  useMenus(id, () => [{ title: "View", items: PAGES.map((p) => ({ label: p.name, checked: p.id === page.id, run: () => setParams({ item: p.id }) })) }], [page.id]);
+  useMenus(id, () => [{ title: "View", items: pages.map((p) => ({ label: p.name, checked: p.id === page.id, run: () => setParams({ item: p.id }) })) }], [page.id]);
 
   return (
     <Split
@@ -47,10 +49,10 @@ export default function Settings() {
             <Portrait size={44} className="phone:size-[58px]!" />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{site.profile.name}</span>
-              <span className="block truncate text-xs text-label-2">{site.profile.role}</span>
+              <span className="block text-balance text-xs leading-[1.35] text-label-2">{site.profile.role}</span>
             </span>
           </button>
-          {PAGES.map((p) => (
+          {pages.map((p) => (
             <SideItem
               key={p.id}
               icon={

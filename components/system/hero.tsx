@@ -41,7 +41,7 @@ const spots: Spot[] = [
   { id: "film", name: cut.name, box: [1322, -640, REEL_X + R + 8 - 1322, 662], text: `Film, fresh off the reel. Opens ${cut.name}, ${cut.about.charAt(0).toLowerCase()}${cut.about.slice(1)}.`, show: cut.visible, run: (el) => openApp(cut.id, undefined, el) },
   { id: "code", name: apps.vscode.name, box: [AT.l + 6, -660, 362, 682], text: "The slash in </>. Opens the code behind the projects.", show: apps.vscode.visible, run: (el) => openApp("vscode", undefined, el) },
   { id: "me", name: "Bio", box: [AT.i + 22, -664, 298, 686], text: "i is for I. Hi, I'm Glyka. Opens the bio.", show: apps.notes.visible, run: (el) => openApp("notes", undefined, el) },
-  { id: "sea", name: "Day and night", box: round(AT.sea), text: "A window on the sea off Cebu. Click for day or night.", show: true, run: () => useSettings.getState().set({ appearance: document.documentElement.dataset.theme === "dark" ? "light" : "dark" }) },
+  { id: "sea", name: "Day and night", box: round(AT.sea), text: "A window on the sea off Cebu. It turns day into night, and back.", show: true, run: () => useSettings.getState().set({ appearance: document.documentElement.dataset.theme === "dark" ? "light" : "dark" }) },
   { id: "dot", name: apps.mail.name, box: [AT.dot - 78, -134, 156, 156], text: "One message is missing: yours. Opens Mail.", show: apps.mail.visible, run: (el) => openApp("mail", undefined, el) },
 ];
 
@@ -193,7 +193,8 @@ export function Word({ className, onPoint }: { className: string; onPoint?: (id:
               if (s.id === "lens") setShots((n) => n + 1);
               s.run(e.currentTarget);
             }}
-            className="group/spot pointer-events-auto absolute text-[11px] outline-none"
+            // The full stop is tiny on a phone, so it can be hit from the empty space around it.
+            className={`group/spot pointer-events-auto absolute text-[11px] outline-none ${s.id === "dot" ? "touch:after:absolute touch:after:-bottom-[14px] touch:after:-left-[5px] touch:after:-right-[24px] touch:after:-top-[24px] touch:after:content-['']" : ""}`}
             style={place(s.box)}
           >
             {/* Picked like a layer in a design file. */}

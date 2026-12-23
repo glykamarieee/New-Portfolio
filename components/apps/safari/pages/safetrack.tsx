@@ -10,7 +10,7 @@ import { SafeZoneFigure } from "../../../figures/safe-zone";
 import { ProjectIcon } from "../../../icons/project-icon";
 import { Swipe } from "../../../ui/swipe";
 import { Install } from "./install";
-import { Act, Away, BuiltWith, Chapter, Crop, NextUp, Sheet, Story, Truth, WRAP, type PageProps, type Skin } from "../kit";
+import { Act, Away, BuiltWith, Chapter, Crop, EVENING, NextUp, Sheet, Story, Truth, WRAP, type PageProps, type Skin } from "../kit";
 
 export const safetrackSkin: Skin = {
   font: "font-jakarta",
@@ -66,10 +66,12 @@ function Hero({ project: p }: PageProps) {
   const [at, setAt] = useState(0);
   const [alarm, setAlarm] = useState<Alarm>("");
   const [dark, setDark] = useState(true);
+  const [live, setLive] = useState(false);
   const [map, setMap] = useState<string>("standard");
   const [startMap, setStartMap] = useState<string>("standard");
   const [notice, setNotice] = useState<{ id: number; title: string; details: string } | null>(null);
   const count = useRef(0);
+  const onLive = useCallback(() => setLive(true), []);
 
   const hear = useCallback((data: Record<string, unknown>) => {
     if (data.safetrack === "tone") setDark(Boolean(data.dark));
@@ -92,6 +94,7 @@ function Hero({ project: p }: PageProps) {
     setAt(0);
     setAlarm("");
     setDark(true);
+    setLive(false);
     setStartMap(map);
   };
   const status =
@@ -141,7 +144,7 @@ function Hero({ project: p }: PageProps) {
         </div>
 
         <div className="relative mx-auto w-[min(292px,80vw)] @3xl:-mb-16 @3xl:mt-0">
-          <PhoneFrame dark={dark}>
+          <PhoneFrame dark={dark} time={live ? undefined : EVENING}>
             <LiveScreen
               key={round}
               ref={phone}
@@ -153,6 +156,7 @@ function Hero({ project: p }: PageProps) {
               height={PHONE.h}
               sizes="300px"
               onMessage={hear}
+              onLive={onLive}
             />
           </PhoneFrame>
           <AnimatePresence>
@@ -192,7 +196,7 @@ function Hero({ project: p }: PageProps) {
         </div>
       </div>
       <div className={`${WRAP} relative hidden pb-5 @3xl:block`}>
-        <Truth className="max-w-[60ch] font-medium">The phone runs the real SafeTrack app, on a made-up family. Click around in it.</Truth>
+        <Truth className="max-w-[60ch] font-medium">The phone runs the real SafeTrack app, on a made-up family. Go ahead and use it.</Truth>
       </div>
     </header>
   );

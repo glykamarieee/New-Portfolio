@@ -121,7 +121,7 @@ function Desks({ photos, moving }: { photos: Photo[]; moving: boolean }) {
 
 function Poster({ moving }: { moving: boolean }) {
   return (
-    <motion.div className="absolute bottom-[-24%] right-[3%] aspect-square h-[113%] phone:bottom-[-16%] phone:right-[-20%] phone:h-[98%]" initial={{ scale: 1, x: 14 }} animate={{ scale: moving ? 1.07 : 1, x: moving ? -10 : 0 }} transition={{ duration: moving ? SECONDS + 1 : 0, ease: "linear" }}>
+    <motion.div className="absolute bottom-[-24%] right-[3%] aspect-square h-[113%] phone:portrait:bottom-[-16%] phone:portrait:right-[-20%] phone:portrait:h-[98%]" initial={{ scale: 1, x: 14 }} animate={{ scale: moving ? 1.07 : 1, x: moving ? -10 : 0 }} transition={{ duration: moving ? SECONDS + 1 : 0, ease: "linear" }}>
       <Image src="/media/portraits/portrait-poster.webp" alt="" fill sizes="520px" className="object-contain" draggable={false} />
     </motion.div>
   );

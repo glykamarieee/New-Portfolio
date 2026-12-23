@@ -62,10 +62,10 @@ function Page({ copies, live = false }: { copies: number; live?: boolean }) {
           </LaptopFrame>
         </div>
         <p aria-live={live ? "polite" : undefined} className="absolute inset-x-0 bottom-[9px] text-center text-sm">
-          {deep === 0 || !live ? "Click the screen to look closer" : `${deep} ${deep === 1 ? "portfolio" : "portfolios"} deep${deep >= 5 ? ". There is no bottom" : ""}`}
+          {deep === 0 || !live ? "Press the screen to look closer" : `${deep} ${deep === 1 ? "portfolio" : "portfolios"} deep${deep >= 5 ? ". There is no bottom" : ""}`}
         </p>
       </div>
-      <ul aria-label="Built with" className="flex justify-center gap-5 pb-1 pt-4">
+      <ul aria-label="Built with" className="flex justify-center gap-5 pb-1 pt-4 touch:pt-3">
         {TOOLS.map((tool) => (
           <li key={tool} title={tool}>
             <Brand name={tool} size={24} />
@@ -73,7 +73,7 @@ function Page({ copies, live = false }: { copies: number; live?: boolean }) {
           </li>
         ))}
       </ul>
-      <dl className="mx-auto mt-3 grid w-[292px] grid-cols-[92px_1fr] gap-x-3 gap-y-[7px] text-sm">
+      <dl className="mx-auto mt-3 grid w-[292px] grid-cols-[92px_1fr] gap-x-3 gap-y-[7px] text-sm touch:mt-2 touch:w-[344px] touch:gap-y-[4px]">
         {facts.map(([label, value]) => (
           <div key={label} className="contents">
             <dt className="text-right text-label-2">{label}</dt>
@@ -81,7 +81,7 @@ function Page({ copies, live = false }: { copies: number; live?: boolean }) {
           </div>
         ))}
       </dl>
-      <div className="mt-auto flex justify-center gap-2 pb-5 pt-4">
+      <div className="mt-auto flex justify-center gap-2 pb-5 pt-4 touch:pb-3.5 touch:pt-2.5">
         {live ? (
           <>
             {source && <a href={source} target="_blank" rel="noreferrer" className={`${button} bg-accent text-white hover:brightness-95`}>View source</a>}

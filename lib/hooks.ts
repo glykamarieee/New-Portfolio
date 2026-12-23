@@ -58,7 +58,8 @@ export function useViewport(): { w: number; h: number } {
 
 export type Shell = "desktop" | "tablet" | "phone";
 
-const PHONE = "(max-width: 639px), ((max-height: 480px) and (pointer: coarse))";
+/** Narrow, or a phone on its side. A tablet with its keyboard open is short too, but wider. */
+const PHONE = "(max-width: 639px), ((max-height: 480px) and (max-width: 1000px) and (pointer: coarse))";
 const TABLET = "(max-width: 1023px), (pointer: coarse)";
 
 export function readShell(): Shell {

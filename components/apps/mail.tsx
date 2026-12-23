@@ -45,7 +45,8 @@ export default function Mail() {
   const [stamp, setStamp] = useState<StampId>("bridge");
   const body = useRef<HTMLTextAreaElement>(null);
   const box = useRef<HTMLFormElement>(null);
-  const wide = useSize(box).w >= 720;
+  const { w, h } = useSize(box);
+  const wide = w >= 720 && h >= 420;
   const calm = useCalm();
 
   // "Get" in the App Store while this window is already open.
@@ -176,7 +177,7 @@ export default function Mail() {
                 value={draft.body}
                 maxLength={4000}
                 onChange={(e) => change({ body: e.target.value })}
-                placeholder={wide ? `Write to ${profile.firstName}` : `Write to ${profile.firstName}, or start with one of these`}
+                placeholder={wide ? `Write to ${profile.firstName}` : w < 370 ? "Write, or start with these" : `Write to ${profile.firstName}, or start with one of these`}
                 className="scroll selectable ruled h-full w-full resize-none px-7 pb-4 pt-[14px] text-[17px] leading-[32px] outline-none placeholder:text-[#747d85] phone:px-5"
               />
               {empty && !wide && (

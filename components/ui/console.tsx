@@ -203,7 +203,8 @@ export function Console({ ref, greeting, first, keys, onExit }: {
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="go"
-              className={`relative w-full bg-transparent caret-accent-text outline-none [caret-shape:block] ${fits ? "text-transparent" : ""}`}
+              // Drawn at the size of the lines around it, while the phone still sees 16px and does not zoom in.
+              className={`relative block w-full origin-top-left bg-transparent caret-accent-text outline-none [caret-shape:block] phone:h-[24px] phone:w-[114.29%] phone:scale-[.875] phone:leading-[24px] tablet:h-[23.7px] tablet:w-[118.52%] tablet:scale-[.84375] tablet:leading-[23.7px] touch:-mb-[3px] ${fits ? "text-transparent" : ""}`}
             />
             </span>
           </label>

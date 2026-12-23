@@ -3,8 +3,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRef } from "react";
 import { deleteNote } from "@/lib/actions";
-import { useCalm, useViewport } from "@/lib/hooks";
+import { useCalm, useShell, useViewport } from "@/lib/hooks";
 import { track } from "@/lib/pointer";
+import { FIRST_NOTE } from "@/lib/scatter";
 import { play } from "@/lib/sound";
 import { NOTE_COLORS, useDesktop, type Note, type NoteColor } from "@/lib/store/desktop";
 import { useUI } from "@/lib/store/ui";
@@ -19,12 +20,11 @@ export const NOTE_PAPER: Record<NoteColor, { paper: string; strip: string; ink: 
   pink: { paper: "#fbd3df", strip: "#f4bccd", ink: "#401525", soft: "#74455a" },
 };
 
-const WIDTH = 236;
-
 export function Stickies() {
   const notes = useDesktop((s) => s.notes);
   const ready = useUI((s) => s.phase === "ready");
   const calm = useCalm();
+  const { w: width } = useShell() === "tablet" ? FIRST_NOTE.touch : FIRST_NOTE.mouse;
   return (
     <AnimatePresence>
       {ready &&
@@ -36,21 +36,21 @@ export function Stickies() {
             exit={{ opacity: 0, scale: calm ? 1 : 0.92, transition: { duration: 0.15 } }}
             transition={calm ? { duration: 0.2 } : { type: "spring", stiffness: 280, damping: 22 }}
             className="pointer-events-none absolute inset-0"
-            style={{ transformOrigin: `${note.x + WIDTH / 2}px ${note.y + 80}px` }}
+            style={{ transformOrigin: `${note.x + width / 2}px ${note.y + 80}px` }}
           >
-            <Sticky note={note} />
+            <Sticky note={note} width={width} />
           </motion.div>
         ))}
     </AnimatePresence>
   );
 }
 
-function Sticky({ note }: { note: Note }) {
+function Sticky({ note, width }: { note: Note; width: number }) {
   const { w: vw, h: vh } = useViewport();
   const dock = useWindows((s) => s.dockSpace);
   const update = useDesktop((s) => s.updateNote);
   const ref = useRef<HTMLDivElement>(null);
-  const x = Math.min(Math.max(0, note.x), vw - WIDTH);
+  const x = Math.min(Math.max(0, note.x), vw - width);
   const y = Math.min(Math.max(MENU_BAR, note.y), vh - dock - 60);
   const colors = NOTE_PAPER[note.color];
 
@@ -60,7 +60,7 @@ function Sticky({ note }: { note: Note }) {
       role="group"
       aria-label={`Sticky note: ${note.title}`}
       className="group/note pointer-events-auto absolute left-0 top-0 rounded-[3px] shadow-[0_0_0_0.5px_rgb(0_0_0/.14),0_9px_20px_-8px_rgb(0_0_0/.34)] dark:brightness-[0.9]"
-      style={{ width: WIDTH, transform: `translate3d(${x}px,${y}px,0)`, background: colors.paper, color: colors.ink }}
+      style={{ width, transform: `translate3d(${x}px,${y}px,0)`, background: colors.paper, color: colors.ink }}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -79,7 +79,7 @@ function Sticky({ note }: { note: Note }) {
       }}
     >
       <div
-        className="flex h-[21px] touch-none items-center gap-[5px] rounded-t-[3px] px-[6px]"
+        className="flex h-[21px] touch-none items-center gap-[5px] rounded-t-[3px] px-[6px] touch:h-[34px] touch:px-[9px]"
         style={{ background: colors.strip }}
         onPointerDown={(e) => {
           if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
@@ -97,7 +97,7 @@ function Sticky({ note }: { note: Note }) {
           type="button"
           aria-label={`Close ${note.title}`}
           onClick={() => deleteNote(note)}
-          className="relative grid size-[13px] place-items-center rounded-[3px] opacity-0 before:absolute before:-inset-[6px] hover:bg-black/10 focus-visible:opacity-100 group-focus-within/note:opacity-100 group-hover/note:opacity-100 pointer-coarse:opacity-100"
+          className="relative grid size-[13px] place-items-center rounded-[3px] opacity-0 before:absolute before:-inset-[6px] touch:size-[18px] touch:before:-inset-[10px] hover:bg-black/10 focus-visible:opacity-100 group-focus-within/note:opacity-100 group-hover/note:opacity-100 pointer-coarse:opacity-100"
         >
           <Glyph name="close" size={10} />
         </button>
@@ -127,7 +127,7 @@ export function Lines({ note }: { note: Note }) {
   return (
     <ul ref={list}>
       {note.items.map((item, i) => (
-        <li key={i} className="flex items-start gap-[7px] py-[3px] touch:py-[5px]">
+        <li key={i} className="flex items-start gap-[7px] py-[3px] touch:gap-[10px] touch:py-[5px]">
           <button
             type="button"
             role="checkbox"
@@ -137,12 +137,12 @@ export function Lines({ note }: { note: Note }) {
               change(note.items.map((each, n) => (n === i ? { ...each, done: !each.done } : each)));
               play("tick");
             }}
-            className="relative mt-[2.5px] grid size-[13px] flex-none place-items-center rounded-[3.5px] border-[1.3px] border-current before:absolute before:-inset-[5px]"
+            className="relative mt-[2.5px] grid size-[13px] flex-none place-items-center rounded-[3.5px] border-[1.3px] border-current before:absolute before:-inset-[5px] touch:mt-[2px] touch:size-[19px] touch:rounded-[5px] touch:before:-inset-x-[11px] touch:before:-inset-y-[7px]"
             style={{ color: item.done ? soft : undefined }}
           >
             {item.done && <Glyph name="check" size={11} />}
           </button>
-          <span className="relative grid min-w-0 flex-1 leading-[18px]" style={{ color: item.done ? soft : undefined }}>
+          <span className="relative grid min-w-0 flex-1 leading-[18px] touch:text-[16px] touch:leading-[22px]" style={{ color: item.done ? soft : undefined }}>
             {/* The hidden copy gives the text box its height and carries the strike. */}
             <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-pre-wrap break-words">
               {item.text || " "}

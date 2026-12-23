@@ -44,6 +44,10 @@ function guess(): City | null {
 /** A globe that lands on the city. The details float over the map, or sit below it on a phone. */
 export default function FindMy() {
   const { id, setTitle, compact } = useWindow();
+  const box = useRef<HTMLDivElement>(null);
+  const { w, h } = useSize(box);
+  /** A phone on its side. */
+  const beside = compact && w > h * 1.25;
   const dark = useDark();
   const ready = useMounted();
   const [look, setLook] = useState<Look>("map");
@@ -79,8 +83,8 @@ export default function FindMy() {
   const other: Look = look === "map" ? "satellite" : "map";
 
   return (
-    <div className={`relative flex h-full ${compact ? "flex-col" : ""}`}>
-      <div className={compact ? "relative h-[46%] flex-none" : "absolute inset-0"}>
+    <div ref={box} className={`relative flex h-full ${compact && !beside ? "flex-col" : ""}`}>
+      <div className={beside ? "relative h-full min-w-0 flex-1" : compact ? "relative h-[46%] flex-none" : "absolute inset-0"}>
         {ready &&
           (flat ? (
             <FlatMap pilot={pilot} />
@@ -131,7 +135,7 @@ export default function FindMy() {
 
       <section
         aria-label="Details"
-        className={compact ? "scroll selectable min-h-0 flex-1 bg-window px-4 py-4 phone:pb-8" : "scroll selectable absolute bottom-2 left-2 top-2 rounded-[13px] bg-window px-4 pb-4 shadow-[0_0_0_0.5px_rgb(0_0_0/.16),0_14px_34px_-10px_rgb(0_0_0/.4)]"}
+        className={compact ? `scroll selectable min-h-0 bg-window px-4 py-4 phone:pb-8 ${beside ? "h-full w-[46%] flex-none" : "flex-1"}` : "scroll selectable absolute bottom-2 left-2 top-2 rounded-[13px] bg-window px-4 pb-4 shadow-[0_0_0_0.5px_rgb(0_0_0/.16),0_14px_34px_-10px_rgb(0_0_0/.4)]"}
         style={compact ? undefined : { width: PANEL - 16 }}
       >
         {!compact && <div data-drag className="-mx-4 h-[44px] flex-none" />}

@@ -11,7 +11,7 @@ import { ProjectIcon } from "../../../icons/project-icon";
 import { useSize } from "../../../system/window-context";
 import { Switch } from "../../../ui/bits";
 import { Swipe } from "../../../ui/swipe";
-import { Act, Away, BuiltWith, Chapter, Crop, NextUp, Sheet, Story, Truth, WRAP, type PageProps } from "../kit";
+import { Act, Away, BuiltWith, Chapter, Crop, EVENING, NextUp, Sheet, Story, Truth, WRAP, type PageProps } from "../kit";
 import { Install } from "./install";
 import { safetrackSkin } from "./safetrack";
 
@@ -55,7 +55,9 @@ function Hero({ project: p }: PageProps) {
   const calm = useCalm();
   const box = useRef<HTMLElement>(null);
   const { w } = useSize(box);
-  const wide = w >= 768;
+  /** The watch stands beside the words, and further on the guardian's phone does too. */
+  const beside = w >= 672;
+  const wide = w >= 960;
   const watch = useRef<WatchHandle>(null);
   const phone = useRef<LiveHandle>(null);
   const [arm, animateArm] = useAnimate<HTMLDivElement>();
@@ -64,6 +66,8 @@ function Hero({ project: p }: PageProps) {
   const [left, setLeft] = useState(5);
   const [sent, setSent] = useState(false);
   const [dark, setDark] = useState(true);
+  const [live, setLive] = useState(false);
+  const onLive = useCallback(() => setLive(true), []);
   const red = view === "counting";
 
   const onView = useCallback((next: WatchView, rest: number) => {
@@ -88,63 +92,70 @@ function Hero({ project: p }: PageProps) {
 
   return (
     <header ref={box} className="relative overflow-hidden bg-[#0d2a1e] text-white">
-      <i aria-hidden="true" className="absolute inset-0 bg-[#b42318] [--x:50%] [--y:46%] @3xl:[--x:55%] @3xl:[--y:50%]" style={{ clipPath: `circle(${red ? 150 : 0}% at var(--x) var(--y))`, transition: calm ? undefined : "clip-path .7s cubic-bezier(.22,.8,.3,1)" }} />
-      <div className={`${WRAP} relative grid @3xl:min-h-[640px] @3xl:grid-cols-[minmax(0,1fr)_minmax(270px,320px)_minmax(150px,204px)] @3xl:gap-6`}>
-        <div className="relative flex min-w-0 flex-col pt-9 @3xl:pb-9 @3xl:pt-14">
+      <i aria-hidden="true" className="absolute inset-0 bg-[#b42318] [--x:50%] [--y:46%] @2xl:[--x:76%] @2xl:[--y:50%] @min-[960px]:[--x:55%]" style={{ clipPath: `circle(${red ? 150 : 0}% at var(--x) var(--y))`, transition: calm ? undefined : "clip-path .7s cubic-bezier(.22,.8,.3,1)" }} />
+      <div className={`${WRAP} relative grid @2xl:min-h-[600px] @2xl:grid-cols-[minmax(0,1fr)_280px] @2xl:gap-6 @min-[960px]:min-h-[640px] @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(270px,320px)_minmax(150px,204px)]`}>
+        <div className="relative flex min-w-0 flex-col pt-9 @2xl:pb-9 @3xl:pt-14">
           {red && (
-            <motion.p key={left} aria-hidden="true" className="tnum pointer-events-none absolute -left-3 top-1/2 hidden -translate-y-1/2 text-[440px] font-extrabold leading-[.8] tracking-[-0.08em] @3xl:block" initial={{ opacity: calm ? 1 : 0, scale: calm ? 1 : 1.14 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }}>
+            <motion.p key={left} aria-hidden="true" className="tnum pointer-events-none absolute -left-3 top-1/2 hidden -translate-y-1/2 text-[380px] font-extrabold leading-[.8] tracking-[-0.08em] @2xl:block @min-[960px]:text-[440px]" initial={{ opacity: calm ? 1 : 0, scale: calm ? 1 : 1.14 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }}>
               {left}
             </motion.p>
           )}
-          <div className={`transition-opacity duration-300 ${red ? "@3xl:opacity-0" : ""}`}>
+          <div className={`transition-opacity duration-300 ${red ? "@2xl:opacity-0" : ""}`}>
             <div className="flex items-start gap-4">
               <ProjectIcon slug={p.slug} size={62} eager />
               <p className="pt-1 text-sm font-medium leading-[1.5]">{p.role}<br />{p.year}</p>
             </div>
-            <h2 className="mt-7 text-[50px] font-extrabold leading-[.95] tracking-[-0.055em] @3xl:text-[72px]">{p.title}</h2>
+            <h2 className="mt-7 text-[50px] font-extrabold leading-[.95] tracking-[-0.055em] @3xl:text-[52px] @5xl:text-[72px]">{p.title}</h2>
             <p className="mt-4 max-w-[20ch] text-[22px] font-bold leading-[1.2] tracking-[-0.025em] @3xl:text-[25px]">{p.tagline}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               {p.downloads?.filter((d) => d.device === "watch").map((d) => <Away key={d.device} href={d.url} look="light">Watch APK</Away>)}
               {p.code && <Away href={p.code}>Read the code</Away>}
             </div>
           </div>
-          <div className="relative mt-auto hidden pt-8 @3xl:block">
+          <div className="relative mt-auto hidden pt-8 @2xl:block">
             <Controls view={view} signal={signal} setSignal={setSignal} shake={shake} />
+            {sent && beside && !wide && <Arrived />}
           </div>
         </div>
 
-        <div className="relative mx-auto mb-5 mt-6 w-[270px] @3xl:m-0 @3xl:w-auto">
-          <div ref={arm} className="@3xl:absolute @3xl:inset-x-0 @3xl:top-1/2 @3xl:-translate-y-1/2">
-            <WatchFrame strap={wide ? 0.72 : 0.22} pressed={red}>
+        <div className="relative mx-auto mb-5 mt-6 w-[270px] @2xl:m-0 @2xl:w-auto">
+          <div ref={arm} className="@2xl:absolute @2xl:inset-x-0 @2xl:top-1/2 @2xl:-translate-y-1/2">
+            <WatchFrame strap={beside ? 0.72 : 0.22} pressed={red}>
               <WatchApp ref={watch} signal={signal} onView={onView} onSos={onSos} onWithdraw={onWithdraw} />
             </WatchFrame>
           </div>
         </div>
 
-        <div className="relative hidden flex-col justify-end @3xl:flex">
+        <div className="relative hidden flex-col justify-end @min-[960px]:flex">
           {wide && (
             <motion.div className="relative" animate={sent && !calm ? { y: -26, rotate: [0, -2.4, 2.4, -2, 2, 0] } : { y: 0, rotate: 0 }} transition={{ y: { type: "spring", visualDuration: 0.5, bounce: 0.2 }, rotate: { duration: 0.55, delay: 0.35 } }}>
               <p className="mb-3 text-center text-sm font-bold leading-[1.4]">{sent ? "It has arrived" : "The guardian's phone"}</p>
               <div className="-mb-20">
-                <PhoneFrame dark={dark}>
-                  <LiveScreen ref={phone} eager src="/apps/safetrack/home?demo=still&top=44&theme=light" title="the guardian's SafeTrack app" poster="/media/projects/safetrack-home.webp" width={PHONE.w} height={PHONE.h} sizes="220px" onMessage={hear} />
+                <PhoneFrame dark={dark} time={live ? undefined : EVENING}>
+                  <LiveScreen ref={phone} eager src="/apps/safetrack/home?demo=still&top=44&theme=light" title="the guardian's SafeTrack app" poster="/media/projects/safetrack-home.webp" width={PHONE.w} height={PHONE.h} sizes="220px" onMessage={hear} onLive={onLive} />
                 </PhoneFrame>
               </div>
             </motion.div>
           )}
         </div>
 
-        <div className="relative pb-9 @3xl:hidden">
+        <div className="relative pb-9 @2xl:hidden">
           <Controls view={view} signal={signal} setSignal={setSignal} shake={shake} />
-          {sent && (
-            <motion.figure className="mt-6 rounded-[24px] bg-white p-2 text-[#0d2a1e]" initial={{ opacity: 0, y: calm ? 0 : 24 }} animate={{ opacity: 1, y: 0 }}>
-              <Crop src="/media/projects/safetrack-sos.webp" of={[PHONE.w, PHONE.h]} box={[0, 40, 390, 68]} alt="The guardian's phone: SOS active, Mia Santos needs help" radius={18} />
-              <figcaption className="px-2 pb-1 pt-2 text-sm font-bold">The guardian&apos;s phone, a moment later</figcaption>
-            </motion.figure>
-          )}
+          {sent && !beside && <Arrived />}
         </div>
       </div>
     </header>
+  );
+}
+
+/** What the guardian sees, where there is no room for the whole phone. */
+function Arrived() {
+  const calm = useCalm();
+  return (
+    <motion.figure className="mt-6 rounded-[24px] bg-white p-2 text-[#0d2a1e]" initial={{ opacity: 0, y: calm ? 0 : 24 }} animate={{ opacity: 1, y: 0 }}>
+      <Crop src="/media/projects/safetrack-sos.webp" of={[PHONE.w, PHONE.h]} box={[0, 40, 390, 68]} alt="The guardian's phone: SOS active, Mia Santos needs help" radius={18} />
+      <figcaption className="px-2 pb-1 pt-2 text-sm font-bold">The guardian&apos;s phone, a moment later</figcaption>
+    </motion.figure>
   );
 }
 

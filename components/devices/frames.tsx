@@ -14,8 +14,8 @@ const clock = (now: number) => (now ? new Date(now).toLocaleTimeString("en-US", 
 export const PHONE = { w: 390, h: 844 };
 const P = (n: number) => `${(n / 414) * 100}cqw`;
 
-/** `dark` says the screen behind the clock is dark, so the clock turns white. */
-export function PhoneFrame({ children, dark = false, bar = true, className = "" }: { children: ReactNode; dark?: boolean; bar?: boolean; className?: string }) {
+/** `dark` says the screen behind the clock is dark, so the clock turns white. `time` stops the clock, for a picture that says what part of the day it is. */
+export function PhoneFrame({ children, dark = false, bar = true, time, className = "" }: { children: ReactNode; dark?: boolean; bar?: boolean; time?: string; className?: string }) {
   const now = useNow(60_000);
   return (
     <div className={`@container relative ${className}`}>
@@ -29,7 +29,7 @@ export function PhoneFrame({ children, dark = false, bar = true, className = "" 
           {children}
           {bar && (
             <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between font-semibold transition-colors duration-300 ${dark ? "text-white" : "text-[#101312]"}`} style={{ height: P(44), padding: `0 ${P(26)}`, fontSize: P(15), letterSpacing: "-0.01em" }}>
-              <span className="tnum">{clock(now)}</span>
+              <span className="tnum">{time ?? clock(now)}</span>
               <span className="flex items-center" style={{ gap: P(6) }}>
                 <svg viewBox="0 0 18 12" fill="currentColor" style={{ width: P(17) }}><rect y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" width="3" height="12" rx="1" /></svg>
                 <svg viewBox="0 0 17 12" fill="currentColor" style={{ width: P(16) }}><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8.5.6C5.7.6 3.2 1.7 1.3 3.5l1.2 1.3a8.7 8.7 0 0 1 6-2.4Z" /><path d="M8.5 6.1c1.3 0 2.5.5 3.4 1.4l1.2-1.3a6.7 6.7 0 0 0-9.2 0l1.2 1.3c.9-.9 2.1-1.4 3.4-1.4Z" /><path d="m8.5 11.8 2.2-2.5a3.2 3.2 0 0 0-4.4 0l2.2 2.5Z" /></svg>

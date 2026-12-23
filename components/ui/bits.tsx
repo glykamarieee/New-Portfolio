@@ -186,7 +186,7 @@ export function SearchField({
   autoFocus?: boolean;
 }) {
   return (
-    <label className={`flex h-[28px] items-center gap-1.5 rounded-full bg-fill px-2.5 text-label-2 focus-within:ring-2 focus-within:ring-accent-text phone:h-[38px] phone:px-3 ${className}`}>
+    <label className={`flex h-[28px] items-center gap-1.5 rounded-full bg-fill px-2.5 text-label-2 focus-within:ring-2 focus-within:ring-accent-text touch:h-[40px] touch:px-3 ${className}`}>
       <Glyph name="search" size={14} />
       <input
         value={value}
@@ -200,10 +200,10 @@ export function SearchField({
         autoFocus={autoFocus}
         placeholder={label}
         aria-label={label}
-        className="selectable w-full min-w-0 bg-transparent text-sm text-label outline-none placeholder:text-label-3"
+        className="selectable w-full min-w-0 bg-transparent text-sm text-label outline-none placeholder:text-label-3 touch:text-[16px]"
       />
       {value && (
-        <button type="button" aria-label="Clear search" onClick={() => onChange("")} className="rounded-full bg-fill-2 p-[2px] text-label-2">
+        <button type="button" aria-label="Clear search" onClick={() => onChange("")} className="relative rounded-full bg-fill-2 p-[2px] text-label-2 before:absolute before:-inset-[6px] touch:p-[4px] touch:before:-inset-[11px]">
           <Glyph name="close" size={10} />
         </button>
       )}

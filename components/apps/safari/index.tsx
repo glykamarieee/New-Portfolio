@@ -258,7 +258,7 @@ function AddressField({ address, title, up, go }: { address: string; title: stri
             e.preventDefault();
             e.stopPropagation();
           }}
-          className={`selectable w-full min-w-0 bg-transparent outline-none ${editing ? "" : "text-center"}`}
+          className={`selectable w-full min-w-0 text-ellipsis bg-transparent outline-none ${editing ? "" : "text-center"}`}
         />
       </label>
       {editing && (

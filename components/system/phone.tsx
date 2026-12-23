@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { closeWindow, openApp } from "@/lib/actions";
 import { apps, launchable, type AppId } from "@/lib/apps";
 import { site } from "@/lib/content";
@@ -17,7 +17,7 @@ import { AppIcon, FileIcon, FolderIcon } from "../icons/app-icons";
 import { Glyph } from "../icons/glyphs";
 import { Word } from "./hero";
 import { BatteryGlyph, useBattery, useOnline } from "./status";
-import { WindowContext, type WindowInfo } from "./window-context";
+import { useSize, WindowContext, type WindowInfo } from "./window-context";
 
 const BAR: AppId[] = ["safari", "messages", "mail", "contacts"];
 /** Behind the status bar, so an app's own color reaches the edges of the screen. */
@@ -36,11 +36,34 @@ interface Tile {
 const SHORT: Partial<Record<AppId, string>> = { activity: "Activity", settings: "Settings" };
 const appTile = (id: AppId): Tile => ({ key: id, label: SHORT[id] ?? apps[id].name, icon: <AppIcon id={id} size="100%" />, app: id });
 
+/** The name under an icon, with the space above it. */
+const LABEL = 20;
+
+/**
+ * How many icons go on a page. It is measured, because the bars of a browser leave
+ * very different room on the same phone. On its side, the title moves to the left.
+ */
+function layout(w: number, h: number) {
+  const wide = w > h * 1.4;
+  const icon = wide ? 48 : Math.min(60, Math.max(48, w * 0.146));
+  const gap = wide ? 6 : Math.min(20, Math.max(8, h * 0.026));
+  const word = wide ? Math.min(100, (w * 0.42 - 30) / 3.78) : Math.min(100, Math.max(63, w * 0.218));
+  const header = wide ? 0 : word * 1.02 + 60;
+  const rows = (room: number) => Math.max(1, Math.floor((room - 16 + gap) / (icon + LABEL + gap)));
+  const columns = (room: number) => (wide ? Math.max(3, Math.floor(room / 86)) : 4);
+  const [first, others] = [columns(w * 0.58 - 40), columns(w - 44)];
+  return { wide, icon, gap, word, first: { columns: first, fits: first * Math.min(4, rows(h - header)) }, others: { columns: others, fits: others * rows(h) } };
+}
+
 /** The home screen: projects and the essentials first, everything else a swipe away. */
 export function Phone() {
   const list = useWindows((s) => s.list);
   const active = useWindows((s) => s.active);
-  const pages = useMemo<Tile[][]>(() => {
+  const strip = useRef<HTMLDivElement>(null);
+  const { w, h } = useSize(strip);
+  const plan = layout(w || 390, h || 600);
+  const { first: front, others } = plan;
+  const [main, more] = useMemo<[Tile[], Tile[]]>(() => {
     const projects = site.projects.map<Tile>((p) => ({
       key: p.slug,
       label: p.title || "[TODO]",
@@ -54,11 +77,13 @@ export function Phone() {
     const rest = launchable.filter((a) => !seen.has(a.id)).map((a) => appTile(a.id));
     return [first, rest];
   }, []);
+  // What does not fit on the first page starts the second.
+  const after = [...main.slice(front.fits), ...more];
+  const pages = [main.slice(0, front.fits), ...Array.from({ length: Math.ceil(after.length / others.fits) }, (_, i) => after.slice(i * others.fits, (i + 1) * others.fits))];
   const [page, setPage] = useState(0);
-  const strip = useRef<HTMLDivElement>(null);
   usePull(strip, true);
   const busy = Boolean(active);
-  const front = list.find((w) => w.id === active);
+  const top = list.find((win) => win.id === active);
 
   // The phone's back button closes the app in front.
   useEffect(() => {
@@ -84,8 +109,8 @@ export function Phone() {
 
   return (
     <>
-      <StatusBar dark={Boolean(front && apps[front.app].tone === "dark")} />
-      <div inert={busy} className="absolute inset-0 flex flex-col pt-[calc(env(safe-area-inset-top)+44px)]">
+      <StatusBar dark={Boolean(top && apps[top.app].tone === "dark")} />
+      <div inert={busy} className="absolute inset-0 flex flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[calc(env(safe-area-inset-top)+var(--status))]" style={{ "--icon": `${plan.icon}px`, "--gap": `${plan.gap}px`, "--word": `${plan.word}px` } as CSSProperties}>
         <div
           ref={strip}
           role="region"
@@ -94,13 +119,13 @@ export function Phone() {
           onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         >
           {pages.map((tiles, i) => (
-            <div key={i} className="flex w-full flex-none snap-center flex-col px-[22px]">
+            <div key={i} className={`flex w-full flex-none snap-center px-[22px] ${plan.wide ? "" : "flex-col"}`}>
               {i === 0 && <Welcome />}
-              <Grid tiles={tiles} />
+              <Grid tiles={tiles} columns={i ? others.columns : front.columns} />
             </div>
           ))}
         </div>
-        <div className="flex h-[30px] flex-none items-center justify-center gap-[2px]">
+        <div className={`flex flex-none items-center justify-center gap-[2px] ${plan.wide ? "h-[24px]" : "h-[30px]"}`}>
           {pages.map((_, i) => (
             <button
               key={i}
@@ -114,7 +139,7 @@ export function Phone() {
             </button>
           ))}
         </div>
-        <nav aria-label="Dock" className="vibrant mx-3 mb-[calc(env(safe-area-inset-bottom)+12px)] flex flex-none justify-around rounded-[32px] bg-[var(--dock)] px-3 py-[13px] shadow-[inset_0_0_0_0.5px_var(--edge),0_0_0_0.5px_var(--hairline)]">
+        <nav aria-label="Dock" className={`vibrant flex flex-none justify-around bg-[var(--dock)] shadow-[inset_0_0_0_0.5px_var(--edge),0_0_0_0.5px_var(--hairline)] ${plan.wide ? "mx-auto mb-[max(6px,env(safe-area-inset-bottom))] gap-5 rounded-[22px] px-4 py-[7px]" : "mx-3 mb-[calc(env(safe-area-inset-bottom)+12px)] rounded-[32px] px-3 py-[13px]"}`}>
           {BAR.filter((id) => apps[id].visible).map((id) => (
             <HomeIcon key={id} tile={appTile(id)} bare />
           ))}
@@ -136,11 +161,11 @@ function Welcome() {
       initial={false}
       animate={{ opacity: ready ? 1 : 0 }}
       transition={{ duration: 0.4 }}
-      className="flex min-h-[116px] flex-1 flex-col items-center justify-center text-center text-ink"
+      className="flex min-h-min min-w-0 flex-1 flex-col items-center justify-center text-center text-ink"
     >
       <h1 className="sr-only">Welcome to my portfolio.</h1>
       <span aria-hidden="true" className="block text-[16px] leading-none">welcome to my</span>
-      <Word className="mb-[0.04em] mt-[0.06em] text-[clamp(63px,21.8vw,100px)]" />
+      <Word className="mb-[0.04em] mt-[0.06em] text-[length:var(--word)]" />
       <p className="text-[13px] leading-snug text-[var(--ink-2)]">{site.profile.name}</p>
       <p className="text-[13px] leading-snug text-[var(--ink-2)]">{site.profile.role}</p>
       <p className="mt-0.5 text-xs text-[var(--ink-2)] [@media(max-height:760px)]:hidden">Every letter does something. Tap one.</p>
@@ -148,9 +173,10 @@ function Welcome() {
   );
 }
 
-function Grid({ tiles }: { tiles: Tile[] }) {
+function Grid({ tiles, columns }: { tiles: Tile[]; columns: number }) {
+  const wide = columns !== 4;
   return (
-    <ul className="grid grid-cols-4 gap-x-[14px] gap-y-[clamp(8px,1.9vh,20px)] pb-2 pt-2">
+    <ul className={`grid content-start gap-y-[var(--gap)] pb-2 pt-2 ${wide ? "mx-auto flex-none" : "gap-x-[14px]"}`} style={{ gridTemplateColumns: wide ? `repeat(${columns}, 86px)` : "repeat(4, minmax(0, 1fr))" }}>
       {tiles.map((tile) => (
         <li key={tile.key} className="flex justify-center">
           <HomeIcon tile={tile} />
@@ -169,8 +195,8 @@ function HomeIcon({ tile, bare }: { tile: Tile; bare?: boolean }) {
       onClick={(e) => openApp(tile.app, tile.params, e.currentTarget.firstElementChild)}
       className="flex w-[74px] flex-col items-center gap-[5px] active:brightness-75"
     >
-      <span className="block size-[clamp(48px,14.6vw,60px)]">{tile.icon}</span>
-      {!bare && <span className="w-[90px] max-w-[24vw] truncate text-center text-[11px] font-medium leading-[15px] tracking-[-0.02em] text-ink">{tile.label}</span>}
+      <span className="block size-[var(--icon)]">{tile.icon}</span>
+      {!bare && <span className="w-[90px] max-w-[22vw] truncate [@media(max-height:480px)]:w-[84px] text-center text-[11px] font-medium leading-[15px] [@media(max-width:350px)]:text-[10.5px] tracking-[-0.02em] text-ink">{tile.label}</span>}
     </button>
   );
 }
@@ -182,7 +208,7 @@ function StatusBar({ dark }: { dark: boolean }) {
   const online = useOnline();
   const time = now ? new Date(now).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "") : "";
   return (
-    <div data-theme={dark ? "dark" : undefined} className="pointer-events-none absolute inset-x-0 top-[env(safe-area-inset-top)] z-[300] flex h-[44px] items-center justify-between px-[26px] text-[16px] font-semibold text-ink">
+    <div data-theme={dark ? "dark" : undefined} className="pointer-events-none absolute left-[env(safe-area-inset-left)] right-[env(safe-area-inset-right)] top-[env(safe-area-inset-top)] z-[300] flex h-[var(--status)] items-center justify-between px-[26px] text-[16px] font-semibold text-ink">
       <span className="tnum">{time}</span>
       <span className="flex items-center gap-[7px]" role="img" aria-label={`${online ? "Online" : "Offline"}. ${battery.label}`}>
         <Glyph name={online ? "wifi" : "wifioff"} size={18} />
@@ -248,7 +274,7 @@ function PhoneApp({ win, active }: { win: Win; active: boolean }) {
       <motion.div
         data-theme={def.tone === "dark" ? "dark" : undefined}
         data-accent={def.tone === "dark" ? accent : undefined}
-        className={`absolute inset-0 isolate flex flex-col overflow-hidden pt-[calc(env(safe-area-inset-top)+44px)] ${def.tone ? BACKS[def.tone] : "bg-window"}`}
+        className={`absolute inset-0 isolate flex flex-col overflow-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[calc(env(safe-area-inset-top)+var(--status))] ${def.tone ? BACKS[def.tone] : "bg-window"}`}
         style={{ scale, y, borderRadius: radius, ["--lights" as string]: "16px" }}
       >
         {def.chrome === "titled" && <div className="grid h-[44px] flex-none place-items-center border-b border-line text-[17px] font-semibold">{win.title || def.name}</div>}
@@ -273,7 +299,7 @@ function PhoneApp({ win, active }: { win: Win; active: boolean }) {
               6,
             )
           }
-          className="grid h-[calc(env(safe-area-inset-bottom)+26px)] flex-none touch-none items-start justify-center pt-[11px]"
+          className="grid h-[calc(env(safe-area-inset-bottom)+var(--home-bar))] flex-none touch-none items-start justify-center pt-[calc(var(--home-bar)-15px)]"
         >
           <span className="h-[5px] w-[138px] rounded-full bg-label/85" />
         </button>

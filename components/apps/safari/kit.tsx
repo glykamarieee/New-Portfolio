@@ -140,6 +140,9 @@ export function BuiltWith({ project: p }: { project: Project }) {
   );
 }
 
+/** SafeTrack's home picture says good evening, so the clock over it does too. */
+export const EVENING = "6:24";
+
 /** The project on the device it runs on, as a still picture. */
 export function Product({ slug, eager, sizes = "(min-width: 780px) 420px, 80vw", strap }: { slug: string; eager?: boolean; sizes?: string; strap?: number }) {
   const still = (light: string, dark?: string) => (
@@ -148,7 +151,7 @@ export function Product({ slug, eager, sizes = "(min-width: 780px) 420px, 80vw",
       {dark && <Image src={`/media/projects/${dark}.webp`} alt="" fill sizes={sizes} loading="lazy" className="hidden object-cover object-top dark:block" />}
     </>
   );
-  if (slug === "safetrack") return <PhoneFrame dark>{still("safetrack-home", "safetrack-home-dark")}</PhoneFrame>;
+  if (slug === "safetrack") return <PhoneFrame dark time={EVENING}>{still("safetrack-home", "safetrack-home-dark")}</PhoneFrame>;
   if (slug === "safetrack-watch")
     return (
       <div inert>

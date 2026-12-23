@@ -53,7 +53,7 @@ export function Composer({ field, busy, draft, onDraft, onSend, onStop, plus }: 
         </>
       )}
       <div className="flex min-h-[40px] min-w-0 flex-1 items-end gap-1 rounded-[20px] bg-white pl-4 pr-[5px] shadow-[0_0_0_.5px_rgb(0_0_0/.14),0_1px_2px_rgb(0_0_0/.06),0_6px_16px_-10px_rgb(0_0_0/.3)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-[-1px] focus-within:outline-accent-text dark:bg-[#1f2321] dark:shadow-[0_0_0_.5px_rgb(255_255_255/.18)] touch:min-h-[46px] touch:rounded-[23px]">
-        <div className="grid min-w-0 flex-1 self-center py-[9px] leading-[20px] phone:text-base">
+        <label className="grid min-w-0 flex-1 cursor-text self-center py-[9px] leading-[20px] touch:py-[13px] touch:text-base touch:leading-[20px]">
           {/* The hidden copy grows the box to fit what is typed. */}
           <span aria-hidden="true" className="invisible col-start-1 row-start-1 max-h-[120px] overflow-hidden whitespace-pre-wrap break-words">{`${draft} `}</span>
           <textarea
@@ -70,9 +70,9 @@ export function Composer({ field, busy, draft, onDraft, onSend, onStop, plus }: 
               e.preventDefault();
               submit();
             }}
-            className="selectable col-start-1 row-start-1 resize-none overflow-y-auto bg-transparent outline-none placeholder:text-label-3"
+            className="selectable col-start-1 row-start-1 resize-none overflow-y-auto bg-transparent outline-none placeholder:text-label-3 touch:text-[17px]"
           />
-        </div>
+        </label>
         {left <= 100 && (
           <span role="status" className="tnum self-center px-1 text-xs text-label-2">
             {left}<span className="sr-only"> characters left</span>

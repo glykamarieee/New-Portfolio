@@ -173,7 +173,7 @@ export default function Preview() {
             </div>
           ) : (
             <div className="mx-auto w-fit space-y-5 px-2 py-5 phone:py-3">
-              {pages.length ? pages.map((page) => <Sheet key={page.pageNumber} page={page} scale={scale} />) : <div aria-busy="true" className="bg-white shadow-control" style={{ width: natural * scale, height: natural * scale * 1.414 }} />}
+              {pages.length ? pages.map((page) => <Sheet key={page.pageNumber} page={page} scale={scale} />) : <div aria-busy="true" className="relative bg-white shadow-control" style={{ width: natural * scale, height: natural * scale * 1.414 }}><Sketch /></div>}
             </div>
           )}
         </div>
@@ -190,11 +190,32 @@ interface Hotspot {
   height: number;
 }
 
+/** Grey lines where the words will be, so a slow connection shows a page and not a blank. */
+function Sketch() {
+  const lines = (widths: number[]) => widths.map((width, i) => <i key={i} className="mt-[1.7%] block h-[7px] rounded-full bg-[#e3e5e9]" style={{ width: `${width}%` }} />);
+  return (
+    <div aria-hidden="true" className="sketch absolute inset-0 overflow-hidden px-[7.6%] pt-[7%]">
+      <i className="block h-[19px] w-[44%] rounded-[5px] bg-[#d5d8dd]" />
+      <i className="mt-[2%] block h-[8px] w-[27%] rounded-full bg-[#e3e5e9]" />
+      <i className="mt-[4%] block h-px bg-[#cfd2d7]" />
+      <div className="mt-[4%] flex gap-[6%]">
+        <div className="w-[66%]">
+          {[[96, 91, 62], [48, 94, 97, 71], [41, 95, 88, 54], [52, 97, 92, 66], [38, 90, 95, 47]].map((block, i) => <div key={i} className="mb-[8%]">{lines(block)}</div>)}
+        </div>
+        <div className="flex-1">
+          {[[60, 92, 84, 70], [54, 88, 95, 62, 80], [66, 90, 76]].map((block, i) => <div key={i} className="mb-[22%]">{lines(block)}</div>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** One page: a sharp canvas, selectable text on top, and working links. */
 function Sheet({ page, scale, plain }: { page: Page; scale: number; plain?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const [links, setLinks] = useState<Hotspot[]>([]);
+  const [drawn, setDrawn] = useState(false);
   const size = page.getViewport({ scale });
 
   useEffect(() => {
@@ -211,6 +232,7 @@ function Sheet({ page, scale, plain }: { page: Page; scale: number; plain?: bool
         el.width = buffer.width;
         el.height = buffer.height;
         el.getContext("2d")!.drawImage(buffer, 0, 0);
+        setDrawn(true);
       },
       () => {},
     );
@@ -249,6 +271,7 @@ function Sheet({ page, scale, plain }: { page: Page; scale: number; plain?: bool
       className="relative bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/.2),0_4px_18px_rgb(0_0_0/.16)]"
       style={{ width: plain ? "100%" : size.width, aspectRatio: `${size.width} / ${size.height}`, ["--total-scale-factor" as string]: scale }}
     >
+      {!drawn && !plain && <Sketch />}
       <canvas ref={canvas} className="absolute inset-0 size-full" />
       {!plain && <div ref={text} className="pdf-text" />}
       {!plain &&

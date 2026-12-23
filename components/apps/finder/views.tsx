@@ -50,7 +50,7 @@ export function IconView({ items, chosen, handlers, choose, size, phone }: ViewP
             <span className={`grid place-items-center rounded-[14px] transition-colors duration-150 ${on ? "bg-fill-2" : ""}`} style={{ width: size + 22, height: size + 18 }}>
               <FileArtwork art={node.art} size={size} />
             </span>
-            <span className={`mt-1.5 line-clamp-2 max-w-full break-words rounded-[6px] px-1.5 text-center text-sm leading-[1.3] ${on ? "bg-accent text-white" : ""}`}>{node.name}</span>
+            <span className={`mt-1.5 line-clamp-2 max-w-full break-words rounded-[6px] px-1.5 text-center phone:px-0 text-sm leading-[1.3] ${on ? "bg-accent text-white" : ""}`}>{node.name}</span>
             {size >= 76 && <span className="tnum mt-0.5 max-w-full truncate text-2xs text-label-2">{hint(node)}</span>}
           </button>
         );
