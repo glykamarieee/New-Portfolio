@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import type { FileArt } from "@/lib/files";
 import { AppIcon, FolderIcon, picture } from "../../icons/app-icons";
-import { Brand, BrandShape, hasBrand, isDrawn } from "../../icons/brand";
+import { Brand, BrandShape, hasBrand, isShape, isTile } from "../../icons/brand";
 import { hasProjectIcon } from "../../icons/project-icon";
 import { SkillMark } from "../activity/marks";
 
@@ -101,11 +101,11 @@ const lean = (name: string) => ((name.length * 7 + name.charCodeAt(0)) % 13) - 6
 
 /** A tool as a die-cut sticker, the kind that ends up on a laptop. */
 function Sticker({ name, category, size }: { name: string; category: Extract<FileArt, { type: "skill" }>["category"]; size: number }) {
-  const cut = isDrawn(name);
+  const cut = hasBrand(name) && !isTile(name);
   return (
     <span data-paper="light" className="grid place-items-center [filter:drop-shadow(0_0_.7px_rgb(0_0_0/.5))_drop-shadow(0_1.5px_2px_rgb(0_0_0/.26))]" style={{ width: size, height: size, rotate: size >= 44 ? `${lean(name)}deg` : undefined }}>
       {cut ? (
-        <Brand name={name} size={Math.round(size * 0.74)} className={size >= 36 ? "die-cut" : ""} />
+        <Brand name={name} size={Math.round(size * 0.74)} className={size < 36 ? "" : isShape(name) ? "die-cut" : "die-cut-file"} />
       ) : (
         <span className="grid place-items-center bg-white" style={{ padding: size * 0.06, borderRadius: size * 0.24 }}>
           <SkillMark skill={{ name, category }} size={Math.round(size * 0.72)} />

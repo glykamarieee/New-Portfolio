@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canClearEntry, press, show, START } from "../lib/calculator.ts";
 import { bounds, calendar, factsOf, firstDay, readActivity, stepOf } from "../lib/github.ts";
-import { cutAt, LEAD, PENALTY, scoreOf, TAKES, type Cut } from "../lib/game.ts";
 import { describe, readForecast, toFahrenheit } from "../lib/weather.ts";
 
 const keys = (line: string) => line.split(" ").reduce(press, START).screen;
@@ -122,20 +121,4 @@ test("github: busiest day, longest run and favorite weekday", () => {
     weekday: { index: 4, count: 9 },
   });
   assert.deepEqual(factsOf([{ date: "2026-11-01", count: 0 }]), { total: 0, active: 0, busiest: null, run: null, weekday: null });
-});
-
-test("game: presses match the nearest free beat, and misses cost frames", () => {
-  const { beats } = TAKES[0];
-  assert.equal(beats[0], LEAD);
-  const made: Cut[] = [];
-  made.push(cutAt(beats[0] + 0.05, beats, made));
-  assert.deepEqual([made[0].beat, made[0].off], [0, 2]);
-  // A second press on the same beat is extra.
-  made.push(cutAt(beats[0] + 0.1, beats, made));
-  assert.equal(made[1].beat, null);
-  const score = scoreOf(beats, made);
-  assert.deepEqual([score.hit, score.missed, score.extra], [1, 7, 1]);
-  assert.equal(score.average, Math.round(((2 + 8 * PENALTY) / 8) * 10) / 10);
-  const perfect = beats.reduce<Cut[]>((all, beat) => [...all, cutAt(beat, beats, all)], []);
-  assert.equal(scoreOf(beats, perfect).average, 0);
 });

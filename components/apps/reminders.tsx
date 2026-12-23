@@ -31,7 +31,7 @@ const TASKS: { app: AppId; text: string; about: string }[] = [
   { app: "findmy", text: "Fly to Cebu", about: "From where you are, over a real globe" },
   { app: "github", text: "Walk around the commit city", about: "One floor for every commit" },
   { app: "vscode", text: "Look inside the code", about: "Pieces of it run right there" },
-  { app: "game", text: "Cut a video to the beat", about: "Hard Cut keeps score" },
+  { app: "blueprint", text: "Plan a project", about: "Pick the parts, and Blueprint draws them" },
   { app: "messages", text: "Ask a question", about: "About the work, the skills or a price" },
   { app: "mail", text: "Send a letter", about: "Pick a stamp first" },
 ].filter((t) => apps[t.app as AppId].visible) as { app: AppId; text: string; about: string }[];

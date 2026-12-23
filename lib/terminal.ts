@@ -196,6 +196,7 @@ const commands: Record<string, Command> = {
         { left: "skills", right: "Languages, tools and everything else", run: "skills" },
         ...(has.resume ? [{ left: "resume", right: "Open the resume", run: "resume" }] : []),
         { left: "contact", right: "Email and links", run: "contact" },
+        ...(apps.blueprint.visible ? [{ left: "plan", right: apps.blueprint.about, run: "plan" }] : []),
         { left: "open <name>", right: "Open an app, a project or a file" },
         { left: "ls, cd, cat", right: "Look through the files", run: "ls" },
         { left: "clear", right: "Start with an empty screen", run: "clear" },
@@ -323,6 +324,8 @@ const commands: Record<string, Command> = {
   theme: ([mode]) =>
     mode === "light" || mode === "dark" ? { out: [say(`Switched to ${mode} mode.`)], theme: mode } : { out: [say("usage: theme light, or theme dark", "bad")] },
 
+  plan: () => (apps.blueprint.visible ? { out: [say("Unrolling a sheet of drafting paper.")], open: { app: "blueprint" } } : { out: [say("Write to me and we can plan it together.")], open: { app: "mail" } }),
+
   /* Not on the help list. */
 
   hello,
@@ -357,7 +360,7 @@ const commands: Record<string, Command> = {
     return { out: [{ kind: "pre", text: clapper(take), label: `A clapperboard. Scene 1, take ${take}.` }, say(take > 4 ? "We had it on take one. Type cut to stop." : "Rolling. Type cut to stop.")] };
   },
 
-  cut: () => (apps.game.visible ? { out: [say(`Now do it on the beat. Opening ${apps.game.name}.`)], open: { app: "game" } } : { out: [say("That's a wrap.")] }),
+  cut: () => ({ out: [say("That's a wrap.")] }),
 
   neofetch: (_, { facts }) => ({
     out: [
@@ -390,7 +393,7 @@ const commands: Record<string, Command> = {
 };
 
 /** Offered by Tab. The hidden ones stay hidden. */
-const listed = ["help", "whoami", "projects", "skills", "resume", "contact", "open", "ls", "cd", "cat", "pwd", "clear", "date", "echo", "history", "theme", "exit"];
+const listed = ["help", "whoami", "projects", "skills", "resume", "contact", "plan", "open", "ls", "cd", "cat", "pwd", "clear", "date", "echo", "history", "theme", "exit"];
 
 /** Is this something that can be typed first on a line? */
 export const known = (name: string) => Object.hasOwn(commands, name.toLowerCase()) || Boolean(findTarget(name));

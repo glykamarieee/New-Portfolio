@@ -21,6 +21,7 @@ const all: [code: string, action: Action][] = [
   ["skills", { label: "See the skills", app: "activity" }],
   ["code", { label: "Read the code", app: "vscode" }],
   ["services", { label: "See the services", app: "appstore" }],
+  ["plan", { label: "Plan a project", app: "blueprint" }],
   ["bio", { label: "Read the bio", app: "notes" }],
   ["photos", { label: "See the photos", app: "photos" }],
   ["map", { label: "See the time overlap", app: "findmy" }],

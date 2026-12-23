@@ -1,44 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { openApp } from "@/lib/actions";
+import { apps } from "@/lib/apps";
 import { site } from "@/lib/content";
-import { gmail, mailto, type Draft } from "@/lib/mail";
+import { ARRIVED, forService, gmail, keepDraft, loadDraft, mailto, starters, type Draft } from "@/lib/mail";
 import { useMenus } from "@/lib/store/ui";
 import { useCalm } from "@/lib/hooks";
 import { play } from "@/lib/sound";
+import { AppIcon } from "../icons/app-icons";
 import { Glyph } from "../icons/glyphs";
 import { useSize, useWindow } from "../system/window-context";
 import { Button, CopyButton, LinkButton } from "../ui/bits";
 import { Front, Sending, today } from "./mail/envelope";
 import { Stamp, STAMPS, type StampId } from "./mail/stamps";
 
-const KEY = "gm.draft";
-const { profile, services } = site;
-const hello = `Hi ${profile.firstName},\n\n`;
-
-const starters: { label: string; about: string; draft: Draft }[] = [
-  { label: "A project", about: "What it is, who it is for, and when", draft: { subject: "A project for you", body: `${hello}I'd like help with:\n\nWho it is for:\n\nWhen I need it:\n\n` } },
-  { label: "A job", about: "The role, the place and the work", draft: { subject: "A role at ", body: `${hello}We're hiring for:\n\nWhere, or remote:\n\nWhat the work involves:\n\n` } },
-  { label: "A video edit", about: "The footage, the length and the deadline", draft: { subject: "Editing a video", body: `${hello}The video is about:\n\nLength and where it will be posted:\n\nLink to the footage, if it is ready:\n\n` } },
-];
-
-function forService(id: string | undefined): Draft | null {
-  const service = services.find((s) => s.id === id);
-  return service ? { subject: service.name, body: `${hello}I'd like to ask about ${service.name.toLowerCase()}.\n\nWhat I need:\n\nWhen I need it:\n\n` } : null;
-}
-
-function load(): Draft {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "");
-    if (typeof saved.subject === "string" && typeof saved.body === "string") return saved;
-  } catch {}
-  return { subject: "", body: "" };
-}
+const { profile } = site;
 
 export default function Mail() {
   const { id, params, setTitle, shell } = useWindow();
   const [service, setService] = useState(params.item);
-  const [draft, setDraft] = useState<Draft>(() => forService(params.item) ?? load());
+  const [draft, setDraft] = useState<Draft>(() => forService(params.item) ?? loadDraft());
   const [problem, setProblem] = useState("");
   const [sent, setSent] = useState(false);
   const [flying, setFlying] = useState(false);
@@ -59,7 +41,17 @@ export default function Mail() {
     }
   }
 
-  useEffect(() => sessionStorage.setItem(KEY, JSON.stringify(draft)), [draft]);
+  useEffect(() => keepDraft(draft), [draft]);
+  // A plan from Blueprint, while this window is already open.
+  useEffect(() => {
+    const read = (e: Event) => {
+      setDraft((e as CustomEvent<Draft>).detail);
+      setProblem("");
+      setSent(false);
+    };
+    window.addEventListener(ARRIVED, read);
+    return () => window.removeEventListener(ARRIVED, read);
+  }, []);
   useEffect(() => setTitle(draft.subject.trim() || "New Message"), [draft.subject, setTitle]);
 
   const change = (part: Partial<Draft>) => {
@@ -187,6 +179,7 @@ export default function Mail() {
                       {s.label}
                     </Button>
                   ))}
+                  {apps.blueprint.visible && <Button onClick={(e) => openApp("blueprint", undefined, e.currentTarget)}>A drawn plan</Button>}
                 </div>
               )}
             </div>
@@ -215,7 +208,15 @@ export default function Mail() {
               <div aria-live="polite" className="mt-5 min-h-0 flex-1">
                 {result || (
                   <>
-                    <h3 className="text-sm font-semibold">Start with</h3>
+                    <div className="flex items-end justify-between gap-2">
+                      <h3 className="text-sm font-semibold">Start with</h3>
+                      {apps.blueprint.visible && (
+                        <button type="button" onClick={(e) => openApp("blueprint", undefined, e.currentTarget)} className="-my-1 flex items-center gap-1.5 rounded-[7px] px-1.5 py-1 text-sm font-medium hover:bg-fill">
+                          <AppIcon id="blueprint" size={18} />
+                          A drawn plan
+                        </button>
+                      )}
+                    </div>
                     <ul className="mt-1.5 divide-y divide-line border-y border-line">
                       {starters.map((s) => (
                         <li key={s.label}>

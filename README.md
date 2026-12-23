@@ -123,10 +123,12 @@ app/                 pages, link previews and the three server routes
 content/             everything you write
 components/system/   the desktop: windows, Dock, menu bar, search, phone home screen
 components/apps/     one file for each app, loaded when it is first opened
-components/icons/    the icon set, drawn for this site (the VS Code logo is Microsoft's own file)
+components/icons/    the app icons, drawn for this site, and the official logos of the tools
 components/figures/  the working models in the case studies
 lib/                 window positions, links, search, the assistant and other logic
 tests/               tests for the logic
 ```
 
 Built with Next.js, TypeScript, Tailwind CSS, Motion and Zustand. Inter and Playfair Display are used under the SIL Open Font License.
+
+The logos in `public/brand` belong to their owners and only show which tools were used. The files come from [Simple Icons](https://simpleicons.org) and [SVG Logos](https://github.com/gilbarbara/logos) (CC0), and [Devicon](https://devicon.dev), [Skill Icons](https://github.com/tandpfun/skill-icons) and [VSCode Icons](https://github.com/vscode-icons/vscode-icons) (MIT).

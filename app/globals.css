@@ -666,6 +666,10 @@ html[data-knock] .lock-go {
 }
 
 /* Finder: a logo with the white edge of a sticker, and a preview that settles in. */
+/* A logo that is a picture gets the same white edge from a filter. */
+.die-cut-file {
+  filter: url(#ico-cut);
+}
 .die-cut {
   overflow: visible;
   stroke: #fff;
@@ -1035,3 +1039,11 @@ html[data-knock] .lock-go {
 
 /* The end of a paper tape, torn off against the metal edge. */
 .torn { clip-path: polygon(0% 5px, 2.5% 0, 5% 5px, 7.5% 0, 10% 5px, 12.5% 0, 15% 5px, 17.5% 0, 20% 5px, 22.5% 0, 25% 5px, 27.5% 0, 30% 5px, 32.5% 0, 35% 5px, 37.5% 0, 40% 5px, 42.5% 0, 45% 5px, 47.5% 0, 50% 5px, 52.5% 0, 55% 5px, 57.5% 0, 60% 5px, 62.5% 0, 65% 5px, 67.5% 0, 70% 5px, 72.5% 0, 75% 5px, 77.5% 0, 80% 5px, 82.5% 0, 85% 5px, 87.5% 0, 90% 5px, 92.5% 0, 95% 5px, 97.5% 0, 100% 5px, 100% 100%, 0 100%); }
+
+/* Blueprint: every line is drawn once, and the solid parts are inked in after it. */
+.plotted { animation: plotted 0.52s cubic-bezier(0.45, 0.05, 0.25, 1) var(--wait, 0ms) backwards; }
+.inked { animation: late 0.22s ease-out calc(var(--wait, 0ms) + 260ms) backwards; }
+@keyframes plotted {
+  from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+}

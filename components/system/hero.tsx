@@ -31,14 +31,17 @@ interface Spot {
 }
 
 const round = (x: number): Box => [x - R - 8, MID - R - 8, 2 * R + 16, 2 * R + 16];
-const cut = apps.premiere.visible ? apps.premiere : apps.game;
+/** The film leads to the edits, or to planning one while there are none to show. */
+const film = apps.premiere.visible
+  ? { name: apps.premiere.name, text: `Film, fresh off the reel. Opens ${apps.premiere.name}, video edits on a timeline.`, show: true, run: (el: Element) => openApp("premiere", undefined, el) }
+  : { name: "Video", text: "Film, fresh off the reel. Opens Blueprint, with a video edit on the sheet.", show: apps.blueprint.visible, run: (el: Element) => openApp("blueprint", { item: "editing" }, el) };
 
 /** Every letter works. This is what each one does. */
 const spots: Spot[] = [
   { id: "p", name: "Projects", box: [-82, -436, 530, 636], text: "p is for projects. Opens them all in Finder.", show: apps.safari.visible, run: (el) => openApp("finder", { item: "projects" }, el) },
   { id: "lens", name: apps.photos.name, box: round(AT.lens), text: "The lens sees you too. Opens Photos.", show: apps.photos.visible, run: (el) => openApp("photos", undefined, el) },
   { id: "r", name: "Resume", box: [962, -436, 340, 456], text: "r is for resume. Opens the PDF.", show: apps.preview.visible, run: (el) => openApp("preview", undefined, el) },
-  { id: "film", name: cut.name, box: [1322, -640, REEL_X + R + 8 - 1322, 662], text: `Film, fresh off the reel. Opens ${cut.name}, ${cut.about.charAt(0).toLowerCase()}${cut.about.slice(1)}.`, show: cut.visible, run: (el) => openApp(cut.id, undefined, el) },
+  { id: "film", box: [1322, -640, REEL_X + R + 8 - 1322, 662], ...film },
   { id: "code", name: apps.vscode.name, box: [AT.l + 6, -660, 362, 682], text: "The slash in </>. Opens the code behind the projects.", show: apps.vscode.visible, run: (el) => openApp("vscode", undefined, el) },
   { id: "me", name: "Bio", box: [AT.i + 22, -664, 298, 686], text: "i is for I. Hi, I'm Glyka. Opens the bio.", show: apps.notes.visible, run: (el) => openApp("notes", undefined, el) },
   { id: "sea", name: "Day and night", box: round(AT.sea), text: "A window on the sea off Cebu. It turns day into night, and back.", show: true, run: () => useSettings.getState().set({ appearance: document.documentElement.dataset.theme === "dark" ? "light" : "dark" }) },

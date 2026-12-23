@@ -1,7 +1,7 @@
 import type { SkillCategory } from "@/content/types";
 import { codeFile, FOLDERS, site } from "@/lib/content";
 import { AppIcon } from "../../icons/app-icons";
-import { Brand, hasBrand, isDrawn } from "../../icons/brand";
+import { Brand, isTile } from "../../icons/brand";
 import { Glyph } from "../../icons/glyphs";
 import { GLYPHS, HUES, SkillMark } from "../activity/marks";
 
@@ -49,7 +49,7 @@ export function FolderMark({ name, open, size = 18 }: { name: string; open: bool
 export function ToolMark({ name, size }: { name: string; size: number }) {
   if (name === "VS Code") return <AppIcon id="vscode" size={size} />;
   if (name === "Premiere Pro") return <AppIcon id="premiere" size={size} />;
-  if (hasBrand(name) && !isDrawn(name)) return <Brand name={name} size={size} />;
+  if (isTile(name)) return <Brand name={name} size={size} />;
   const skill = site.skills.find((s) => s.name === name);
   return (
     <span aria-hidden="true" className="grid flex-none place-items-center rounded-[22%] border border-black/[0.08] bg-white shadow-[0_1px_2px_rgb(0_0_0/.08)] dark:border-white/[0.09] dark:bg-[#2c2c2e]" style={{ width: size, height: size }}>

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { copyText, openApp } from "@/lib/actions";
+import { apps } from "@/lib/apps";
+import { kinds } from "@/lib/blueprint";
 import { projectsUsing, site } from "@/lib/content";
 import { appPath } from "@/lib/links";
 import { useMenus } from "@/lib/store/ui";
@@ -14,6 +16,7 @@ import { CopyIcon, LinkButton, Todo } from "../ui/bits";
 import { SideHeading, SideItem, Toolbar } from "../ui/panes";
 import { Portrait } from "../ui/portrait";
 import { LOOKS, ServiceArt } from "./appstore/art";
+import { Drawing, PAPER } from "./blueprint/sheet";
 import { isTall, Product } from "./safari/kit";
 
 const { services, profile } = site;
@@ -144,6 +147,26 @@ function Card({ service: s, wide, height, onOpen }: { service: Service; wide: bo
   );
 }
 
+/** The way to Blueprint, with this service already on the sheet. */
+function PlanIt({ service }: { service: Service }) {
+  const kind = kinds.find((k) => k.id === service.id);
+  if (!kind || !apps.blueprint.visible) return null;
+  const [w, h] = kind.size;
+  const scale = 76 / h;
+  return (
+    <button type="button" onClick={(e) => openApp("blueprint", { item: service.id }, e.currentTarget)} className="group mt-8 flex w-full items-center gap-5 overflow-hidden rounded-[18px] px-6 py-5 text-left text-white outline-offset-2 phone:gap-4 phone:px-4" style={PAPER}>
+      <span className="flex-none" style={{ width: w * scale, height: 76 }}>
+        <Drawing kind={kind} part={kind.base} scale={scale} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-semibold leading-snug">Plan it in Blueprint</span>
+        <span className="mt-0.5 block text-white/85">Pick the {kind.unit[1]} and see them drawn, then send me the plan.</span>
+      </span>
+      <Glyph name="right" size={20} className="flex-none transition-transform group-hover:translate-x-1" />
+    </button>
+  );
+}
+
 /* ----------------------------------------------------------------- listing */
 
 function Listing({ service: s }: { service: Service }) {
@@ -182,6 +205,8 @@ function Listing({ service: s }: { service: Service }) {
           </ul>
         </section>
       </div>
+
+      <PlanIt service={s} />
 
       {downloads.length > 0 && (
         <section className="mt-10">
