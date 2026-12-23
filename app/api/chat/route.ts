@@ -2,6 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { splitter } from "@/lib/assistant/actions";
 import { LIMITS, MODELS, readTurns, type Line, type Reason } from "@/lib/assistant/config";
 import { instructions, rightNow } from "@/lib/assistant/prompt";
+import { firstToSpeak } from "@/lib/assistant/race";
 import { limiter } from "@/lib/rate-limit";
 
 export const maxDuration = 30;
@@ -10,6 +11,9 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 const perVisitor = limiter([{ max: LIMITS.perMinute, ms: MINUTE }, { max: LIMITS.perDay, ms: DAY }]);
 const everyone = limiter([{ max: LIMITS.everyone, ms: DAY }]);
+
+/** The model that answered while the ones before it were busy. It goes first for a while. */
+let quick = { id: "", until: 0 };
 
 export async function POST(request: Request) {
   // The key stays here, on the server. The page never sees it.
@@ -26,42 +30,71 @@ export async function POST(request: Request) {
   // Stops paying for a reply nobody is reading any more.
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]);
   const ai = new GoogleGenAI({ apiKey });
-  const models = [...new Set([process.env.GEMINI_MODEL ?? "", ...MODELS].filter(Boolean))];
-  let reason: Reason = "down";
-  for (const model of models) {
-    try {
-      const events = await ai.interactions.create(
-        {
-          model,
-          system_instruction: `${instructions}\n\n${rightNow()}`,
-          input: turns.map(({ role, text }) => ({
-            type: role === "user" ? ("user_input" as const) : ("model_output" as const),
-            content: [{ type: "text" as const, text }],
-          })),
-          generation_config: { max_output_tokens: LIMITS.output, thinking_level: "minimal" },
-          // Google does not keep the conversation for later.
-          store: false,
-          stream: true,
+  const models = inOrder();
+  const asked = Date.now();
+  const reasons: Reason[] = [];
+  try {
+    const { winner, events } = await firstToSpeak<Event>({
+      runners: models.map(({ id, thinking }) => ({
+        start: (own) =>
+          ai.interactions.create(
+            {
+              model: id,
+              system_instruction: `${instructions}\n\n${rightNow()}`,
+              input: turns.map(({ role, text }) => ({
+                type: role === "user" ? ("user_input" as const) : ("model_output" as const),
+                content: [{ type: "text" as const, text }],
+              })),
+              generation_config: { max_output_tokens: LIMITS.output, thinking_level: thinking },
+              // Google does not keep the conversation for later.
+              store: false,
+              stream: true,
+            },
+            { signal: own, maxRetries: 0 },
+          ),
+        failed: (error) => {
+          reasons.push(reasonFor(error));
+          console.error(`The assistant got no answer from ${id}:`, reasonFor(error), statusOf(error) ?? "", detail(error, apiKey));
         },
-        { signal, maxRetries: 0 },
-      );
-      return new Response(reply(events), {
-        headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
-      });
-    } catch (error) {
-      reason = reasonFor(error);
-      console.error(`The assistant got no answer from ${model}:`, reason, statusOf(error) ?? "", detail(error, apiKey));
-      // The next model may still have room.
-      if (signal.aborted) break;
-    }
+      })),
+      speaks: (event) => Boolean(words(event).trim()),
+      headStart: LIMITS.headStart,
+      signal,
+    });
+    const { id } = models[winner];
+    if (winner > 0) quick = { id, until: Date.now() + 2 * MINUTE };
+    console.info(`The assistant answered with ${id} after ${Date.now() - asked} ms`);
+    return new Response(reply(events), {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+    });
+  } catch {
+    if (reasons.includes("off")) return refuse(503, "off");
+    return reasons.length && reasons.every((r) => r === "quota") ? refuse(429, "quota") : refuse(502, "down");
   }
-  return refuse(reason === "quota" ? 429 : reason === "off" ? 503 : 502, reason);
 }
 
-type Events = AsyncIterable<{ event_type: string; delta?: { type: string; text?: string }; error?: { code?: string; message?: string } }>;
+/** The models to ask, best first, unless a later one was quicker a moment ago. */
+function inOrder(): typeof MODELS {
+  const own = process.env.GEMINI_MODEL;
+  const list = own ? [{ id: own, thinking: "low" as const }, ...MODELS.filter((m) => m.id !== own)] : MODELS;
+  if (Date.now() > quick.until) return list;
+  return [...list].sort((a, b) => Number(b.id === quick.id) - Number(a.id === quick.id));
+}
+
+interface Event {
+  event_type: string;
+  delta?: { type: string; text?: string };
+  error?: { code?: string; message?: string };
+}
+
+/** The words in one part of the stream, if it has any. */
+function words(event: Event): string {
+  if (event.event_type === "error") throw Object.assign(new Error(event.error?.message ?? "stream"), { status: Number(event.error?.code) || undefined });
+  return event.event_type === "step.delta" && event.delta?.type === "text" ? (event.delta.text ?? "") : "";
+}
 
 /** Passes the reply on as it is written, one JSON object per line. */
-function reply(events: Events): ReadableStream<Uint8Array> {
+function reply(events: AsyncIterable<Event>): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const { take, codes, asks } = splitter();
   return new ReadableStream({
@@ -69,9 +102,7 @@ function reply(events: Events): ReadableStream<Uint8Array> {
       const send = (line: Line) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
       try {
         for await (const event of events) {
-          if (event.event_type === "error") throw Object.assign(new Error("stream"), { status: Number(event.error?.code) || undefined });
-          if (event.event_type !== "step.delta" || event.delta?.type !== "text") continue;
-          const text = take(event.delta.text ?? "");
+          const text = take(words(event));
           if (text) send({ text });
         }
         const rest = take("", true);

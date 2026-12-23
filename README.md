@@ -81,7 +81,7 @@ Messages always answers. Without a key it writes its replies from the facts in `
 Never paste the key into any other file. It is only read on the server, in `app/api/chat/route.ts`, and `.env.local` is ignored by Git.
 
 - About you, it only uses what is in `content/`. Your email address and map coordinates are left out of what it reads.
-- It tries the models in `lib/assistant/config.ts` one after another. When every free allowance is used up, the replies come from `content/` again.
+- It asks the first model in `lib/assistant/config.ts`, and the next one too if that one is slow or busy. The first to answer wins. When every free allowance is used up, the replies come from `content/` again.
 - Each visitor can ask 12 questions a minute and 100 a day. Change the limits in `lib/assistant/config.ts`. They are counted on each server, so treat them as approximate.
 - Its rules are in `lib/assistant/prompt.ts`, the answers it gives without a key in `lib/assistant/local.ts`, and the buttons it may show in `lib/assistant/actions.ts`.
 - On Gemini's free tier, Google may use the questions to improve its products. Messages tells visitors to leave out anything private.

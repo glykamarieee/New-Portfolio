@@ -14,7 +14,7 @@ const jakarta = localFont({
 const geist = localFont({ src: "./fonts/geist.woff2", weight: "100 900", variable: "--font-geist-file", display: "swap", preload: false });
 
 const { profile, about } = site;
-const title = `${profile.name}, ${profile.role.toLowerCase()}`;
+const title = `${profile.name} | Portfolio`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
