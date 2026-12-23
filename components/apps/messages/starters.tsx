@@ -153,9 +153,9 @@ function Video() {
 
 function Person() {
   return (
-    <span className="absolute inset-0 block bg-[radial-gradient(90%_110%_at_76%_38%,#f3c552,#e3aa2c_70%)] dark:brightness-[.88]">
+    <span className="@container/person absolute inset-0 block bg-[radial-gradient(90%_110%_at_76%_38%,#f3c552,#e3aa2c_70%)] dark:brightness-[.88]">
       {profile.portrait && (
-        <Image src="/media/portraits/portrait-poster.webp" alt="" width={880} height={879} sizes="190px" className={`absolute -bottom-[7%] -right-[15%] h-[99%] w-auto max-w-none origin-bottom drop-shadow-[0_0_14px_rgb(90_55_0/.35)] ${move} group-hover:scale-[1.05]`} />
+        <Image src="/media/portraits/portrait-poster.webp" alt="" width={880} height={879} sizes="190px" className={`absolute -bottom-[7%] -right-[32%] h-[80%] w-auto max-w-none origin-bottom @min-[160px]/person:-right-[21%] @min-[160px]/person:h-[87%] @min-[190px]/person:-right-[15%] @min-[190px]/person:h-[99%] drop-shadow-[0_0_14px_rgb(90_55_0/.35)] ${move} group-hover:scale-[1.05]`} />
       )}
       <span className="absolute left-3 top-3 flex h-[24px] items-center gap-1.5 rounded-full bg-white pl-2 pr-2.5 text-[11px] font-semibold text-[#1d1d1f] shadow-[0_1px_3px_rgb(60_35_0/.3)]">
         {profile.availability && <i className="live-dot size-[7px] flex-none rounded-full bg-[#1fa53f]" />}
@@ -168,7 +168,7 @@ function Person() {
 /* ----------------------------------------------------------------- the cards */
 
 const scenes: Record<string, { art: () => ReactNode; place: string; text: string }> = {
-  work: { art: Work, place: "col-span-2", text: "max-w-[37%] text-[19px] leading-[23px] tracking-[-0.015em] text-[#12291c] dark:text-white" },
+  work: { art: Work, place: "col-span-2", text: "max-w-[37%] text-[17px] leading-[21px] tracking-[-0.015em] text-[#12291c] @max-[330px]:text-[15px] @min-[560px]:text-[19px] @min-[560px]:leading-[23px] dark:text-white" },
   watch: { art: Sos, place: "row-span-2", text: "text-white" },
   video: { art: Video, place: "", text: "text-white" },
   person: { art: Person, place: "", text: "mb-[22px] max-w-[52%] text-[#2b1d05]" },
