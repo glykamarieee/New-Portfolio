@@ -145,7 +145,7 @@ export const albums: Album[] = [
       },
       {
         src: "/media/projects/lock-screen.webp",
-        alt: "This portfolio's lock screen, with a bridge in Cebu at sunset",
+        alt: "This portfolio's lock screen, with a city skyline in fog",
         caption: "The lock screen",
         width: 1600,
         height: 1000,

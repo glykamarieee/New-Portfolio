@@ -98,9 +98,9 @@ function DayAndNight() {
       onPointerCancel={drop}
       className={`h-[256px] cursor-ew-resize touch-pan-y select-none phone:h-[230px] ${stage}`}
     >
-      <Image src="/media/lock/day-wide.webp" alt="" fill sizes="640px" loading="eager" draggable={false} className="object-cover object-[50%_58%]" />
+      <Image src="/wallpapers/bridge-day.webp" alt="" fill sizes="640px" loading="eager" draggable={false} className="object-cover object-[50%_58%]" />
       <motion.div className="absolute inset-0" style={{ clipPath: night }}>
-        <Image src="/media/lock/night-wide.webp" alt="" fill sizes="640px" draggable={false} className="object-cover object-[50%_58%]" />
+        <Image src="/wallpapers/bridge-night.webp" alt="" fill sizes="640px" draggable={false} className="object-cover object-[50%_58%]" />
       </motion.div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full">
         <motion.line x1={x1} x2={x2} y1="0" y2="100" stroke="#fff" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />

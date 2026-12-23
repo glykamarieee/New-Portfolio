@@ -39,12 +39,12 @@ function Web({ wide, alone }: { wide?: boolean; alone?: boolean }) {
   return (
     <div aria-hidden="true" className={`${fill} overflow-hidden`}>
       <i className="absolute inset-x-0 bottom-0 h-[21%] bg-[#144bb0]" />
-      <div className={`absolute transition-transform duration-500 ease-out-soft group-hover:-translate-y-1 ${wide ? `bottom-[5%] w-[61%] ${alone ? "right-[12%]" : "right-[-5%]"}` : "bottom-[7%] right-[-16%] w-[102%]"}`}>
+      <div className={`absolute transition-transform duration-500 ease-out-soft group-hover:-translate-y-1 ${wide ? `bottom-[5%] w-[61%] ${alone ? "right-[12%]" : "right-[-5%]"}` : "bottom-[7%] right-[-16%] w-[min(102%,430px)]"}`}>
         <LaptopFrame>
           <Image src="/media/projects/restocksense-detail.webp" alt="" fill sizes="640px" className="object-cover" priority={wide} />
         </LaptopFrame>
       </div>
-      <div className={`absolute transition-transform duration-500 ease-out-soft group-hover:-translate-y-2.5 ${wide ? `bottom-[3%] w-[15.5%] ${alone ? "right-[67%]" : "right-[49%]"}` : "bottom-[4%] left-[6%] w-[29%]"}`}>
+      <div className={`absolute transition-transform duration-500 ease-out-soft group-hover:-translate-y-2.5 ${wide ? `bottom-[3%] w-[15.5%] ${alone ? "right-[67%]" : "right-[49%]"}` : "bottom-[4%] left-[6%] w-[min(29%,122px)]"}`}>
         <PhoneFrame><Image src="/media/projects/desktop-phone.webp" alt="" fill sizes="170px" className="object-cover" /></PhoneFrame>
       </div>
     </div>
@@ -180,7 +180,7 @@ const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 
 const LENSES = [24, 35, 50, 85];
 
-/** The Cebu bridge from the lock screen, through four lenses. Point to frame it. */
+/** The Cebu bridge from the wallpapers, through four lenses. Point to frame it. */
 function Finder() {
   const dark = useDark();
   const [lens, setLens] = useState(35);
@@ -194,7 +194,7 @@ function Finder() {
   return (
     <div className={`${fill} z-10 cursor-crosshair overflow-hidden`} onPointerMove={look} onPointerDown={look}>
       <div className={`${fill} transition-transform duration-700 ease-out-soft`} style={{ transform: `scale(${zoom})`, transformOrigin: `${aim.x * 100}% ${aim.y * 100}%` } as CSSProperties}>
-        <Image src={`/media/lock/${dark ? "night" : "day"}-wide.webp`} alt="A drawing of a cable-stayed bridge in Cebu, seen through a viewfinder" fill sizes="1600px" draggable={false} className="object-cover object-[60%_50%]" />
+        <Image src={`/wallpapers/bridge-${dark ? "night" : "day"}.webp`} alt="A drawing of a cable-stayed bridge in Cebu, seen through a viewfinder" fill sizes="1600px" draggable={false} className="object-cover object-[60%_50%]" />
       </div>
       <svg aria-hidden="true" viewBox="0 0 300 300" preserveAspectRatio="none" className={`${fill} size-full`} stroke="#fff" strokeOpacity=".5" vectorEffect="non-scaling-stroke">
         {[100, 200].map((n) => <path key={n} d={`M${n} 0V300M0 ${n}H300`} vectorEffect="non-scaling-stroke" strokeWidth="1" />)}

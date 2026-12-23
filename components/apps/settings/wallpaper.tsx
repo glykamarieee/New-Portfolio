@@ -11,7 +11,7 @@ const ABOUT: Record<Wallpaper, string> = {
   mat: "The green mat under every paper cut.",
   blueprint: "How a thing is built, before it is.",
   contour: "Hills drawn from a few smooth waves.",
-  bridge: "The bridge from the lock screen. Its lights come on in dark mode.",
+  bridge: "The way to Cordova, drawn in code. Its lights come on in dark mode.",
   plain: "Nothing but paper.",
 };
 

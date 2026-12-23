@@ -30,6 +30,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // The keyboard makes room for itself, so the field being typed in stays in view.
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f5f5f2" },
     { media: "(prefers-color-scheme: dark)", color: "#1a1d21" },
@@ -55,7 +57,7 @@ addEventListener("click",knock,{signal:early.signal});addEventListener("keydown"
 // The same date and time as lock-screen.tsx, for until React is there.
 const lockClock = `(function(){var n=new Date(),q=function(s,t){document.querySelectorAll(s).forEach(function(e){e.textContent=t})};
 q(".lock-day",n.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}));
-q(".lock-clock > span",n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/\\s?[AP]M/i,""))})()`;
+q(".lock-clock",n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/\\s?[AP]M/i,""))})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

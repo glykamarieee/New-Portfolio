@@ -159,8 +159,8 @@ export const projects: Project[] = [
       },
       {
         src: "/media/projects/lock-screen.webp",
-        alt: "The lock screen: a large glass clock over the Cebu-Cordova bridge at golden hour, with my photo and name below",
-        caption: "The lock screen. The bridge is drawn in code, by day and by night",
+        alt: "The lock screen: a large clock that fades into the fog above a city skyline, with my photo and name below",
+        caption: "The lock screen. The clock fades into the fog like the towers do",
         width: 1600,
         height: 1000,
       },

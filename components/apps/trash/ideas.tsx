@@ -90,7 +90,7 @@ const PANES = [
 ];
 
 const Glass: Idea = () => (
-  <div className="relative h-full overflow-hidden bg-[#7fb1c9] bg-cover bg-center" style={{ backgroundImage: "url(/media/lock/day-wide.webp)" }}>
+  <div className="relative h-full overflow-hidden bg-[#7fb1c9] bg-cover bg-center" style={{ backgroundImage: "url(/wallpapers/bridge-day.webp)" }}>
     {PANES.map((p) => (
       <span
         key={p.head}

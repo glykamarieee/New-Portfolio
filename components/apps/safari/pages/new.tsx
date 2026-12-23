@@ -8,7 +8,7 @@ import { LAPTOP, LaptopFrame, PHONE, PhoneFrame } from "../../../devices/frames"
 import { LiveScreen, type LiveHandle } from "../../../devices/live-screen";
 import { ProjectIcon } from "../../../icons/project-icon";
 import { Slider } from "../../../ui/bits";
-import { Act, Away, BuiltWith, Chapter, NextUp, Sheet, Story, Truth, WRAP, type PageProps, type Skin } from "../kit";
+import { Act, Away, BuiltWith, Chapter, NextUp, Sheet, Story, WRAP, type PageProps, type Skin } from "../kit";
 
 const skin: Skin = {
   font: "",
@@ -42,8 +42,8 @@ function Hero({ project: p }: PageProps) {
   const inside = mounted && window.self !== window.top;
   return (
     <header className="relative isolate overflow-hidden text-white">
-      <picture className="absolute inset-0 -z-10 dark:hidden"><source srcSet="/media/lock/day-wide.avif" type="image/avif" /><img src="/media/lock/day-wide.webp" alt="" className="size-full object-cover object-[50%_40%]" /></picture>
-      <picture className="absolute inset-0 -z-10 hidden dark:block"><source srcSet="/media/lock/night-wide.avif" type="image/avif" /><img src="/media/lock/night-wide.webp" alt="" loading="lazy" className="size-full object-cover object-[50%_40%]" /></picture>
+      <Image src="/wallpapers/bridge-day.webp" alt="" fill sizes="100vw" loading="eager" className="-z-10 object-cover object-[50%_40%] dark:hidden" />
+      <Image src="/wallpapers/bridge-night.webp" alt="" fill sizes="100vw" className="-z-10 hidden object-cover object-[50%_40%] dark:block" />
       <i aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(24_30_44/.62),rgb(24_30_44/.3)_46%,rgb(24_30_44/.1))]" />
       <div className={`${WRAP} pt-9 @3xl:pt-14`}>
         <div className="flex items-start gap-4">
@@ -150,7 +150,6 @@ function Screens({ project: p, zoom }: PageProps) {
           </figure>
         )}
       </div>
-      <Truth className="mt-6 text-[var(--pm)]">The bridge on the lock screen is the Cebu&ndash;Cordova Link Expressway. It is drawn in code.</Truth>
     </Chapter>
   );
 }

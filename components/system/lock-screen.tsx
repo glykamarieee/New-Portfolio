@@ -11,8 +11,8 @@ import { BatteryGlyph, useBattery, useOnline } from "./status";
 const DOTS = 8;
 
 /**
- * The lock screen of a 2026 Mac: a glass clock in front of a picture. The picture is
- * the Cebu-Cordova bridge, by day or by night. Its styles are in globals.css.
+ * The lock screen: a skyline in fog, and a clock that stands in the same fog.
+ * Its styles are in globals.css.
  */
 export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: boolean; onOpen: () => void }) {
   const now = useNow(1000);
@@ -31,11 +31,17 @@ export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: 
   }, [present]);
 
   return (
-    <button ref={ref} type="button" onClick={onOpen} aria-label={`${site.profile.name}. Click or press any key to enter`} className="absolute inset-0 overflow-hidden text-center text-white outline-none">
+    <button ref={ref} type="button" onClick={onOpen} aria-label={`Enter the portfolio of ${site.profile.name}`} className="absolute inset-0 overflow-hidden text-center text-white outline-none">
       <motion.span className="lock-wall absolute inset-0" exit={calm ? undefined : { scale: 1.05 }} transition={{ duration: 0.45 }} />
+      {!calm && (
+        <span aria-hidden="true">
+          <i className="lock-fog" />
+          <i className="lock-fog" />
+        </span>
+      )}
       <span className="lock-tint absolute inset-0" />
 
-      <span className="lock-text absolute right-[clamp(14px,1.4vw,22px)] top-[clamp(9px,1.2vh,14px)] flex items-center gap-[14px] text-sm font-medium max-sm:hidden">
+      <span className="lock-sky absolute right-[clamp(14px,1.4vw,22px)] top-[clamp(9px,1.2vh,14px)] flex items-center gap-[14px] text-sm font-medium max-sm:hidden">
         <span className="flex items-center gap-[6px]">
           {battery.level !== null && <span className="tnum">{Math.round(battery.level * 100)}%</span>}
           <BatteryGlyph level={battery.level} charging={battery.charging} />
@@ -43,19 +49,16 @@ export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: 
         <Glyph name={online ? "wifi" : "wifioff"} size={17} />
       </span>
 
-      <motion.span className="absolute inset-x-0 top-[clamp(54px,9.2vh,104px)] flex flex-col items-center" exit={calm ? undefined : { y: -46 }} transition={{ duration: 0.4 }}>
-        <span suppressHydrationWarning className="lock-day lock-text text-[clamp(18px,1.62vw,24px)] font-semibold leading-tight tracking-[-0.01em]">{day}</span>
-        <span className="lock-clock">
-          <span suppressHydrationWarning className="lock-shade">{time}</span>
-          <span suppressHydrationWarning className="lock-rim">{time}</span>
-          <span suppressHydrationWarning className="lock-glass">{time}</span>
-        </span>
+      <motion.span className="absolute inset-x-0 top-[clamp(20px,9.2vh,104px)] flex flex-col items-center" exit={calm ? undefined : { y: -46 }} transition={{ duration: 0.4 }}>
+        <span suppressHydrationWarning className="lock-day lock-sky text-[clamp(18px,1.62vw,24px)] font-semibold leading-tight tracking-[-0.01em]">{day}</span>
+        <span suppressHydrationWarning className="lock-clock">{time}</span>
       </motion.span>
 
-      <motion.span className="absolute inset-x-0 bottom-[clamp(34px,6.4vh,72px)] flex flex-col items-center" exit={calm ? undefined : { y: 26 }} transition={{ duration: 0.4 }}>
+      {/* On a phone held sideways these stand in one row. */}
+      <motion.span className="absolute inset-x-0 bottom-[clamp(24px,6.4vh,72px)] flex flex-col items-center gap-y-[10px] short:flex-row short:justify-center short:gap-x-[14px]" exit={calm ? undefined : { y: 26 }} transition={{ duration: 0.4 }}>
         <Portrait size={64} className="lock-face" />
-        <span className="lock-text mt-[10px] text-lg font-semibold">{site.profile.name}</span>
-        <span className="lock-pill mt-[11px]">
+        <span className="lock-text text-lg font-semibold">{site.profile.name}</span>
+        <span className="lock-pill">
           {opening ? (
             <span className="flex w-[148px] gap-[5px]">
               {Array.from({ length: DOTS }, (_, i) => (
@@ -75,8 +78,6 @@ export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: 
           </span>
         </span>
       </motion.span>
-
-      <span className="lock-text absolute bottom-[clamp(14px,2vh,20px)] left-[clamp(14px,1.4vw,22px)] text-xs font-medium opacity-90 max-lg:hidden">Cebu–Cordova bridge, drawn in code</span>
     </button>
   );
 }
