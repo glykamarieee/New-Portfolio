@@ -1,7 +1,7 @@
 import { stepOf } from "@/lib/github";
 
 export interface Day { date: string; count: number }
-/** Commits to show in color, by day. The rest of the city goes quiet. */
+/** What to show in color, by day. The rest of the city goes quiet. */
 export type Lit = Map<string, number> | null;
 export interface Spot { day: Day; x: number; y: number }
 
@@ -57,17 +57,22 @@ function inside(points: Point[], x: number, y: number): boolean {
   return hit;
 }
 
-/** One commit is one floor. */
+/** One contribution is one floor. */
 const FLOOR = 0.125;
 const ALLEY = 0.45;
+const AVENUE = 1.9;
+/** Room for the title bar above the city, and for the buttons below it. */
+const [ABOVE, BELOW] = [40, 46];
+/** A narrow city starts below the heading, and the buttons take two lines. */
+const NARROW = [132, 90];
 const LEAN = Math.PI / 6;
 const TURN = -0.4;
 
 interface Plot { day: Day; x: number; z: number; week: number; id: number }
 
 /**
- * Six months of commits as a model city. Every day is a plot, every commit is a
- * floor. Seen from straight above it is the usual calendar of squares.
+ * A year of contributions as a model city. Every day is a plot, every
+ * contribution is a floor. Seen from straight above it is the usual calendar of squares.
  */
 export class City {
   #canvas: HTMLCanvasElement;
@@ -79,9 +84,14 @@ export class City {
   #look = LIGHT;
   #calm = false;
   #plots: Plot[] = [];
-  #months: { name: string; x: number }[] = [];
-  #streets: number[] = [];
-  #wide = 26;
+  #weeks: Day[][] = [];
+  #nameOf: (date: string) => string = (date) => date;
+  #months: { name: string; x: number; z: number }[] = [];
+  #streets: { x: number; z: number }[] = [];
+  #wide = 53;
+  #deep = 7;
+  /** How large words on the ground are, so they stay readable at any scale. */
+  #sign = 0.8;
   #most = 1;
   #turn = TURN;
   #turnTo = TURN;
@@ -122,38 +132,59 @@ export class City {
     this.#canvas.removeEventListener("pointerleave", this.#leave);
   }
 
-  /** `names` has a month for each week that starts one. */
-  fill(weeks: Day[][], names: string[]) {
-    let x = 0;
-    let month = "";
+  /** `nameOf` gives a date the short name of its month. */
+  fill(weeks: Day[][], nameOf: (date: string) => string) {
+    this.#weeks = weeks;
+    this.#nameOf = nameOf;
+    this.#most = Math.max(1, ...weeks.flat().map((d) => d.count));
+    this.#plan();
+    this.#wake();
+  }
+
+  /** The year is one long quarter. A narrow screen gets two, with the newest half in front. */
+  #plan() {
+    const weeks = this.#weeks;
+    const fold = this.#narrow ? Math.floor(weeks.length / 2) : 0;
+    const quarters = fold ? [weeks.slice(0, fold), weeks.slice(fold)] : [weeks];
     this.#plots = [];
     this.#months = [];
     this.#streets = [];
-    weeks.forEach((week, i) => {
-      const is = week[0].date.slice(0, 7);
-      if (i && is !== month) {
-        this.#streets.push(x - 0.5 + ALLEY / 2);
-        x += ALLEY;
-      }
-      month = is;
-      if (names[i]) this.#months.push({ name: names[i], x: x - 0.42 });
-      week.forEach((day, d) => this.#plots.push({ day, x, z: d, week: i, id: i * 7 + d }));
-      x += 1;
+    this.#wide = 0;
+    quarters.forEach((quarter, q) => {
+      const z = q * (7 + AVENUE);
+      const names = quarter.map((week) => this.#nameOf(week[0].date));
+      let x = 0;
+      quarter.forEach((week, i) => {
+        const starts = names[i] !== names[i - 1];
+        if (i && starts) {
+          this.#streets.push({ x: x - 0.5 + ALLEY / 2, z });
+          x += ALLEY;
+        }
+        // A month too short for its name goes without.
+        if (starts && names[i] === names[Math.min(i + 2, names.length - 1)]) this.#months.push({ name: names[i], x: x - 0.42, z });
+        const at = q * fold + i;
+        week.forEach((day, d) => this.#plots.push({ day, x, z: z + d, week: at, id: at * 7 + d }));
+        x += 1;
+      });
+      this.#wide = Math.max(this.#wide, x - 1);
     });
-    this.#wide = x - 1;
-    this.#most = Math.max(1, ...weeks.flat().map((d) => d.count));
-    this.#wake();
+    this.#deep = quarters.length * (7 + AVENUE) - AVENUE;
+  }
+
+  get #narrow() {
+    return this.#w < 560;
   }
 
   /** A narrow screen sees the city from its end, which leaves room for taller towers. */
   get #home() {
-    return this.#w < 560 ? -0.92 : TURN;
+    return this.#narrow ? -0.92 : TURN;
   }
 
   size(w: number, h: number) {
     const ratio = Math.min(2, window.devicePixelRatio || 1);
-    const before = this.#home;
+    const [before, folded] = [this.#home, this.#narrow];
     this.#w = w;
+    if (this.#narrow !== folded) this.#plan();
     if (this.#turnTo === before && !this.#flatTo) this.#turnTo = this.#home;
     if (!this.#age) this.#turn = this.#turnTo;
     this.#h = h;
@@ -209,27 +240,42 @@ export class City {
   };
 
   #at(x: number, y: number, z: number): Point {
-    const [dx, dz] = [x - this.#wide / 2, z - 3];
+    const [dx, dz] = [x - this.#wide / 2, z - (this.#deep - 1) / 2];
     return [this.#ox + (dx * this.#c - dz * this.#s) * this.#k, this.#oy + (dx * this.#s + dz * this.#c) * this.#k * this.#st - y * this.#k * this.#ct];
   }
 
   #tall(p: Plot): number {
-    return (0.05 + p.day.count * FLOOR * ease(clamp((this.#age - 0.15 - p.week * 0.034) / 0.9, 0, 1))) * (1 - this.#flat);
+    return (0.05 + p.day.count * FLOOR * ease(clamp((this.#age - 0.15 - (p.week / this.#weeks.length) * 0.9) / 0.9, 0, 1))) * (1 - this.#flat);
+  }
+
+  /** Left, right, back and front of the board everything stands on. */
+  get #board(): [number, number, number, number] {
+    return [-1, this.#wide + 1, -0.95, this.#deep + 0.24 + this.#sign * 0.72];
   }
 
   #aim() {
     const lean = LEAN + (Math.PI / 2 - LEAN) * this.#flat;
-    this.#c = Math.cos(this.#turn);
-    this.#s = Math.sin(this.#turn);
-    this.#st = Math.sin(lean);
-    this.#ct = Math.cos(lean);
-    const [bw, bd] = [this.#wide + 3.4, 9.6];
-    const top = this.#most * FLOOR * 0.62 * this.#ct;
-    const across = bw * Math.abs(this.#c) + bd * Math.abs(this.#s);
-    const deep = (bw * Math.abs(this.#s) + bd * Math.abs(this.#c)) * this.#st + top;
-    this.#k = Math.min((this.#w - 28) / across, (this.#h - 20) / deep);
-    this.#ox = this.#w / 2 + 0.35 * this.#k * this.#c;
-    this.#oy = this.#h / 2 + (top / 2 - 0.35 * this.#st) * this.#k + 30 * this.#flat;
+    const [c, s, st, ct] = [Math.cos(this.#turn), Math.sin(this.#turn), Math.sin(lean), Math.cos(lean)];
+    [this.#c, this.#s, this.#st, this.#ct] = [c, s, st, ct];
+    const [above, below] = this.#narrow ? [Math.min(NARROW[0], this.#h * 0.29), Math.min(NARROW[1], this.#h * 0.2)] : [ABOVE + 60 * this.#flat, BELOW];
+    const [w, h] = [this.#w, this.#h - above - below];
+    // The size of the words changes how much has to fit, so this settles in two rounds.
+    for (let round = 0; round < 2; round++) {
+      let [left, right, top, bottom] = [0, 0, 0, 0];
+      const see = (x: number, y: number, z: number) => {
+        const [dx, dz] = [x - this.#wide / 2, z - (this.#deep - 1) / 2];
+        const [px, py] = [dx * c - dz * s, (dx * s + dz * c) * st - y * ct];
+        [left, right, top, bottom] = [Math.min(left, px), Math.max(right, px), Math.min(top, py), Math.max(bottom, py)];
+      };
+      const [l, r, t, b] = this.#board;
+      for (const x of [l, r]) for (const z of [t, b]) for (const y of [0, this.#flat - 1]) see(x, y, z);
+      for (const z of [1, this.#deep - 2]) see(-1.18 - this.#sign * 1.85, 0, z);
+      for (const p of this.#plots) if (p.day.count) see(p.x, p.day.count * FLOOR, p.z);
+      this.#k = Math.min((w - 28) / (right - left), (h - 12) / (bottom - top));
+      this.#ox = w / 2 - ((left + right) / 2) * this.#k;
+      this.#oy = above + h / 2 - ((top + bottom) / 2) * this.#k;
+      this.#sign = clamp(14 / this.#k, 0.58, 1.25);
+    }
   }
 
   #shape(points: Point[], fill: string) {
@@ -358,7 +404,7 @@ export class City {
     const up = 1 - this.#flat;
 
     // The board it all stands on.
-    const [l, r, t, b] = [-1, this.#wide + 1, -0.95, 7.55];
+    const [l, r, t, b] = this.#board;
     const deep = 0.5 * up;
     if (up > 0.01) {
       ctx.globalAlpha = up;
@@ -371,17 +417,18 @@ export class City {
       ctx.strokeStyle = look.street;
       ctx.lineWidth = Math.max(0.7, this.#k * 0.035);
       ctx.setLineDash([this.#k * 0.2, this.#k * 0.2]);
-      for (const x of this.#streets) {
+      for (const { x, z } of this.#streets) {
         ctx.beginPath();
-        ctx.moveTo(...this.#at(x, 0, -0.5));
-        ctx.lineTo(...this.#at(x, 0, 6.5));
+        ctx.moveTo(...this.#at(x, 0, z - 0.5));
+        ctx.lineTo(...this.#at(x, 0, z + 6.5));
         ctx.stroke();
       }
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
     }
-    for (const { name, x } of this.#months) this.#word(name, x, 7.28, 0.58, "left");
-    ["Mon", "Wed", "Fri"].forEach((name, i) => this.#word(name, -1.18, i * 2 + 1.2, 0.5, "right"));
+    for (const { name, x, z } of this.#months) this.#word(name, x, z + 6.7 + this.#sign, this.#sign, "left");
+    const small = this.#sign * 0.86;
+    for (let z = 0; z < this.#deep; z += 7 + AVENUE) ["Mon", "Wed", "Fri"].forEach((name, i) => this.#word(name, -1.18, z + i * 2 + 1 + small * 0.4, small, "right"));
 
     const half = 0.4 + 0.03 * this.#flat;
     const drawn = this.#plots.map((p) => ({ p, y: this.#tall(p), near: p.x * this.#s + p.z * this.#c })).sort((a, b) => a.near - b.near);

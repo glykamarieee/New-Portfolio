@@ -54,7 +54,7 @@ const rows: Row[] = [
   { id: "clock", name: "Clock", about: "Glyka's time, yours and the world's", keywords: "time zone world cities countries map", size: [880, 640], min: [360, 440], chrome: "titled", place: "launchpad", ready: has.place },
   { id: "calculator", name: "Calculator", about: "It adds up", keywords: "math numbers", size: [280, 592], min: [280, 592], chrome: "unified", place: "launchpad" },
   { id: "books", name: "Books", about: "What Glyka is reading", keywords: "reading list", size: [720, 520], min: [420, 380], chrome: "titled", place: "launchpad", ready: has.books },
-  { id: "github", name: "GitHub", about: "Recent public activity", keywords: "commits contributions code repositories", size: [920, 700], min: [420, 420], chrome: "unified", place: "launchpad", ready: has.github },
+  { id: "github", name: "GitHub", about: "Every contribution of the last year", keywords: "commits contributions streak code repositories activity", size: [920, 700], min: [420, 420], chrome: "unified", place: "launchpad", ready: has.github },
   { id: "about", name: "About This Portfolio", about: "What this is and how it was built", keywords: "about version", size: [380, 562], min: [380, 562], chrome: "unified", place: "system" },
   { id: "info", name: "Info", about: "Details about one item", keywords: "", size: [300, 480], min: [300, 480], chrome: "titled", place: "system" },
 ];

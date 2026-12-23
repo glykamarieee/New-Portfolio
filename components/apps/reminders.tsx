@@ -29,7 +29,7 @@ const PIECES: Record<string, { Piece: ComponentType; about: string }> = {
 const TASKS: { app: AppId; text: string; about: string }[] = [
   { app: "safari", text: "Try a project", about: "SafeTrack runs inside Safari, on a working phone" },
   { app: "findmy", text: "Fly to Cebu", about: "From where you are, over a real globe" },
-  { app: "github", text: "Walk around the commit city", about: "One floor for every commit" },
+  { app: "github", text: "Walk around the code city", about: "One floor for every contribution" },
   { app: "vscode", text: "Look inside the code", about: "Pieces of it run right there" },
   { app: "blueprint", text: "Plan a project", about: "Pick the parts, and Blueprint draws them" },
   { app: "messages", text: "Ask a question", about: "About the work, the skills or a price" },

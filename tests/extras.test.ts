@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canClearEntry, press, show, START } from "../lib/calculator.ts";
-import { bounds, calendar, factsOf, firstDay, readActivity, stepOf } from "../lib/github.ts";
+import { bounds, calendar, factsOf, firstDay, joined, readCounts, readWork, stepOf } from "../lib/github.ts";
 import { describe, readForecast, toFahrenheit } from "../lib/weather.ts";
 
 const keys = (line: string) => line.split(" ").reduce(press, START).screen;
@@ -63,12 +63,12 @@ test("weather: starts at the current hour and survives gaps", () => {
   assert.equal(toFahrenheit(30), 86);
 });
 
-test("github: 26 weeks from a Sunday to today, with no future days", () => {
-  assert.equal(firstDay("2026-12-22"), "2026-06-28");
+test("github: a year from a Sunday to today, with no future days", () => {
+  assert.equal(firstDay("2026-12-22"), "2025-12-21");
   const weeks = calendar({ "2026-12-22": 3 }, "2026-12-22");
-  assert.equal(weeks.length, 26);
-  assert.equal(weeks[25].length, 3);
-  assert.deepEqual(weeks[25][2], { date: "2026-12-22", count: 3 });
+  assert.equal(weeks.length, 53);
+  assert.equal(weeks[52].length, 3);
+  assert.deepEqual(weeks[52][2], { date: "2026-12-22", count: 3 });
   assert.deepEqual(bounds(41), [2, 10, 23]);
   assert.deepEqual([0, 1, 2, 3, 10, 11, 24, 41].map((n) => stepOf(n, 41)), [0, 1, 1, 2, 2, 3, 4, 4]);
   assert.deepEqual([1, 2, 3].map((n) => stepOf(n, 3)), [1, 2, 3]);
@@ -77,7 +77,7 @@ test("github: 26 weeks from a Sunday to today, with no future days", () => {
 test("github: counts by local day, skips forks, reads every page", async () => {
   const asked: string[] = [];
   const full = Array.from({ length: 100 }, () => ({ commit: { author: { date: "2026-12-01T03:00:00Z" } } }));
-  const activity = await readActivity(
+  const work = await readWork(
     "someone",
     "Asia/Manila",
     async (path) => {
@@ -94,21 +94,43 @@ test("github: counts by local day, skips forks, reads every page", async () => {
     Date.parse("2026-12-22T06:00:00Z"),
   );
   // 17:30 in UTC is already the next day in Manila.
-  assert.deepEqual(activity.days, { "2026-12-01": 100, "2026-12-22": 1 });
-  assert.deepEqual(activity.repos.map((r) => r.name), ["a", "old"]);
-  assert.deepEqual(activity.repos.map((r) => r.days), [activity.days, {}]);
+  assert.deepEqual(work.own, { "2026-12-01": 100, "2026-12-22": 1 });
+  assert.deepEqual(work.repos.map((r) => r.name), ["a", "old"]);
+  assert.deepEqual(work.repos.map((r) => r.days), [work.own, {}]);
   assert.equal(asked.length, 3);
 });
 
 test("github: commits the filter misses are found by name", async () => {
   const made = (login: string | null) => ({ commit: { author: { date: "2026-12-21T04:00:00Z" } }, author: login && { login } });
-  const activity = await readActivity(
+  const work = await readWork(
     "someone",
     "Asia/Manila",
     async (path) => (path.startsWith("/users/") ? [{ name: "a", html_url: "u", fork: false, private: false, pushed_at: "2026-12-21T00:00:00Z" }] : path.includes("author=") ? [] : [made("someone"), made("teammate"), made(null)]),
     Date.parse("2026-12-22T06:00:00Z"),
   );
-  assert.deepEqual(activity.days, { "2026-12-21": 1 });
+  assert.deepEqual(work.own, { "2026-12-21": 1 });
+});
+
+test("github: the profile's own counts, topped up with newer commits", async () => {
+  const today = "2026-12-22";
+  const squares = calendar({}, today).flat().map(({ date }, i) => `<td class="day" data-date="${date}" id="d-${i}"></td><tool-tip id="t-${i}" for="d-${i}">${{ "2026-10-15": "1,076 contributions", "2026-12-21": "1 contribution" }[date] ?? "No contributions"} on a day.</tool-tip>`).join("");
+  const asked: string[] = [];
+  const counts = await readCounts(
+    "someone",
+    "Asia/Manila",
+    async (path) => {
+      asked.push(path);
+      if (path.startsWith("/users/")) return squares;
+      return `<h3>October <span>2026</span></h3>${path.includes("from=2026-10-01&to=2026-10-31") ? "<b>Created 1,070\n commits in\n 4 repositories</b>" : path.includes("from=2026-12-01") ? "Created 1 commit in 1 repository" : ""}`;
+    },
+    Date.parse(`${today}T06:00:00Z`),
+  );
+  assert.deepEqual(counts, { days: { "2026-10-15": 1076, "2026-12-21": 1 }, commits: 1071, upTo: today });
+  // The calendar, and one list for each month from December to December.
+  assert.equal(asked.length, 14);
+  const work = { repos: [], latest: [], own: { "2026-10-15": 2000, [today]: 4 } };
+  assert.deepEqual(joined(counts, work), { days: { "2026-10-15": 1076, "2026-12-21": 1, [today]: 4 }, commits: 1075, upTo: today, repos: [], latest: [] });
+  await assert.rejects(readCounts("someone", "Asia/Manila", async () => "<p>Something else</p>"));
 });
 
 test("github: busiest day, longest run and favorite weekday", () => {
@@ -116,9 +138,11 @@ test("github: busiest day, longest run and favorite weekday", () => {
   assert.deepEqual(factsOf(days), {
     total: 18,
     active: 6,
+    last: "2026-11-09",
     busiest: { date: "2026-11-05", count: 9 },
+    streak: { from: "2026-11-08", to: "2026-11-09", length: 2 },
     run: { from: "2026-11-03", to: "2026-11-05", length: 3 },
     weekday: { index: 4, count: 9 },
   });
-  assert.deepEqual(factsOf([{ date: "2026-11-01", count: 0 }]), { total: 0, active: 0, busiest: null, run: null, weekday: null });
+  assert.deepEqual(factsOf([{ date: "2026-11-01", count: 0 }]), { total: 0, active: 0, last: null, busiest: null, streak: null, run: null, weekday: null });
 });

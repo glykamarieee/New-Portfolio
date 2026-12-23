@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { site } from "@/lib/content";
-import { ask, bounds, calendar, dayIn, factsOf, FRESH, readActivity, type Activity, type Push, type Repo } from "@/lib/github";
+import { ask, bounds, calendar, dayIn, factsOf, FRESH, joined, readWork, type Activity, type Push, type Repo, type Work } from "@/lib/github";
 import { useCalm, useDark, useNow } from "@/lib/hooks";
 import { useJson } from "@/lib/use-json";
 import { Brand, hasBrand } from "../icons/brand";
@@ -21,7 +21,8 @@ type View = "city" | "calendar" | "table";
 const { profile } = site;
 const link = profile.socials.find((s) => s.label === "GitHub");
 const written = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options }).format(new Date(`${date}T00:00:00Z`));
-const count = (n: number) => `${n || "No"} ${n === 1 ? "commit" : "commits"}`;
+const count = (n: number, what = "contribution") => `${n ? n.toLocaleString("en-US") : "No"} ${what}${n === 1 ? "" : "s"}`;
+const inARow = (n: number) => `${n} ${n === 1 ? "day" : "days in a row"}`;
 const projectOf = (repo: string) => site.projects.find((p) => p.code?.endsWith(`/${repo}`));
 
 const relative = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });
@@ -35,21 +36,22 @@ function ago(at: string, now: number): string {
   return written(dayIn(profile.timeZone, at), { month: "short", day: "numeric" });
 }
 
-/** Read again while the window is open. If GitHub turns the site away, the visitor's own browser asks. */
+/** Read again while the window is open. If GitHub's API turns the site away, the visitor's own browser asks. */
 function useActivity() {
   const { data, failed, retry } = useJson<Activity>("/api/github", FRESH);
-  const [own, setOwn] = useState<Activity | null>(null);
+  const [own, setOwn] = useState<Work | null>(null);
   useEffect(() => {
     if (!data?.saved || !link) return;
     let wanted = true;
-    readActivity(link.handle, profile.timeZone, (path, settled) => ask(path, { cache: settled ? "force-cache" : "default" }))
-      .then((activity) => wanted && setOwn(activity))
+    readWork(link.handle, profile.timeZone, (path, settled) => ask(path, { cache: settled ? "force-cache" : "default" }))
+      .then((work) => wanted && setOwn(work))
       .catch(() => {});
     return () => {
       wanted = false;
     };
   }, [data]);
-  return { data: data?.saved ? (own ?? data) : data, failed, retry };
+  const shown = useMemo(() => (data?.saved && own ? { ...data, ...joined(data, own), saved: false } : data), [data, own]);
+  return { data: shown, failed, retry };
 }
 
 export default function GitHub() {
@@ -71,7 +73,7 @@ export default function GitHub() {
             </span>
           </>
         ) : (
-          <p role="status" className="text-label-2">Counting commits</p>
+          <p role="status" className="text-label-2">Counting contributions</p>
         )}
       </div>
     </div>
@@ -91,19 +93,23 @@ function Board({ data }: { data: Activity }) {
   // Compared as text, so a reading with nothing new in it leaves the city standing.
   const [counts, today] = [JSON.stringify(data.days), dayIn(profile.timeZone, data.asOf)];
   const weeks = useMemo(() => calendar(JSON.parse(counts), today), [counts, today]);
+  // The numbers are live unless GitHub answered neither for the profile nor for the repositories.
+  const old = data.saved && data.upTo !== today;
   const facts = useMemo(() => {
     const days = weeks.flat();
     const found = factsOf(days);
     const only = (keep: (day: Day) => boolean) => new Map(days.filter((d) => d.count && keep(d)).map((d) => [d.date, d.count]));
-    const { busiest, run, weekday } = found;
+    const { busiest, last, run, streak, weekday } = found;
+    const within = ({ from, to }: { from: string; to: string }) => only((d) => d.date >= from && d.date <= to);
     const short = (date: string) => written(date, { month: "short", day: "numeric" });
     return {
       ...found,
       list: [
+        streak ? { id: "streak", name: "Current streak", value: inARow(streak.length), note: `since ${short(streak.from)}`, lit: within(streak) } : last && { id: "streak", name: "Current streak", value: "0 days", note: `last active ${short(last)}`, lit: only((d) => d.date === last) },
+        run && { id: "run", name: "Longest streak", value: inARow(run.length), note: run.length > 1 ? `${short(run.from)} to ${short(run.to)}` : short(run.from), lit: within(run) },
         busiest && { id: "busiest", name: "Busiest day", value: written(busiest.date, { month: "long", day: "numeric" }), note: count(busiest.count), lit: only((d) => d.date === busiest.date) },
-        run && { id: "run", name: "Longest run", value: `${run.length} days in a row`, note: `${short(run.from)} to ${short(run.to)}`, lit: only((d) => d.date >= run.from && d.date <= run.to) },
         weekday && { id: "weekday", name: "Most work gets done on", value: WEEKDAYS[weekday.index], note: count(weekday.count), lit: only((d) => new Date(`${d.date}T00:00:00Z`).getUTCDay() === weekday.index) },
-      ].filter((f) => f !== null),
+      ].filter((f) => !!f),
     };
   }, [weeks]);
   const lit = near ?? facts.list.find((f) => f.id === pin)?.lit ?? null;
@@ -115,9 +121,9 @@ function Board({ data }: { data: Activity }) {
   return (
     <div className={`h-full bg-window ${phone ? "scroll" : "flex flex-col"}`}>
       {phone && <div aria-hidden="true" className={`fixed inset-x-0 top-0 -z-10 h-[140px] ${TABLE}`} />}
-      <section aria-label="Commits" className={`relative overflow-hidden border-b border-line ${phone ? "h-[440px]" : "h-[min(440px,64%)] flex-none"} ${TABLE}`}>
+      <section aria-label="Contributions" className={`relative overflow-hidden border-b border-line ${phone ? "h-[472px]" : "h-[min(440px,64%)] flex-none"} ${TABLE}`}>
         {view === "table" ? (
-          <div className="absolute inset-x-6 bottom-[60px] top-[128px] phone:inset-x-4">
+          <div className="absolute inset-x-6 bottom-[60px] top-[142px] phone:inset-x-4 phone:bottom-[70px]">
             <Table weeks={weeks} />
           </div>
         ) : (
@@ -131,12 +137,10 @@ function Board({ data }: { data: Activity }) {
           )}
         </div>
         <div className="pointer-events-none absolute left-6 top-[52px] phone:left-4">
-          <h2 className="tnum text-[30px] font-semibold leading-[36px] tracking-[-0.02em]">{facts.total} commits</h2>
-          <p className="tnum text-label-2">
-            on {facts.active} days since {written(weeks[0][0].date, { month: "long" })}, all in public
-          </p>
-          {data.saved ? (
-            <p className="tnum mt-1 text-sm text-label-2">GitHub is busy. This is the copy from {written(today, { month: "long", day: "numeric" })}.</p>
+          <h2 className="tnum text-[30px] font-semibold leading-[36px] tracking-[-0.02em]">{count(facts.total)}</h2>
+          <p className="tnum text-label-2">in the last year, {data.commits.toLocaleString("en-US")} of them commits</p>
+          {old ? (
+            <p className="tnum mt-1 text-sm text-label-2">GitHub is busy. This is the copy from {written(data.upTo, { month: "long", day: "numeric" })}.</p>
           ) : (
             <p className="tnum mt-1.5 flex items-center gap-2 text-sm font-medium">
               <span aria-hidden="true" className="size-[7px] rounded-full bg-[#1fc15b] [animation:live_2.2s_ease-out_infinite]" />
@@ -145,9 +149,9 @@ function Board({ data }: { data: Activity }) {
           )}
         </div>
         <div className="absolute inset-x-6 bottom-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 phone:inset-x-4">
-          {view === "calendar" ? <Steps most={facts.busiest?.count ?? 1} /> : <p className="text-xs text-label-2">{view === "city" ? "One floor for every commit. Drag to turn the city." : "Newest week first"}</p>}
+          {view === "calendar" ? <Steps most={facts.busiest?.count ?? 1} /> : <p className="text-xs text-label-2">{view === "city" ? "One floor for every contribution. Drag to turn the city." : "Newest week first"}</p>}
           <Segments
-            label="Show commits as"
+            label="Show contributions as"
             value={view}
             onChange={setView}
             options={[
@@ -160,10 +164,10 @@ function Board({ data }: { data: Activity }) {
       </section>
 
       <div className={phone ? "" : "scroll min-h-0 flex-1"} tabIndex={0} role="region" aria-label="Repositories and records">
-      <ul className="grid grid-cols-3 divide-x divide-line border-b border-line phone:grid-cols-1 phone:divide-x-0 phone:divide-y">
-        {facts.list.map((f) => (
-          <li key={f.id}>
-            <button type="button" aria-pressed={pin === f.id} onClick={() => setPin((was) => (was === f.id ? "" : f.id))} {...point(f.lit)} className="tnum block h-full w-full px-6 py-3 text-left outline-offset-[-3px] transition-colors hover:bg-fill aria-pressed:bg-accent-soft phone:px-4">
+      <ul className="grid grid-cols-4 border-b border-line max-sm:grid-cols-2 phone:grid-cols-2">
+        {facts.list.map((f, i) => (
+          <li key={f.id} className={`border-line ${i ? "border-l" : ""} ${i % 2 ? "" : "max-sm:border-l-0 phone:border-l-0"} ${i > 1 ? "max-sm:border-t phone:border-t" : ""}`}>
+            <button type="button" aria-pressed={pin === f.id} onClick={() => setPin((was) => (was === f.id ? "" : f.id))} {...point(f.lit)} className="tnum block h-full w-full px-6 py-3 text-left max-sm:px-4 outline-offset-[-3px] transition-colors hover:bg-fill aria-pressed:bg-accent-soft phone:px-4">
               <span className="block text-xs text-label-2">{f.name}</span>
               <span className="block text-base font-semibold">{f.value}</span>
               <span className="block text-sm text-label-2">{f.note}</span>
@@ -196,7 +200,7 @@ function Board({ data }: { data: Activity }) {
         ))}
       </ul>
       <p className="tnum px-6 pb-5 text-xs text-label-2 phone:px-4">
-        Read from GitHub on {new Intl.DateTimeFormat("en-US", { timeZone: profile.timeZone, month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(data.asOf))}, {profile.city} time. It is checked again every two minutes.
+        Read from GitHub on {new Intl.DateTimeFormat("en-US", { timeZone: profile.timeZone, month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(data.asOf))}, {profile.city} time, and checked again every two minutes. GitHub counts commits, new repositories, pull requests, issues and reviews as contributions.
       </p>
       </div>
     </div>
@@ -235,6 +239,7 @@ function Row({ repo, weeks, ...point }: { repo: Repo; weeks: Day[][] } & Point) 
   const about = project?.tagline ?? (repo.name === link?.handle ? "The front page of my GitHub profile" : repo.about);
   const sums = weeks.map((week) => week.reduce((sum, d) => sum + (repo.days[d.date] ?? 0), 0));
   const [total, most] = [sums.reduce((a, b) => a + b, 0), Math.max(1, ...sums)];
+  const bars = sums.slice(-26);
   return (
     <a href={repo.url} target="_blank" rel="noreferrer" {...point} className="grid grid-cols-[40px_minmax(0,1fr)_auto_96px] items-center gap-x-3.5 rounded-[12px] px-3 py-2.5 outline-offset-[-2px] transition-colors hover:bg-fill phone:grid-cols-[40px_minmax(0,1fr)_auto]">
       {project ? <ProjectIcon slug={project.slug} size={40} /> : <span className="grid size-[40px] place-items-center rounded-[10px] bg-fill"><Brand name="GitHub" size={22} /></span>}
@@ -248,11 +253,11 @@ function Row({ repo, weeks, ...point }: { repo: Repo; weeks: Day[][] } & Point) 
         </span>
         {about && <span className="block truncate text-sm text-label-2">{about}</span>}
       </span>
-      <svg width={weeks.length * 6 - 2} height="30" aria-hidden="true" className="phone:hidden">
-        {sums.map((n, i) => <rect key={i} x={i * 6} y={n ? 29 - (n / most) * 27 : 28} width="4" height={n ? 1 + (n / most) * 27 : 1} rx={n ? 1 : 0} className={n ? "fill-[#4f8fe6]" : "fill-fill-2"} />)}
+      <svg width={bars.length * 6 - 2} height="30" aria-hidden="true" className="phone:hidden">
+        {bars.map((n, i) => <rect key={i} x={i * 6} y={n ? 29 - (n / most) * 27 : 28} width="4" height={n ? 1 + (n / most) * 27 : 1} rx={n ? 1 : 0} className={n ? "fill-[#4f8fe6]" : "fill-fill-2"} />)}
       </svg>
       <span className="tnum text-right text-sm">
-        <span className="block font-medium">{count(total)}</span>
+        <span className="block font-medium">{count(total, "commit")}</span>
         <span className="block text-xs text-label-2">
           <span className="sr-only">Last changed </span>
           {written(repo.pushed.slice(0, 10), { month: "short", day: "numeric" })}
@@ -261,12 +266,6 @@ function Row({ repo, weeks, ...point }: { repo: Repo; weeks: Day[][] } & Point) 
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
-}
-
-/** Names each month over its first week. A month too short for its name goes without. */
-function monthNames(weeks: Day[][]): string[] {
-  const months = weeks.map((week) => written(week[0].date, { month: "short" }));
-  return months.map((month, i) => (month !== months[i - 1] && month === months[Math.min(i + 2, months.length - 1)] ? month : ""));
 }
 
 function CityView({ weeks, flat, lit }: { weeks: Day[][]; flat: boolean; lit: Lit }) {
@@ -284,19 +283,19 @@ function CityView({ weeks, flat, lit }: { weeks: Day[][]; flat: boolean; lit: Li
     const made = (city.current = new City(canvas.current, setSpot));
     return () => made.stop();
   }, []);
-  useEffect(() => city.current?.fill(weeks, monthNames(weeks)), [weeks]);
+  useEffect(() => city.current?.fill(weeks, (date) => written(date, { month: "short" })), [weeks]);
   useEffect(() => city.current?.dress(night, calm), [night, calm]);
   useEffect(() => city.current?.lay(flat), [flat]);
   useEffect(() => city.current?.light(lit), [lit]);
   useEffect(() => city.current?.size(w, h), [w, h]);
 
   return (
-    <div ref={box} className="absolute inset-x-0 bottom-[46px] top-[40px]">
+    <div ref={box} className="absolute inset-0">
       <canvas
         ref={canvas}
         tabIndex={0}
         role="img"
-        aria-label={`Commits per day over ${weeks.length} weeks. The busiest day was ${written(busiest.date, { month: "long", day: "numeric" })}, with ${count(busiest.count)}. Switch to Table to read every week.`}
+        aria-label={`Contributions per day over ${weeks.length} weeks. The busiest day was ${written(busiest.date, { month: "long", day: "numeric" })}, with ${count(busiest.count)}. Switch to Table to read every week.`}
         onKeyDown={(e) => {
           const way = { ArrowLeft: 0.18, ArrowRight: -0.18 }[e.key];
           if (!way) return;
@@ -319,7 +318,7 @@ function Steps({ most }: { most: number }) {
   const range = (from: number, to: number) => (from >= to ? `${to}` : `${from}\u2013${to}`);
   return (
     <p className="tnum flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-label-2">
-      <span>Commits in a day:</span>
+      <span>In one day:</span>
       {["0", range(1, a), range(a + 1, b), range(b + 1, c), range(c + 1, most)].map((label, i) =>
         i < 4 || most > c ? (
           <span key={i} className="flex items-center gap-1.5">
@@ -335,13 +334,13 @@ function Steps({ most }: { most: number }) {
 function Table({ weeks }: { weeks: Day[][] }) {
   const rows = weeks.map((week) => ({ from: week[0].date, total: week.reduce((sum, d) => sum + d.count, 0), active: week.filter((d) => d.count).length })).reverse();
   return (
-    <div className="scroll h-full rounded-[10px] border border-line bg-window" tabIndex={0} role="region" aria-label="Commits per week">
+    <div className="scroll h-full rounded-[10px] border border-line bg-window" tabIndex={0} role="region" aria-label="Contributions per week">
       <table className="tnum w-full text-left">
         <thead className="sticky top-0 bg-window-2 text-xs text-label-2">
           <tr>
             <th scope="col" className="px-3 py-1.5 font-medium">Week of</th>
-            <th scope="col" className="px-3 text-right font-medium">Days with commits</th>
-            <th scope="col" className="px-3 text-right font-medium">Commits</th>
+            <th scope="col" className="px-3 text-right font-medium">Active days</th>
+            <th scope="col" className="px-3 text-right font-medium">Contributions</th>
           </tr>
         </thead>
         <tbody>
