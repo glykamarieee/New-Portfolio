@@ -46,12 +46,15 @@ export function PhoneFrame({ children, dark = false, bar = true, className = "" 
 }
 
 export const LAPTOP = { w: 1440, h: 900 };
-const L = (n: number) => `${(n / 1660) * 100}cqw`;
+/** How wide the whole laptop is when its screen is 1440 across. */
+export const LAPTOP_BODY = 1660;
+const L = (n: number) => `${(n / LAPTOP_BODY) * 100}cqw`;
 
-export function LaptopFrame({ children, className = "", notch = true }: { children: ReactNode; className?: string; notch?: boolean }) {
+/** `lid` is a class for the part with the screen, so it can be opened. */
+export function LaptopFrame({ children, className = "", notch = true, lid = "" }: { children: ReactNode; className?: string; notch?: boolean; lid?: string }) {
   return (
     <div className={`@container relative ${className}`}>
-      <div className="relative mx-auto" style={{ width: L(1480) }}>
+      <div className={`relative mx-auto ${lid}`} style={{ width: L(1480) }}>
         <div className="relative" style={{ borderRadius: `${L(34)} ${L(34)} ${L(6)} ${L(6)}`, padding: `${L(22)} ${L(20)} ${L(26)}`, background: "#0b0c0d", boxShadow: `0 0 0 ${L(3)} #7c8084, inset 0 0 0 ${L(2)} #1f2224, 0 ${L(-6)} ${L(60)} rgb(0 0 0/.16)` }}>
           <div className="relative isolate overflow-hidden bg-[#15171a]" style={{ aspectRatio: `${LAPTOP.w} / ${LAPTOP.h}`, borderRadius: `${L(16)} ${L(16)} ${L(3)} ${L(3)}` }}>
             {children}

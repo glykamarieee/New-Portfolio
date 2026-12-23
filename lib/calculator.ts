@@ -93,3 +93,30 @@ export function show(screen: string): string {
   const [, sign, whole, rest] = found;
   return (sign ? "\u2212" : "") + whole.replace(/\B(?=(\d{3})+$)/g, ",") + rest;
 }
+
+/** One line on the paper. */
+export interface Line {
+  id: number;
+  text: string;
+  mark: string;
+  kind?: "sum" | "clear";
+}
+
+const MARK: Record<string, string> = { "+": "+", "-": "\u2212", "*": "\u00d7", "/": "\u00f7", "=": "=", "%": "%" };
+
+/** The paper after a key is pressed, printed the way an adding machine does it. */
+export function print(tape: Line[], before: Calc, key: string, after: Calc): Line[] {
+  const id = (tape.at(-1)?.id ?? 0) + 1;
+  if (before.screen === "Error") return tape;
+  const text = show(before.screen);
+  if (key === "clear") return after === START && tape.length > 0 && tape.at(-1)!.kind !== "clear" ? [...tape, { id, text: "", mark: "C", kind: "clear" }] : tape;
+  if (key === "=") {
+    const again = before.waiting.length === 0 ? before.last : null;
+    if (before.waiting.length === 0 && !again) return tape;
+    const line = again ? { text: show(String(again.value)), mark: MARK[again.op] } : { text, mark: "=" };
+    return [...tape, { id, ...line }, { id: id + 1, text: show(after.screen), mark: "", kind: "sum" }];
+  }
+  if (key in RANK && before.after === "op") return tape.map((line, i) => (i === tape.length - 1 ? { ...line, mark: MARK[key] } : line));
+  if (key in RANK || key === "%") return [...tape, { id, text, mark: MARK[key] }];
+  return tape;
+}

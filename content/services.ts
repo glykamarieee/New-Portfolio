@@ -22,12 +22,12 @@ export const services: Service[] = [
   },
   {
     id: "apps",
-    name: "Phone and watch apps",
-    subtitle: "React Native and Wear OS",
+    name: "Mobile apps",
+    subtitle: "From first idea to a working app",
     category: "Development",
     description:
-      "An app for the device your people carry. SafeTrack runs on phones and on a smartwatch, and keeps working when the signal drops.",
-    includes: ["React Native app for Android and iOS", "Wear OS companion app in Kotlin", "Location, notifications and background work"],
+      "An app your people can carry with them. You get clear screens, the features you need and a version that is ready to install.",
+    includes: ["Screens designed in Figma first", "One app for Android and iOS", "Accounts, maps and notifications"],
     proof: ["safetrack", "safetrack-watch"],
     icon: "phone",
   },

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /**
- * The official logos of the languages and tools, from Simple Icons (CC0). The
+ * The official logos of the languages, tools and sites, from Simple Icons (CC0). The
  * drawings are in /public/brand/tech.svg. Each row is one logo: its color, then
  * the skills that show it.
  */
@@ -22,6 +22,7 @@ const logos: Record<string, [color: string, ...skills: string[]]> = {
   "eslint": ["#4b32c3", "ESLint"],
   "espressif": ["#e7352c", "ESP32"],
   "expo": ["#1c2024", "Expo", "Expo Router", "Expo EAS Build", "Expo Go"],
+  "facebook": ["#0866ff", "Facebook"],
   "fastapi": ["#009688", "FastAPI"],
   "figma": ["#f24e1e", "Figma"],
   "firebase": ["#dd2c00", "Cloud Firestore", "Firebase Cloud Messaging", "Firebase Authentication"],
@@ -36,6 +37,7 @@ const logos: Record<string, [color: string, ...skills: string[]]> = {
   "gradle": ["#02303a", "Gradle"],
   "gsap": ["#0ae448", "GSAP"],
   "html5": ["#e34f26", "HTML"],
+  "instagram": ["#e1306c", "Instagram"],
   "javascript": ["#f7df1e", "JavaScript"],
   "jest": ["#c21325", "Jest"],
   "jetpackcompose": ["#4285f4", "Jetpack Compose"],
@@ -84,6 +86,7 @@ const letters: Record<string, [text: string, ink: string, tile: string]> = {
   Batch: ["C:\\", "#ffffff", "#3a3d41"],
   Canva: ["C", "#ffffff", "#00a9b5"],
   CapCut: ["Cc", "#ffffff", "#111213"],
+  LinkedIn: ["in", "#ffffff", "#0a66c2"],
 };
 
 const bySkill = new Map(Object.entries(logos).flatMap(([id, [color, ...skills]]) => skills.map((skill) => [skill, { id, color }] as const)));

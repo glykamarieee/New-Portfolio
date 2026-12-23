@@ -250,6 +250,8 @@ export interface Photo {
 
 export interface Album {
   name: string;
+  /** Behind the moving pictures at the top of the album, as #rrggbb. */
+  color?: string;
   photos: Photo[];
 }
 

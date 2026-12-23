@@ -6,10 +6,14 @@ import { useMenus } from "@/lib/store/ui";
 import type { Photo } from "@/content/types";
 import { useSize, useWindow } from "../system/window-context";
 import { Lightbox, Thumb } from "../ui/lightbox";
-import { SideHeading, SideItem } from "../ui/panes";
+import { Swipe } from "../ui/swipe";
+import { Covers, Memories } from "./photos/memories";
 
 const ALL = "Library";
 const GAP = 6;
+const everything = [...new Map(site.albums.flatMap((a) => a.photos).map((p) => [p.src, p])).values()];
+/** One picture from every album, for the Library's own cover. */
+const mixed = site.albums.map((a) => a.photos[0]).reverse();
 
 /** Fills each row edge to edge, keeping every picture's own shape. */
 function rows(photos: Photo[], width: number, target: number): { photo: Photo; w: number; h: number }[][] {
@@ -31,14 +35,15 @@ function rows(photos: Photo[], width: number, target: number): { photo: Photo; w
 }
 
 export default function Photos() {
-  const { id, params, setParams, setTitle, compact } = useWindow();
+  const { id, params, setParams, setTitle, compact, shell, active } = useWindow();
   const box = useRef<HTMLDivElement>(null);
   const { w } = useSize(box);
   const [large, setLarge] = useState<number | null>(null);
   const album = site.albums.find((a) => a.name === params.item);
   // The same picture can be in two albums. The Library shows it once.
-  const pictures = useMemo(() => (album ? album.photos : [...new Map(site.albums.flatMap((a) => a.photos).map((p) => [p.src, p])).values()]), [album]);
+  const pictures = useMemo(() => (album ? album.photos : everything), [album]);
   const name = album?.name ?? ALL;
+  const phone = shell === "phone";
 
   useEffect(() => setTitle(name), [name, setTitle]);
   useMenus(
@@ -55,26 +60,47 @@ export default function Photos() {
   const inner = w - (compact ? 24 : 40);
   // A short album gets larger pictures instead of an empty window.
   const target = pictures.length <= 2 ? Math.min(420, inner) : compact ? 170 : 224;
+  const shelves = [{ name: ALL, photos: mixed, count: everything.length }, ...site.albums.map((a) => ({ name: a.name, photos: a.photos, count: a.photos.length }))];
+  const show = (shelf: string) => setParams(shelf === ALL ? {} : { item: shelf });
+  const memories = <Memories key={name} albums={album ? [album] : site.albums} onOpen={album ? undefined : show} className={phone ? "mx-3 mt-1 h-[312px] rounded-[26px]" : compact ? "h-[240px] flex-none" : "h-[330px]"} />;
 
   return (
-    <div className="relative flex h-full">
+    <div className={`relative flex h-full ${compact && !phone ? "flex-col" : ""}`}>
       {!compact && (
-        <div className="vibrant flex w-[204px] flex-none flex-col bg-sidebar shadow-[inset_-0.5px_0_0_var(--hairline)]">
+        <div className="vibrant flex w-[216px] flex-none flex-col bg-sidebar shadow-[inset_-0.5px_0_0_var(--hairline)]">
           <div data-drag className="h-[52px] flex-none" />
           <nav aria-label="Albums" className="scroll flex-1 px-[10px] pb-3">
-            <SideItem glyph="image" label={ALL} note={new Set(site.albums.flatMap((a) => a.photos.map((p) => p.src))).size} active={!album} onClick={() => setParams({})} />
-            <SideHeading>Albums</SideHeading>
-            {site.albums.map((a) => (
-              <SideItem key={a.name} glyph="folder" label={a.name} note={a.photos.length} active={a === album} onClick={() => setParams({ item: a.name })} />
-            ))}
+            {shelves.map((s) => {
+              const on = s.name === name;
+              return (
+                <button key={s.name} type="button" aria-current={on ? "true" : undefined} onClick={() => show(s.name)} className={`flex min-h-[60px] w-full items-center gap-4 rounded-[12px] px-2.5 text-left ${on ? (active ? "bg-accent text-white" : "bg-fill-2") : "hover:bg-fill"}`}>
+                  <Covers photos={s.photos} size={40} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium leading-tight">{s.name}</span>
+                    <span className={`tnum block text-sm ${on && active ? "text-white/90" : "text-label-2"}`}>{s.count}</span>
+                  </span>
+                </button>
+              );
+            })}
           </nav>
         </div>
       )}
-      <div ref={box} className="scroll min-w-0 flex-1 bg-window">
-        <div data-drag className={`sticky top-0 z-10 flex h-[52px] items-center bg-window ${compact ? "lights-gap" : "px-5"}`}>
-          <h2 className="text-lg font-semibold phone:text-[24px]">{name}</h2>
-        </div>
-        <div className={compact ? "px-3 pb-6" : "px-5 pb-8"}>
+      {compact && !phone && memories}
+      <div ref={box} className="scroll min-h-0 min-w-0 flex-1 bg-window">
+        {(!compact || phone) && memories}
+        {compact && (
+          <Swipe label="Albums" className="mt-4" row="gap-5 px-5 pb-1 pt-2">
+            {shelves.map((s) => (
+              <li key={s.name} className="flex-none">
+                <button type="button" aria-current={s.name === name ? "true" : undefined} onClick={() => show(s.name)} className="grid w-[82px] justify-items-center gap-2.5 text-center">
+                  <Covers photos={s.photos} size={60} />
+                  <span className={`block text-sm leading-tight ${s.name === name ? "font-semibold" : "text-label-2"}`}>{s.name}</span>
+                </button>
+              </li>
+            ))}
+          </Swipe>
+        )}
+        <div className={compact ? "px-3 pb-6 pt-4" : "px-5 pb-8 pt-5"}>
           {w > 0 &&
             rows(pictures, inner, target).map((row, r) => (
               <div key={r} className="flex" style={{ gap: GAP, marginBottom: GAP + 6 }}>
@@ -86,8 +112,8 @@ export default function Photos() {
                         picture={photo}
                         group="photos"
                         viewing={large !== null}
-                        rounded={4}
-                        eager={index < 8}
+                        rounded={6}
+                        eager={index < 4}
                         sizes={`${Math.ceil(width)}px`}
                         onOpen={() => setLarge(index)}
                       />

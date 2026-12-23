@@ -12,6 +12,9 @@ const config: NextConfig = {
   env: {
     NEXT_PUBLIC_HAS_RESUME: inPublic("resume.pdf") ? "1" : "",
     NEXT_PUBLIC_HAS_ASSISTANT: process.env.GEMINI_API_KEY ? "1" : "",
+    // Which commit is on show, for About This Portfolio.
+    NEXT_PUBLIC_VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
+    NEXT_PUBLIC_BUILT: new Date().toISOString().slice(0, 10),
   },
   images: { formats: ["image/avif", "image/webp"] },
   poweredByHeader: false,

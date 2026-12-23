@@ -1,9 +1,11 @@
 import type { Album, VideoEdit } from "./types";
 
 // Photos app. Each album is a sidebar entry. Files go in /public/media.
+// `color` is what the album's moving header is painted with.
 export const albums: Album[] = [
   {
     name: "Portraits",
+    color: "#1d5c46",
     photos: [
       {
         src: "/media/portraits/portrait.webp",
@@ -16,6 +18,7 @@ export const albums: Album[] = [
   },
   {
     name: "Behind the scenes",
+    color: "#141b26",
     photos: [
       {
         src: "/media/portraits/with-camera.webp",
@@ -28,6 +31,7 @@ export const albums: Album[] = [
   },
   {
     name: "SafeTrack",
+    color: "#12572f",
     photos: [
       {
         src: "/media/projects/safetrack-home.webp",
@@ -75,6 +79,7 @@ export const albums: Album[] = [
   },
   {
     name: "RestockSense",
+    color: "#d3ddd3",
     photos: [
       {
         src: "/media/projects/restocksense-detail.webp",
@@ -115,6 +120,7 @@ export const albums: Album[] = [
   },
   {
     name: "This portfolio",
+    color: "#a8482c",
     photos: [
       {
         src: "/media/projects/desktop-light.webp",

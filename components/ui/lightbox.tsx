@@ -91,7 +91,14 @@ export function Lightbox({ pictures, at, group, onChange }: { pictures: Picture[
           transition={{ duration: 0.18 }}
         >
           <div data-drag className="lights-gap flex h-[52px] flex-none items-center justify-between gap-3 pr-3">
-            <p className="min-w-0 truncate text-sm font-medium">{picture.caption}</p>
+            <p className="min-w-0 truncate text-sm font-medium">
+              {picture.caption}
+              {pictures.length > 1 && (
+                <span className="tnum ml-2 text-white/70">
+                  {at! + 1} of {pictures.length}
+                </span>
+              )}
+            </p>
             <button type="button" aria-label="Close picture" onClick={() => onChange(null)} className="grid size-[32px] place-items-center rounded-[6px] hover:bg-white/12 phone:size-[44px] tablet:size-[44px]">
               <Glyph name="close" size={15} />
             </button>
@@ -108,17 +115,34 @@ export function Lightbox({ pictures, at, group, onChange }: { pictures: Picture[
             </motion.div>
           </div>
           {pictures.length > 1 && (
-            <div className="flex h-[46px] flex-none items-center justify-center gap-3 pb-2">
+            <div className="flex h-[58px] flex-none items-center justify-center gap-3 px-3 pb-3">
               <Step label="Previous picture" glyph="left" onClick={() => step(-1)} />
-              <span className="tnum text-xs text-white/75">
-                {at! + 1} of {pictures.length}
-              </span>
+              <Film pictures={pictures} at={at!} onChange={onChange} />
               <Step label="Next picture" glyph="right" onClick={() => step(1)} />
             </div>
           )}
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/** Every picture in a row, with the one on show given more room. */
+function Film({ pictures, at, onChange }: { pictures: Picture[]; at: number; onChange: (at: number) => void }) {
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = strip.current;
+    const item = el?.children[at] as HTMLElement | undefined;
+    if (el && item) el.scrollTo({ left: item.offsetLeft - el.clientWidth / 2 + 26, behavior: "smooth" });
+  }, [at]);
+  return (
+    <div ref={strip} role="group" aria-label="All pictures" className="no-bar relative flex min-w-0 gap-[3px] overflow-x-auto">
+      {pictures.map((p, i) => (
+        <button key={p.src} type="button" aria-label={p.caption} aria-current={i === at ? "true" : undefined} onClick={() => onChange(i)} className={`relative h-[38px] flex-none overflow-hidden rounded-[5px] transition-[width,margin,opacity] duration-200 ${i === at ? "mx-[5px] w-[52px]" : "w-[27px] opacity-55 hover:opacity-100"}`}>
+          <Image src={p.src} alt="" fill sizes="60px" className="object-cover object-top" draggable={false} />
+        </button>
+      ))}
+    </div>
   );
 }
 
