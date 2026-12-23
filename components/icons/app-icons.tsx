@@ -468,7 +468,7 @@ const emblems = {
 export type Emblem = keyof typeof emblems;
 
 /** A real picture, made small by the image service. */
-const picture = (path: string, width = 256) => `/_next/image?url=${encodeURIComponent(path)}&w=${width}&q=75`;
+export const picture = (path: string, width = 256) => `/_next/image?url=${encodeURIComponent(path)}&w=${width}&q=75`;
 const screen = (name: string) => picture(`/media/projects/${name}.webp`);
 
 /** A phone with one of the app's real screens on it. */
@@ -565,16 +565,18 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
 const BACK = "M5 29a7.5 7.5 0 0 1 7.5-7.5h19a9 9 0 0 1 6.2 2.5l3.3 3.1a9 9 0 0 0 6.2 2.5h40.3A7.5 7.5 0 0 1 95 37v44a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8Z";
 
 /** Point at one and it opens a little. The movement is in globals.css. */
-export function FolderIcon({ size = 64, emblem = "", className }: { size?: number | string; emblem?: string; className?: string }) {
+export type FolderTint = keyof typeof tints;
+
+export function FolderIcon({ size = 64, emblem = "", tint: chosen = "blue", inside, className }: { size?: number | string; emblem?: string; tint?: FolderTint; /** What looks out of it, drawn on the same 100 by 100 grid. */ inside?: ReactNode; className?: string }) {
   const large = typeof size !== "number" || size >= 44;
   const scene = scenes[emblem];
-  const tint = scene?.tint ?? "blue";
+  const tint = scene?.tint ?? chosen;
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={className} style={{ flex: "none", overflow: "visible" }}>
       <path d={BACK} opacity=".18" transform="translate(0 2.4)" />
       <path d={BACK} fill={`url(#ico-back-${tint})`} />
       <g className="folder-load">
-        {large && scene ? scene.load : <path d="M12 33.5h76V60H12Z" fill="#f6f9fc" />}
+        {large && (scene?.load ?? inside) ? (scene?.load ?? inside) : <path d="M12 33.5h76V60H12Z" fill="#f6f9fc" />}
       </g>
       <g className="folder-front">
         <path d="M5 49a7.5 7.5 0 0 1 7.5-7.5h75A7.5 7.5 0 0 1 95 49v32a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8Z" fill={`url(#ico-front-${tint})`} />

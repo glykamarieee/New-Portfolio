@@ -97,9 +97,8 @@ export function follow(input: string, cwd: string): FileNode | undefined {
 
 /** What `cat` prints. */
 function read(node: FileNode): Out[] {
-  if (node.path === "about/long-bio") return about.longBio.map((p) => say(p));
   if (node.path === "about/values") return [rows(about.values.map((v) => ({ left: v.title, right: v.body })))];
-  if (node.path === "about/fun-facts") return about.funFacts.map((f) => say(f));
+  if (node.text?.length) return node.text.map((p) => say(p));
   const [folder, name, page] = node.path.split("/");
   const project = folder === "projects" && page === "case-study" ? projectBySlug(name) : undefined;
   if (project)

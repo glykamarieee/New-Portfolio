@@ -91,6 +91,21 @@ const bySkill = new Map(Object.entries(logos).flatMap(([id, [color, ...skills]])
 /** Very dark logos turn light in dark mode, very light ones turn dark in light mode. */
 const light = (hex: string) => [1, 3, 5].reduce((sum, at, i) => sum + parseInt(hex.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][i], 0) / 255;
 export const brandColor = (skill: string): string | undefined => bySkill.get(skill)?.color ?? letters[skill]?.[2];
+/** The same logo inside another drawing, in a square of 24. Undefined when there is none. */
+export function BrandShape({ name }: { name: string }) {
+  const logo = bySkill.get(name);
+  if (logo) return <use href={`/brand/tech.svg#${logo.id}`} width="24" height="24" fill={light(logo.color) > 0.8 ? `color-mix(in srgb, ${logo.color}, #000 24%)` : logo.color} />;
+  if (name === "VS Code") return <image href="/brand/vscode.svg" width="24" height="24" />;
+  const [text, ink, tile] = letters[name];
+  return (
+    <>
+      <rect width="24" height="24" rx="5.4" fill={tile} />
+      <text x="12" y="16" textAnchor="middle" fontSize={text.length > 2 ? 9 : 12} fontWeight="700" fill={ink}>{text}</text>
+    </>
+  );
+}
+/** True for a logo with its own outline. The rest are letters on a tile. */
+export const isDrawn = (skill: string) => bySkill.has(skill);
 export const hasBrand = (skill: string) => bySkill.has(skill) || skill in letters || skill === "VS Code";
 
 export function Brand({ name, size = 20, plain, className = "" }: { name: string; size?: number; /** One color, taken from the text around it. */ plain?: boolean; className?: string }) {

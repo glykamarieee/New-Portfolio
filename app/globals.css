@@ -259,6 +259,7 @@
 }
 /* A piece of the page that stays light while the rest is dark. */
 [data-paper="light"] {
+  color-scheme: light;
   --paper: #f5f5f2;
   --paper-glow: rgb(255 255 255 / 0.75);
   --wall-line: rgb(30 36 48 / 0.05);
@@ -628,6 +629,21 @@ html[data-knock] .lock-go {
 }
 :is(button, a):is(:hover, :focus-visible) .folder-clap {
   transform: rotate(0deg);
+}
+
+/* Finder: a logo with the white edge of a sticker, and a preview that settles in. */
+.die-cut {
+  overflow: visible;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .looks-in { animation: looks-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+}
+@keyframes looks-in {
+  from { opacity: 0; transform: scale(0.93) translateY(6px); }
 }
 
 /* The moving parts of the title. */

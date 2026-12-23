@@ -27,7 +27,7 @@ export interface AppDef {
 type Row = Omit<AppDef, "visible"> & { ready?: boolean };
 
 const rows: Row[] = [
-  { id: "finder", name: "Finder", about: "Everything here, as files", keywords: "files folders browse", size: [920, 560], min: [560, 340], chrome: "unified", place: "dock" },
+  { id: "finder", name: "Finder", about: "Everything here, as files", keywords: "files folders browse", size: [1120, 660], min: [560, 340], chrome: "unified", place: "dock" },
   { id: "launchpad", name: "Launchpad", about: "Every app in one grid", keywords: "apps all grid", size: [0, 0], min: [0, 0], chrome: "unified", place: "dock" },
   { id: "safari", name: "Safari", about: "Projects and case studies", keywords: "projects work case studies portfolio web", size: [1040, 680], min: [560, 400], chrome: "unified", place: "dock", ready: has.projects },
   { id: "messages", name: "Messages", about: "Ask the AI assistant", keywords: "chat ai assistant ask question gemini", size: [900, 690], min: [520, 420], chrome: "unified", place: "dock", tone: "sage" },

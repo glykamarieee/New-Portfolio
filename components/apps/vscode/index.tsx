@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { copyText, openApp } from "@/lib/actions";
 import type { CodeData, CodeFile } from "@/lib/code";
+import { loadCode } from "@/lib/code-data";
 import { codeFile, projectBySlug, site } from "@/lib/content";
 import { slug } from "@/lib/files";
 import { isDark, useSettings } from "@/lib/store/settings";
@@ -21,16 +22,6 @@ type Side = "files" | "search" | "tools" | null;
 
 const FIRST = site.skills.map(codeFile).find((f) => f?.snippet)?.path ?? "package.json";
 const tools = site.skills.filter((s) => s.everyday).map((tool) => ({ path: `extensions/${slug(tool.name)}`, tool }));
-
-let loading: Promise<CodeData> | null = null;
-function loadCode(): Promise<CodeData> {
-  loading ??= fetch("/code.json").then((r) => {
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json() as Promise<CodeData>;
-  });
-  loading.catch(() => (loading = null));
-  return loading;
-}
 
 const SIDE_BG = "bg-[#f8f8f8] dark:bg-[#181818]";
 const RULE = "border-[#e2e2e2] dark:border-[#2b2b2b]";
