@@ -80,6 +80,9 @@ export function useCalm(): boolean {
   return choice === "auto" ? system : choice === "reduced";
 }
 
+/** A page shown inside another page may not take the keyboard before someone clicks in it. */
+export const mayFocus = () => window.self === window.top || navigator.userActivation?.hasBeenActive !== false;
+
 export function readCalm(): boolean {
   const { motion } = useSettings.getState();
   return motion === "auto" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : motion === "reduced";

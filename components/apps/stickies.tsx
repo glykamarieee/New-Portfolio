@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { deleteNote } from "@/lib/actions";
 import { useCalm } from "@/lib/hooks";
 import { NOTE_COLORS, useDesktop, type Note, type NoteColor } from "@/lib/store/desktop";
@@ -25,9 +26,13 @@ export default function StickiesApp() {
 
   const add = (color: NoteColor) => {
     const { addNote, updateNote } = useDesktop.getState();
-    const made = addNote();
-    updateNote(made, { color });
-    requestAnimationFrame(() => board.current?.querySelector<HTMLInputElement>(`[data-note="${made}"] input`)?.select());
+    let made = "";
+    flushSync(() => {
+      made = addNote();
+      updateNote(made, { color });
+    });
+    // Straight away, inside the press: an iPhone only brings up its keyboard then.
+    board.current?.querySelector<HTMLInputElement>(`[data-note="${made}"] input`)?.select();
   };
 
   useEffect(() => setTitle("Stickies"), [setTitle]);

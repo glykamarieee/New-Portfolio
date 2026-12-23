@@ -3,7 +3,7 @@
 import { motion, useIsPresent } from "motion/react";
 import { useEffect, useRef } from "react";
 import { site } from "@/lib/content";
-import { useNow } from "@/lib/hooks";
+import { mayFocus, useNow } from "@/lib/hooks";
 import { Glyph } from "../icons/glyphs";
 import { Portrait } from "../ui/portrait";
 import { BatteryGlyph, useBattery, useOnline } from "./status";
@@ -27,7 +27,7 @@ export function LockScreen({ opening, calm, onOpen }: { opening: boolean; calm: 
   // Also when it is locked again while it is still fading out.
   const present = useIsPresent();
   useEffect(() => {
-    if (present) ref.current?.focus({ preventScroll: true });
+    if (present && mayFocus()) ref.current?.focus({ preventScroll: true });
   }, [present]);
 
   return (

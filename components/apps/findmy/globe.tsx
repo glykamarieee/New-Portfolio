@@ -22,6 +22,7 @@ interface Gl {
   resize(): void;
   setStyle(style: unknown, options?: { diff: boolean }): void;
   addSource(id: string, source: unknown): void;
+  getSource(id: string): unknown;
   addLayer(layer: unknown, before?: string): void;
   getStyle(): { layers: { id: string; type: string }[] };
   setProjection(p: { type: string }): void;
@@ -106,6 +107,8 @@ async function styleOf(look: Look, dark: boolean) {
 
 /** Everything drawn on top of the plain map. A new style starts empty, so it is added each time. */
 function dress(gl: Gl, look: Look, dark: boolean, home: Spot, you: City | null) {
+  // Someone who switches while the first map still loads has this done already.
+  if (gl.getSource("gm-night")) return;
   const names = gl.getStyle().layers.find((l) => l.type === "symbol")?.id;
   gl.addSource("gm-night", area(night(Date.now())));
   gl.addLayer({ id: "gm-night", type: "fill", source: "gm-night", paint: { "fill-color": "#04102a", "fill-antialias": false, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 1, look === "satellite" ? 0.55 : 0.36, 4.5, 0] } }, names);
@@ -151,6 +154,7 @@ export function Globe({ home, you, look, dark, pad, label, pilot, onTilt, onFail
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<Gl | null>(null);
+  const [ready, setReady] = useState(false);
   const [spots] = useState(() => (typeof document === "undefined" ? null : { home: document.createElement("div"), you: document.createElement("div") }));
   const [drawn, setDrawn] = useState(false);
   const failed = useEffectEvent(onFail);
@@ -173,6 +177,7 @@ export function Globe({ home, you, look, dark, pad, label, pilot, onTilt, onFail
       fadeDuration: 160,
     });
     map.current = made;
+    setReady(true);
     made.jumpTo({ padding: { left: pad, top: 0, right: 0, bottom: 0 } });
     const landing: Camera = { padding: { left: pad, top: 60, right: 0, bottom: 0 }, center: home, zoom: 10.4, pitch: 38, bearing: -16, duration: calm ? 0 : 5200, curve: 1.5, essential: true };
     made.once("load", () => {
@@ -196,14 +201,16 @@ export function Globe({ home, you, look, dark, pad, label, pilot, onTilt, onFail
     };
   }, []);
 
-  // Another look keeps the camera where it is.
+  // Another look keeps the camera where it is. Picked while the map loads, it waits for it.
   useEffect(() => {
     const made = map.current;
-    if (!made || first.current === looks) return;
+    if (!ready || !made || first.current === looks) return;
     first.current = looks;
     let live = true;
     styleOf(look, dark).then((style) => {
       if (!live || !map.current) return;
+      // The library cannot draw hills while it swaps styles.
+      made.setTerrain(null);
       made.setStyle(style, { diff: false });
       made.once("style.load", () => {
         if (!live) return;
@@ -214,7 +221,7 @@ export function Globe({ home, you, look, dark, pad, label, pilot, onTilt, onFail
     return () => {
       live = false;
     };
-  }, [looks, look, dark, lon, lat, you]);
+  }, [ready, looks, look, dark, lon, lat, you]);
 
   useEffect(() => {
     const el = box.current;
