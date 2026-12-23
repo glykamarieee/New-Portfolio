@@ -29,6 +29,8 @@ interface DesktopState {
   spots: Record<string, IconSpot>;
   /** True after Clean Up, until an icon is moved again. */
   tidy: boolean;
+  /** Apps this visitor has opened. */
+  seen: string[];
   addNote: (at?: { x: number; y: number }) => string;
   updateNote: (id: string, change: Partial<Note>) => void;
   removeNote: (id: string) => void;
@@ -52,6 +54,7 @@ export const useDesktop = create<DesktopState>()(
       notes: [firstNote],
       spots: {},
       tidy: false,
+      seen: [],
 
       addNote: (at) => {
         const id = `note-${Date.now().toString(36)}`;
@@ -75,16 +78,14 @@ export const useDesktop = create<DesktopState>()(
       removeNote: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })),
 
       completeFor: (app) =>
-        set((s) =>
-          s.notes.some((n) => n.items.some((i) => i.doneWhen === app && !i.done))
-            ? {
-                notes: s.notes.map((n) => ({
-                  ...n,
-                  items: n.items.map((i) => (i.doneWhen === app ? { ...i, done: true } : i)),
-                })),
-              }
-            : s,
-        ),
+        set((s) => {
+          const crossed = s.notes.some((n) => n.items.some((i) => i.doneWhen === app && !i.done));
+          if (!crossed && s.seen.includes(app)) return s;
+          return {
+            seen: s.seen.includes(app) ? s.seen : [...s.seen, app],
+            notes: crossed ? s.notes.map((n) => ({ ...n, items: n.items.map((i) => (i.doneWhen === app ? { ...i, done: true } : i)) })) : s.notes,
+          };
+        }),
 
       moveIcons: (spots) => set((s) => ({ spots: { ...s.spots, ...spots }, tidy: false })),
       cleanUp: () => set({ spots: {}, tidy: true }),

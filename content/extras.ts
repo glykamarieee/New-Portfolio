@@ -16,8 +16,8 @@ export const learning: LearningItem[] = [
   { title: "After Effects", note: "", done: "" },
   { title: "Blender", note: "", done: "" },
   { title: "Motion graphics", note: "", done: "" },
-  { title: "TOPCIT, Competency Level 2", note: "Passed the 14th examination.", done: "2026" },
-  { title: "UI/UX in Figma", note: "3rd place in the UCLM CCS competition.", done: "2026-03" },
+  { title: "TOPCIT, Competency Level 2", note: "Passed the 14th examination.", done: "2026", certificate: "topcit-level-2" },
+  { title: "UI/UX in Figma", note: "3rd place in the UCLM CCS competition.", done: "2026-03", certificate: "uiux-figma-3rd-place" },
 ];
 
 // Books. Hidden on the live site until the first title is filled in.

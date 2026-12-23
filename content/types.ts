@@ -258,6 +258,8 @@ export interface LearningItem {
   note: string;
   /** YYYY, YYYY-MM or blank */
   done: string;
+  /** The `id` of its paper in certificates.ts, if there is one. */
+  certificate?: string;
 }
 
 export interface StickyItem {
