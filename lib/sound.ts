@@ -6,7 +6,25 @@ import { useSettings } from "./store/settings";
  * Short interface sounds, made on the fly so there are no audio files to load.
  * Off until the visitor turns sound on in Control Center or System Settings.
  */
-type Cue = "open" | "close" | "minimize" | "send" | "receive" | "trash" | "tick" | "good" | "bad";
+export type Cue = "open" | "close" | "minimize" | "send" | "receive" | "trash" | "tick" | "good" | "bad";
+
+/** One tone sliding from one pitch to another, or a short puff of noise. Times are in seconds. */
+type Tone = { from: number; to: number; at: number; length: number; gain: number; type?: OscillatorType } | { noise: number; at: number; length: number; gain: number };
+
+export const CUES: Record<Cue, Tone[]> = {
+  open: [{ from: 340, to: 520, at: 0, length: 0.12, gain: 0.22 }],
+  close: [{ from: 460, to: 280, at: 0, length: 0.11, gain: 0.18 }],
+  minimize: [{ from: 620, to: 170, at: 0, length: 0.26, gain: 0.2 }],
+  send: [{ from: 420, to: 960, at: 0, length: 0.16, gain: 0.24 }],
+  receive: [
+    { from: 660, to: 660, at: 0, length: 0.1, gain: 0.18 },
+    { from: 880, to: 880, at: 0.09, length: 0.14, gain: 0.18 },
+  ],
+  trash: [0, 1, 2, 3, 4].map((i) => ({ noise: 1400 + i * 420, at: i * 0.05, length: 0.09, gain: 0.5 })),
+  tick: [{ from: 1500, to: 1100, at: 0, length: 0.035, gain: 0.14, type: "triangle" }],
+  good: [{ from: 740, to: 1180, at: 0, length: 0.13, gain: 0.22, type: "triangle" }],
+  bad: [{ from: 220, to: 110, at: 0, length: 0.2, gain: 0.26, type: "triangle" }],
+};
 
 let context: AudioContext | null = null;
 
@@ -50,18 +68,10 @@ export function play(cue: Cue) {
     master.gain.value = (volume / 100) * 0.5;
     master.connect(ctx.destination);
     const t = ctx.currentTime;
-    if (cue === "open") tone(ctx, master, 340, 520, t, 0.12, 0.22);
-    if (cue === "close") tone(ctx, master, 460, 280, t, 0.11, 0.18);
-    if (cue === "minimize") tone(ctx, master, 620, 170, t, 0.26, 0.2);
-    if (cue === "send") tone(ctx, master, 420, 960, t, 0.16, 0.24);
-    if (cue === "receive") {
-      tone(ctx, master, 660, 660, t, 0.1, 0.18);
-      tone(ctx, master, 880, 880, t + 0.09, 0.14, 0.18);
+    for (const part of CUES[cue]) {
+      if ("noise" in part) noise(ctx, master, t + part.at, part.length, part.gain, part.noise);
+      else tone(ctx, master, part.from, part.to, t + part.at, part.length, part.gain, part.type);
     }
-    if (cue === "trash") for (let i = 0; i < 5; i++) noise(ctx, master, t + i * 0.05, 0.09, 0.5, 1400 + i * 420);
-    if (cue === "tick") tone(ctx, master, 1500, 1100, t, 0.035, 0.14, "triangle");
-    if (cue === "good") tone(ctx, master, 740, 1180, t, 0.13, 0.22, "triangle");
-    if (cue === "bad") tone(ctx, master, 220, 110, t, 0.2, 0.26, "triangle");
   } catch {
     // Audio is a nicety. If the browser refuses, stay silent.
   }

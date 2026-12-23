@@ -192,13 +192,13 @@
   --wall-dot: rgb(30 36 48 / 0.2);
   --wall-size: 22px 22px;
 }
-[data-theme="dark"] [data-wall="dots"] { --wall-dot: rgb(214 226 245 / 0.16); }
+[data-theme="dark"] [data-wall="dots"]:not([data-paper] *) { --wall-dot: rgb(214 226 245 / 0.16); }
 
 [data-wall="storyboard"] {
   --wall-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='208' fill='none' stroke='%231e2430' stroke-opacity='.11'%3E%3Crect x='22.5' y='20.5' width='215' height='121' rx='4'/%3E%3Cpath d='M22 160.5h215M22 176.5h150' stroke-opacity='.08'/%3E%3C/svg%3E");
   --wall-size: 260px 208px;
 }
-[data-theme="dark"] [data-wall="storyboard"] {
+[data-theme="dark"] [data-wall="storyboard"]:not([data-paper] *) {
   --wall-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='208' fill='none' stroke='%23d6e2f5' stroke-opacity='.085'%3E%3Crect x='22.5' y='20.5' width='215' height='121' rx='4'/%3E%3Cpath d='M22 160.5h215M22 176.5h150' stroke-opacity='.06'/%3E%3C/svg%3E");
 }
 [data-wall="mat"] {
@@ -211,7 +211,7 @@
   --wall-d: linear-gradient(90deg, var(--wall-line) 1px, transparent 1px);
   --wall-size: 160px 160px, 160px 160px, 16px 16px, 16px 16px;
 }
-[data-theme="dark"] [data-wall="mat"] {
+[data-theme="dark"] [data-wall="mat"]:not([data-paper] *) {
   --paper: #12291f;
   --paper-glow: rgb(120 200 160 / 0.08);
   --wall-line: rgb(170 225 195 / 0.05);
@@ -227,11 +227,43 @@
   --wall-d: linear-gradient(90deg, var(--wall-line) 1px, transparent 1px);
   --wall-size: 200px 200px, 200px 200px, 20px 20px, 20px 20px;
 }
-[data-theme="dark"] [data-wall="blueprint"] {
+[data-theme="dark"] [data-wall="blueprint"]:not([data-paper] *) {
   --paper: #10233d;
   --paper-glow: rgb(110 165 240 / 0.1);
   --wall-line: rgb(160 200 255 / 0.055);
   --wall-line-2: rgb(160 200 255 / 0.13);
+}
+
+[data-wall="contour"] {
+  --paper: #e9ede3;
+  --wall-a: url("/wallpapers/contour-light.svg");
+  --wall-size: cover;
+}
+[data-theme="dark"] [data-wall="contour"]:not([data-paper] *) {
+  --paper: #171c19;
+  --paper-glow: rgb(150 190 160 / 0.06);
+  --wall-a: url("/wallpapers/contour-dark.svg");
+}
+/* The picture from the lock screen: daylight by day, lights by night. */
+[data-wall="bridge"] {
+  background: url("/media/lock/day-wide.webp") 50% 58% / cover;
+}
+[data-theme="dark"] [data-wall="bridge"]:not([data-paper] *) {
+  background-image: url("/media/lock/night-wide.webp");
+}
+[data-wall="bridge"][data-small] {
+  background-image: url("/wallpapers/bridge-day-small.webp");
+}
+[data-theme="dark"] [data-wall="bridge"][data-small]:not([data-paper] *) {
+  background-image: url("/wallpapers/bridge-night-small.webp");
+}
+/* A piece of the page that stays light while the rest is dark. */
+[data-paper="light"] {
+  --paper: #f5f5f2;
+  --paper-glow: rgb(255 255 255 / 0.75);
+  --wall-line: rgb(30 36 48 / 0.05);
+  --wall-line-2: rgb(30 36 48 / 0.085);
+  --ink: #17191c;
 }
 
 /* -------------------------------------------------------------------- base */
@@ -494,6 +526,15 @@ html[data-knock] .lock-go {
 @keyframes typing {
   0%, 60%, 100% { opacity: 0.35; transform: none; }
   30% { opacity: 0.95; transform: translateY(-2.5px); }
+}
+
+/* System Settings: a pad lights up when it is hit. */
+.pad-hit {
+  animation: pad-hit 0.5s ease-out forwards;
+}
+@keyframes pad-hit {
+  0% { opacity: 0.75; }
+  100% { opacity: 0; }
 }
 
 /* Messages: line drawings of the work behind the conversation, and the assistant's eyes. */

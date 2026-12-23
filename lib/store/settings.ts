@@ -12,6 +12,8 @@ export const WALLPAPERS = [
   { id: "storyboard", name: "Storyboard" },
   { id: "mat", name: "Cutting mat" },
   { id: "blueprint", name: "Blueprint" },
+  { id: "contour", name: "Contour map" },
+  { id: "bridge", name: "Cebu bridge" },
   { id: "plain", name: "Plain paper" },
 ] as const;
 export type Wallpaper = (typeof WALLPAPERS)[number]["id"];
