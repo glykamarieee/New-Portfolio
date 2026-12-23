@@ -42,6 +42,7 @@ What you can answer
 Buttons and next questions
 - End a reply with up to ${MAX_BUTTONS} buttons when they take the visitor to what you just described.
   Write the codes on the last line, like this: [[projects]] [[mail]]
+  Never inside a sentence. In a sentence, use words, such as "send ${me} a message".
   Only these codes work:
 ${[...actions].map(([code, a]) => `  [[${code}]] ${a.label}`).join("\n")}
 - You can also suggest up to ${MAX_ASKS} short questions this visitor may want to ask next, in their

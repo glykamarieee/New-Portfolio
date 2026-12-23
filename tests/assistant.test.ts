@@ -41,6 +41,16 @@ test("button codes are cut out, however the reply is split", () => {
   }
 });
 
+test("a code inside a sentence leaves a word behind", () => {
+  for (const [said, shown] of [["You can reach out via [[mail]].", "You can reach out via a message to Glyka."], ["Have a look at [[project:safetrack]] first.", "Have a look at SafeTrack first."], ["- SafeTrack, a safety app [[project:safetrack]]", "- SafeTrack, a safety app"], ["Want to write? [[mail]]", "Want to write?"]])
+    for (const size of [1, 3, 50]) {
+      const { take } = splitter();
+      let text = "";
+      for (let i = 0; i < said.length; i += size) text += take(said.slice(i, i + size));
+      assert.equal((text + take("", true)).trim(), shown);
+    }
+});
+
 test("unfinished and oversized codes do no harm", () => {
   const cut = splitter();
   assert.equal(cut.take("Done. [[proj") + cut.take("", true), "Done. ");
