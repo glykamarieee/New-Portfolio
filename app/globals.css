@@ -940,3 +940,40 @@ html[data-knock] .lock-go {
     transition: background-position 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
+
+/* The real map in Find My. */
+.gl-map .maplibregl-canvas-container, .gl-map .maplibregl-canvas { position: absolute; inset: 0; }
+.gl-map .maplibregl-canvas-container { cursor: grab; touch-action: none; }
+.gl-map .maplibregl-canvas-container:active { cursor: grabbing; }
+.gl-map .maplibregl-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
+.gl-map .maplibregl-marker { position: absolute; left: 0; top: 0; will-change: transform; }
+.gl-map .maplibregl-control-container { display: none; }
+/* Stars, far behind the globe. */
+.space::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(1px 1px at 22px 34px, #fff9, #fff0), radial-gradient(1.4px 1.4px at 118px 72px, #fffc, #fff0), radial-gradient(1px 1px at 176px 18px, #fff7, #fff0), radial-gradient(1px 1px at 64px 142px, #fff8, #fff0), radial-gradient(1.2px 1.2px at 206px 164px, #fffa, #fff0), radial-gradient(1px 1px at 146px 206px, #fff6, #fff0);
+  background-size: 230px 230px;
+}
+
+/* The sky in Weather. Each part takes its own pace from its style. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-calm="false"] .sky-cloud { animation: sky-cloud linear infinite; }
+  [data-calm="false"] .sky-rain { animation: sky-rain linear infinite; }
+  [data-calm="false"] .sky-star { animation: sky-star 3.6s ease-in-out infinite alternate; }
+  [data-calm="false"] .sky-wave { animation: sky-wave linear infinite; }
+  [data-calm="false"] .sky-boat { animation: sky-boat 4.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  [data-calm="false"] .sky-flash { animation: sky-flash 7s linear infinite; }
+  [data-calm="false"] .sky-sway { animation: sky-sway ease-in-out infinite alternate; }
+  [data-calm="false"] .sky-spin { animation: sky-spin linear infinite; transform-box: fill-box; transform-origin: center; }
+}
+.sky-flash { opacity: 0; }
+@keyframes sky-cloud { from { transform: translateX(var(--from)); opacity: 0; } 14%, 90% { opacity: 1; } to { transform: translateX(var(--to)); opacity: 0; } }
+@keyframes sky-rain { from { transform: translate(0, -110%); } to { transform: translate(var(--slant), 110%); } }
+@keyframes sky-star { to { opacity: 0.25; } }
+@keyframes sky-wave { to { transform: translateX(var(--gap)); } }
+@keyframes sky-boat { from { transform: translateY(0) rotate(-1.6deg); } to { transform: translateY(2.5px) rotate(1.8deg); } }
+@keyframes sky-flash { 0%, 91%, 93.5%, 100% { opacity: 0; } 92%, 95% { opacity: 1; } }
+@keyframes sky-sway { from { transform: rotate(-1.5deg); } to { transform: rotate(2.4deg); } }
+@keyframes sky-spin { to { transform: rotate(360deg); } }

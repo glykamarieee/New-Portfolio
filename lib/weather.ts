@@ -5,9 +5,9 @@ export type Sky = "clear" | "partly" | "cloudy" | "fog" | "rain" | "storm" | "sn
 export interface Forecast {
   /** Local time of the reading, such as 2026-12-22T14:30. */
   at: string;
-  now: { temp: number; feels: number; humidity: number; wind: number; code: number; day: boolean };
+  now: { temp: number; feels: number; humidity: number; wind: number; /** Where the wind comes from, in degrees. 0 is north. */ from: number; code: number; day: boolean };
   hours: { time: string; temp: number; code: number; rain: number; day: boolean }[];
-  days: { date: string; code: number; low: number; high: number; rain: number; sunrise: string; sunset: string }[];
+  days: { date: string; code: number; low: number; high: number; rain: number; uv: number; sunrise: string; sunset: string }[];
 }
 
 /** World Meteorological Organization weather codes. */
@@ -31,16 +31,16 @@ export function forecastUrl(latitude: number, longitude: number, zone: string): 
     longitude: String(longitude),
     timezone: zone,
     forecast_days: "7",
-    current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
+    current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day",
     hourly: "temperature_2m,weather_code,precipitation_probability,is_day",
-    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset",
   });
   return `https://api.open-meteo.com/v1/forecast?${query}`;
 }
 
 type Columns = Record<string, (string | number | null)[]>;
 
-export function readForecast(raw: unknown, hours = 12): Forecast {
+export function readForecast(raw: unknown, hours = 24): Forecast {
   const { current, hourly, daily } = (raw ?? {}) as { current?: Record<string, string | number>; hourly?: Columns; daily?: Columns };
   if (!current || !hourly?.time || !daily?.time) throw new Error("Unexpected weather reply");
   const number = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 0);
@@ -53,6 +53,7 @@ export function readForecast(raw: unknown, hours = 12): Forecast {
       feels: number(current.apparent_temperature),
       humidity: number(current.relative_humidity_2m),
       wind: number(current.wind_speed_10m),
+      from: number(current.wind_direction_10m),
       code: number(current.weather_code),
       day: current.is_day === 1,
     },
@@ -69,6 +70,7 @@ export function readForecast(raw: unknown, hours = 12): Forecast {
       low: number(daily.temperature_2m_min?.[i]),
       high: number(daily.temperature_2m_max?.[i]),
       rain: number(daily.precipitation_probability_max?.[i]),
+      uv: number(daily.uv_index_max?.[i]),
       sunrise: String(daily.sunrise?.[i] ?? ""),
       sunset: String(daily.sunset?.[i] ?? ""),
     })),

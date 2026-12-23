@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canClearEntry, press, show, START } from "../lib/calculator.ts";
-import { bounds, calendar, firstDay, readActivity, stepOf } from "../lib/github.ts";
+import { bounds, calendar, factsOf, firstDay, readActivity, stepOf } from "../lib/github.ts";
 import { cutAt, LEAD, PENALTY, scoreOf, TAKES, type Cut } from "../lib/game.ts";
 import { describe, readForecast, toFahrenheit } from "../lib/weather.ts";
 
@@ -41,7 +41,7 @@ test("calculator: errors, clearing and typing", () => {
 
 test("weather: starts at the current hour and survives gaps", () => {
   const raw = {
-    current: { time: "2026-12-22T14:30", temperature_2m: 29.6, apparent_temperature: 33.2, relative_humidity_2m: 71, wind_speed_10m: 12.4, weather_code: 2, is_day: 1 },
+    current: { time: "2026-12-22T14:30", temperature_2m: 29.6, apparent_temperature: 33.2, relative_humidity_2m: 71, wind_speed_10m: 12.4, wind_direction_10m: 48, weather_code: 2, is_day: 1 },
     hourly: {
       time: ["2026-12-22T13:00", "2026-12-22T14:00", "2026-12-22T15:00"],
       temperature_2m: [30, 29.6, null],
@@ -56,6 +56,8 @@ test("weather: starts at the current hour and survives gaps", () => {
   assert.equal(f.now.temp, 30);
   assert.equal(f.hours[1].temp, 0);
   assert.equal(f.days[0].high, 31);
+  assert.equal(f.now.from, 48);
+  assert.equal(f.days[0].uv, 0);
   assert.throws(() => readForecast({ error: true }));
   assert.equal(describe(0, false).text, "Clear");
   assert.equal(describe(95).sky, "storm");
@@ -95,7 +97,31 @@ test("github: counts by local day, skips forks, reads every page", async () => {
   // 17:30 in UTC is already the next day in Manila.
   assert.deepEqual(activity.days, { "2026-12-01": 100, "2026-12-22": 1 });
   assert.deepEqual(activity.repos.map((r) => r.name), ["a", "old"]);
+  assert.deepEqual(activity.repos.map((r) => r.days), [activity.days, {}]);
   assert.equal(asked.length, 3);
+});
+
+test("github: commits the filter misses are found by name", async () => {
+  const made = (login: string | null) => ({ commit: { author: { date: "2026-12-21T04:00:00Z" } }, author: login && { login } });
+  const activity = await readActivity(
+    "someone",
+    "Asia/Manila",
+    async (path) => (path.startsWith("/users/") ? [{ name: "a", html_url: "u", fork: false, private: false, pushed_at: "2026-12-21T00:00:00Z" }] : path.includes("author=") ? [] : [made("someone"), made("teammate"), made(null)]),
+    Date.parse("2026-12-22T06:00:00Z"),
+  );
+  assert.deepEqual(activity.days, { "2026-12-21": 1 });
+});
+
+test("github: busiest day, longest run and favorite weekday", () => {
+  const days = [3, 0, 2, 2, 9, 0, 0, 1, 1].map((count, i) => ({ date: `2026-11-0${i + 1}`, count }));
+  assert.deepEqual(factsOf(days), {
+    total: 18,
+    active: 6,
+    busiest: { date: "2026-11-05", count: 9 },
+    run: { from: "2026-11-03", to: "2026-11-05", length: 3 },
+    weekday: { index: 4, count: 9 },
+  });
+  assert.deepEqual(factsOf([{ date: "2026-11-01", count: 0 }]), { total: 0, active: 0, busiest: null, run: null, weekday: null });
 });
 
 test("game: presses match the nearest free beat, and misses cost frames", () => {
