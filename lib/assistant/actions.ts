@@ -1,5 +1,5 @@
 import { apps, type AppId } from "../apps";
-import { has, site } from "../content";
+import { site } from "../content";
 import type { Params } from "../links";
 
 export interface Action {
@@ -32,15 +32,18 @@ const all: [code: string, action: Action][] = [
 /** The only buttons the assistant can show. Apps with nothing in them are left out. */
 export const actions: ReadonlyMap<string, Action> = new Map(all.filter(([, a]) => apps[a.app].visible));
 
-export const MAX_BUTTONS = 3;
+export const MAX_BUTTONS = 4;
+export const MAX_ASKS = 3;
 
 /**
- * Separates button codes such as [[mail]] from a reply that arrives in pieces.
- * Unknown codes are dropped, so a reply can never invent a button.
+ * Separates button codes such as [[mail]] and suggested questions such as
+ * [[ask: Can I try it?]] from a reply that arrives in pieces. Unknown codes are
+ * dropped, so a reply can never invent a button.
  */
 export function splitter() {
   let held = "";
   const codes: string[] = [];
+  const asks: string[] = [];
   const take = (piece: string, end = false): string => {
     held += piece;
     let out = "";
@@ -58,7 +61,7 @@ export function splitter() {
       const to = held.indexOf("]]");
       if (to < 0) {
         // Too long to be a code, so it was only text.
-        if (held.length > 80) {
+        if (held.length > 120) {
           out += "[[";
           held = held.slice(2);
           continue;
@@ -66,36 +69,14 @@ export function splitter() {
         if (end) held = "";
         return out;
       }
-      const code = held.slice(2, to).trim().toLowerCase();
-      if (actions.has(code) && !codes.includes(code) && codes.length < MAX_BUTTONS) codes.push(code);
+      const inside = held.slice(2, to).trim();
+      const code = inside.toLowerCase();
+      if (code.startsWith("ask:")) {
+        const question = inside.slice(4).replace(/\s+/g, " ").trim();
+        if (question.length > 2 && question.length <= 90 && !asks.includes(question) && asks.length < MAX_ASKS) asks.push(question);
+      } else if (actions.has(code) && !codes.includes(code) && codes.length < MAX_BUTTONS) codes.push(code);
       held = held.slice(to + 2);
     }
   };
-  return { take, codes };
-}
-
-const HINTS: [RegExp, string][] = [
-  [/\b(resume|cv|hire|hiring|recruit)/i, "resume"],
-  [/\b(built?|build|made|make|project|work|case stud|portfolio|app)/i, "projects"],
-  [/\b(experience|education|school|university|stud(y|ied|ent)|degree|job|role)/i, "timeline"],
-  [/\b(certificate|award|dean|topcit|competition|honou?r)/i, "certificates"],
-  [/\b(skill|stack|tool|technolog|language|framework|know)/i, "skills"],
-  [/\b(code|github|repo|commit)/i, "github"],
-  [/\b(service|offer|price|cost|rate|freelance)/i, "services"],
-  [/\b(edit|video|film|premiere|color|grading)/i, "edits"],
-  [/\b(photo|picture|portrait)/i, "photos"],
-  [/\b(time|zone|where|location|city|overlap|remote)/i, "map"],
-  [/\b(who|about|bio|values|person)/i, "bio"],
-  [/\b(learn|goal|next)/i, "learning"],
-];
-
-/** Where to look when the AI cannot answer. Plain word matching, no AI. */
-export function related(question: string): string[] {
-  const text = question.toLowerCase();
-  const mentioned = site.projects.filter((p) => text.includes(p.title.toLowerCase()));
-  // "SafeTrack Watch" also contains "SafeTrack". Keep the closer match.
-  const named = mentioned.filter((p) => !mentioned.some((q) => q !== p && q.title.toLowerCase().includes(p.title.toLowerCase())));
-  const codes = [...named.map((p) => `project:${p.slug}`), ...HINTS.filter(([words]) => words.test(question)).map(([, code]) => code)];
-  const found = [...new Set(codes)].filter((code) => actions.has(code)).slice(0, 2);
-  return found.length ? found : [has.projects ? "projects" : "bio"];
+  return { take, codes, asks };
 }

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actions, related, splitter } from "../lib/assistant/actions";
+import { actions, MAX_BUTTONS, splitter } from "../lib/assistant/actions";
+import { bubbles, pieces } from "../lib/assistant/bubbles";
 import { LIMITS, readTurns } from "../lib/assistant/config";
-import { instructions } from "../lib/assistant/prompt";
+import { answerFromFiles, type Said } from "../lib/assistant/local";
+import { instructions, rightNow } from "../lib/assistant/prompt";
 import { site } from "../lib/content";
 import { limiter } from "../lib/rate-limit";
 
@@ -47,7 +49,7 @@ test("unfinished and oversized codes do no harm", () => {
   assert.equal(long.take(text) + long.take("", true), text);
   const many = splitter();
   many.take([...actions.keys()].map((c) => `[[${c}]]`).join(""), true);
-  assert.equal(many.codes.length, 3);
+  assert.equal(many.codes.length, MAX_BUTTONS);
 });
 
 test("the assistant knows the content, but not the private parts", () => {
@@ -60,12 +62,86 @@ test("the assistant knows the content, but not the private parts", () => {
   assert.ok(instructions.length < 40_000, `${instructions.length} characters`);
 });
 
-test("every button leads somewhere, and questions find one without AI", () => {
+test("suggested questions are cut out of a reply too", () => {
+  const whole = "Yes, on Android.\n[[project:safetrack]] [[ask: Can I try it?]] [[Ask:  How does   it work? ]] [[ask: Can I try it?]] [[ask: x]]";
+  for (let size = 1; size < 9; size++) {
+    const { take, codes, asks } = splitter();
+    let text = "";
+    for (let i = 0; i < whole.length; i += size) text += take(whole.slice(i, i + size));
+    text += take("", true);
+    assert.equal(text.trim(), "Yes, on Android.", `pieces of ${size}`);
+    assert.deepEqual(codes, ["project:safetrack"]);
+    assert.deepEqual(asks, ["Can I try it?", "How does it work?"]);
+  }
+});
+
+test("every button leads somewhere", () => {
   for (const { app, params } of actions.values()) assert.ok(app && (!params?.project || site.projects.some((p) => p.slug === params.project)));
-  assert.equal(related("How does SafeTrack Watch send an SOS?")[0], "project:safetrack-watch");
-  assert.ok(related("Any awards?").includes("certificates"));
-  assert.ok(related("asdf").length > 0);
-  for (const q of site.assistant.starters) assert.ok(related(q).every((code) => actions.has(code)), q);
+});
+
+test("the assistant knows the day in Cebu", () => {
+  assert.match(rightNow(new Date("2026-12-22T17:30:00Z")), /Wednesday, December 23, 2026 at 1:30/);
+});
+
+test("without AI, questions still get an answer in sentences", () => {
+  const expected: [string, RegExp][] = [
+    ["Hi!", /good to have you/i],
+    ["Which tools does Glyka edit video with?", /Premiere Pro, DaVinci Resolve and CapCut/],
+    ["What has Glyka built?", /SafeTrack.*RestockSense/s],
+    ["How does the SafeTrack watch send an SOS?", /SafeTrack Watch.*Sent until accepted/s],
+    ["Is Glyka available for work?", /available for projects/],
+    ["I need a website for my bakery", /Websites and web apps/],
+    ["I want to order a system for our school", /takes on/],
+    ["How much does it cost?", /no price list/],
+    ["Does Glyka know Python?", /Yes, Glyka uses \*\*Python\*\*/],
+    ["does glyka use rust?", /don't see \*\*rust\*\*/],
+    ["Does Glyka know After Effects?", /learning right now/],
+    ["what languages does glyka use?", /Kotlin/],
+    ["What did Glyka study?", /BS Information Technology/],
+    ["any awards?", /TOPCIT/],
+    ["what experience does glyka have", /Media Officer/],
+    ["Where is Glyka based?", /Cebu, Philippines/],
+    ["How do I contact Glyka?", /Mail is the quickest/],
+    ["are you a real person?", /not a person/],
+    ["how old is glyka", /personal/],
+    ["why should I hire glyka", /one person instead of two/],
+    ["can i see the resume", /resume/],
+  ];
+  for (const [question, answer] of expected) {
+    const reply = answerFromFiles(question);
+    assert.match(reply.text, answer, question);
+    assert.ok(!reply.lost, question);
+  }
+  assert.ok(answerFromFiles("What is the capital of France?").lost);
+  for (const { ask: q } of site.assistant.starters) assert.ok(!answerFromFiles(q).lost, q);
+});
+
+test("answers without AI follow the conversation and lead on", () => {
+  const before: Said[] = [];
+  const ask = (question: string) => {
+    const reply = answerFromFiles(question, before);
+    before.push({ role: "user", text: question }, { role: "assistant", text: reply.text, actions: reply.actions });
+    return reply;
+  };
+  ask("Tell me about RestockSense");
+  assert.match(ask("How does it work?").text, /load cell/);
+  assert.match(ask("Is it live?").text, /RestockSense.*online/);
+  ask("And SafeTrack Watch?");
+  assert.match(ask("Can I try it?").text, /Wear OS/);
+  // Whatever is suggested next has an answer as well, and no reply gives the email away or shows a gap.
+  const seen = new Set<string>();
+  const queue = [...site.assistant.starters.map((s) => s.ask), "Hi", "What is the capital of France?"];
+  while (queue.length) {
+    const question = queue.pop()!;
+    if (seen.has(question)) continue;
+    seen.add(question);
+    const reply = answerFromFiles(question);
+    if (question !== "What is the capital of France?") assert.ok(!reply.lost, question);
+    assert.ok(!/undefined|\*\*\*\*|\[TODO\]|@/.test(reply.text), question);
+    assert.ok(reply.actions.every((code) => actions.has(code)), question);
+    queue.push(...reply.asks);
+  }
+  assert.ok(seen.size > 25, `${seen.size} questions`);
 });
 
 test("the limiter counts per visitor and frees up again", () => {
@@ -77,4 +153,13 @@ test("the limiter counts per visitor and frees up again", () => {
   assert.equal(check("a", 1050), 0);
   assert.equal(check("a", 5000), 5, "the longer limit still counts");
   assert.equal(check("a", 10_001), 0);
+});
+
+test("a reply becomes bubbles, and lists and code stay in one piece", () => {
+  assert.deepEqual(bubbles("Yes.\n\nIt works like this:\n- one\n\n- two\n\n\nTry it?\n"), ["Yes.", "It works like this:\n- one\n- two", "Try it?"]);
+  const code = "Here:\n```js\nconst a = 1;\n\nconst b = 2;\n```\nDone.";
+  assert.deepEqual(bubbles(code), ["Here:", "```js\nconst a = 1;\n\nconst b = 2;\n```", "Done."]);
+  assert.deepEqual(pieces(bubbles(code)[1]), [{ kind: "code", text: "const a = 1;\n\nconst b = 2;" }]);
+  assert.deepEqual(pieces("# Plan\n1. Ask\n2. Build\nThen *ship*"), [{ kind: "text", text: "**Plan**" }, { kind: "steps", items: ["Ask", "Build"] }, { kind: "text", text: "Then *ship*" }]);
+  assert.deepEqual(bubbles("  \n\n "), []);
 });

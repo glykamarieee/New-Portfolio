@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { splitter } from "@/lib/assistant/actions";
-import { DEFAULT_MODEL, LIMITS, readTurns, type Line, type Reason } from "@/lib/assistant/config";
-import { instructions } from "@/lib/assistant/prompt";
+import { LIMITS, MODELS, readTurns, type Line, type Reason } from "@/lib/assistant/config";
+import { instructions, rightNow } from "@/lib/assistant/prompt";
 import { limiter } from "@/lib/rate-limit";
 
 export const maxDuration = 30;
@@ -25,31 +25,37 @@ export async function POST(request: Request) {
 
   // Stops paying for a reply nobody is reading any more.
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]);
-  try {
-    const ai = new GoogleGenAI({ apiKey });
-    const events = await ai.interactions.create(
-      {
-        model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
-        system_instruction: instructions,
-        input: turns.map(({ role, text }) => ({
-          type: role === "user" ? ("user_input" as const) : ("model_output" as const),
-          content: [{ type: "text" as const, text }],
-        })),
-        generation_config: { max_output_tokens: LIMITS.output, thinking_level: "minimal" },
-        // Google does not keep the conversation for later.
-        store: false,
-        stream: true,
-      },
-      { signal, maxRetries: 0 },
-    );
-    return new Response(reply(events), {
-      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
-    });
-  } catch (error) {
-    const reason = reasonFor(error);
-    console.error("The assistant could not answer:", reason, statusOf(error) ?? "");
-    return refuse(reason === "quota" ? 429 : 502, reason);
+  const ai = new GoogleGenAI({ apiKey });
+  const models = [...new Set([process.env.GEMINI_MODEL ?? "", ...MODELS].filter(Boolean))];
+  let reason: Reason = "down";
+  for (const model of models) {
+    try {
+      const events = await ai.interactions.create(
+        {
+          model,
+          system_instruction: `${instructions}\n\n${rightNow()}`,
+          input: turns.map(({ role, text }) => ({
+            type: role === "user" ? ("user_input" as const) : ("model_output" as const),
+            content: [{ type: "text" as const, text }],
+          })),
+          generation_config: { max_output_tokens: LIMITS.output, thinking_level: "minimal" },
+          // Google does not keep the conversation for later.
+          store: false,
+          stream: true,
+        },
+        { signal, maxRetries: 0 },
+      );
+      return new Response(reply(events), {
+        headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+      });
+    } catch (error) {
+      reason = reasonFor(error);
+      console.error(`The assistant got no answer from ${model}:`, reason, statusOf(error) ?? "", detail(error, apiKey));
+      // The next model may still have room.
+      if (signal.aborted) break;
+    }
   }
+  return refuse(reason === "quota" ? 429 : reason === "off" ? 503 : 502, reason);
 }
 
 type Events = AsyncIterable<{ event_type: string; delta?: { type: string; text?: string }; error?: { code?: string; message?: string } }>;
@@ -57,7 +63,7 @@ type Events = AsyncIterable<{ event_type: string; delta?: { type: string; text?:
 /** Passes the reply on as it is written, one JSON object per line. */
 function reply(events: Events): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
-  const { take, codes } = splitter();
+  const { take, codes, asks } = splitter();
   return new ReadableStream({
     async start(controller) {
       const send = (line: Line) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
@@ -70,7 +76,7 @@ function reply(events: Events): ReadableStream<Uint8Array> {
         }
         const rest = take("", true);
         if (rest) send({ text: rest });
-        send({ done: true, actions: codes });
+        send({ done: true, actions: codes, asks });
       } catch (error) {
         console.error("The assistant stopped early:", statusOf(error) ?? "");
         send({ error: reasonFor(error) });
@@ -84,6 +90,9 @@ const statusOf = (error: unknown) => {
   const { status, statusCode } = (error ?? {}) as { status?: number; statusCode?: number };
   return status ?? statusCode;
 };
+
+/** What Google said, for the server log only. The key never goes into it. */
+const detail = (error: unknown, key: string) => (error instanceof Error ? error.message.replaceAll(key, "[key]").slice(0, 300) : "");
 
 function reasonFor(error: unknown): Reason {
   const status = statusOf(error);

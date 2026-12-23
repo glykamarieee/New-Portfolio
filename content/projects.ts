@@ -136,7 +136,7 @@ export const projects: Project[] = [
     problem:
       "A recruiter has about 30 seconds. The projects, the resume and a way to reply should be findable without instructions.",
     outcome:
-      "A working desktop in the browser: windows you can drag and resize, a Dock that follows the cursor, and an assistant that answers only from my own content.",
+      "A working desktop in the browser: windows you can drag and resize, a Dock that follows the cursor, and an assistant that talks with visitors about the work.",
     flow: [],
     sections: [],
     live: "",

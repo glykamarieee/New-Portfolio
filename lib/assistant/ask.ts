@@ -12,8 +12,8 @@ export class Unanswered extends Error {
   }
 }
 
-/** Sends the conversation, hands over the reply as it arrives, and returns its button codes. */
-export async function ask(turns: Turn[], onText: (piece: string) => void, signal: AbortSignal): Promise<string[]> {
+/** Sends the conversation, hands over the reply as it arrives, and returns its buttons and suggested questions. */
+export async function ask(turns: Turn[], onText: (piece: string) => void, signal: AbortSignal): Promise<{ actions: string[]; asks: string[] }> {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -36,7 +36,7 @@ export async function ask(turns: Turn[], onText: (piece: string) => void, signal
       const line = JSON.parse(json) as Line;
       if ("text" in line) onText(line.text);
       else if ("error" in line) throw new Unanswered(line.error);
-      else return line.actions;
+      else return { actions: line.actions, asks: line.asks ?? [] };
     }
     // The connection closed before the reply was finished.
     if (done) throw new Unanswered("down");

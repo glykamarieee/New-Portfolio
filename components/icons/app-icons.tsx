@@ -142,7 +142,7 @@ const cog = (teeth: number, out: number, root: number, hole: number) => {
   return `M${points.join("L")}ZM${50 - hole} 50a${hole} ${hole} 0 1 0 ${hole * 2} 0a${hole} ${hole} 0 1 0 ${-hole * 2} 0Z`;
 };
 
-const BUBBLE =
+export const BUBBLE =
   "M50 18c20.2 0 36.5 13.4 36.5 30S70.2 78 50 78c-6 0-11.6-1.2-16.5-3.3C29.5 77.5 24 79.3 18.5 78.8c-1.4-.1-1.8-1.5-.9-2.5 2.8-3 4.3-6.3 4.5-9.9C16.6 61.4 13.5 55 13.5 48 13.5 31.4 29.8 18 50 18Z";
 const PETALS = ["#ff9f1c", "#f4d321", "#93d32c", "#2dbf77", "#2ba6f7", "#7b6df2", "#d950b6", "#ff4d4d"];
 

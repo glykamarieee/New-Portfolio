@@ -72,17 +72,19 @@ The file shows name@example.com in place of the real address, and pictures as th
 
 ## Turn on the assistant
 
-Without a key, Messages points people to the right app and does not write answers. To switch the AI on:
+Messages always answers. Without a key it writes its replies from the facts in `content/`, which covers the usual questions about you, your projects, your skills and working together. With a free Gemini key it can talk about anything, in any language, and it remembers the conversation.
 
 1. Create a key at https://aistudio.google.com/apikey.
-2. On your computer: copy `.env.example` to `.env.local` and paste the key after `GEMINI_API_KEY=`. Restart `npm run dev`.
-3. On the live site: in Vercel, open the project, then **Settings**, **Environment Variables**. Add `GEMINI_API_KEY`, then redeploy.
+2. On the live site: in Vercel, open the project, then **Environment Variables**. Add `GEMINI_API_KEY` as a **Secret** for **Production**, then redeploy.
+3. On your computer: copy `.env.example` to `.env.local` and paste the key after `GEMINI_API_KEY=`. Restart `npm run dev`.
 
 Never paste the key into any other file. It is only read on the server, in `app/api/chat/route.ts`, and `.env.local` is ignored by Git.
 
-- The assistant only knows what is in `content/`. Your email address and map coordinates are left out of what it reads.
-- Each visitor can ask 8 questions a minute and 60 a day. Change the limits in `lib/assistant/config.ts`. They are counted on each server, so treat them as approximate.
-- Its rules are in `lib/assistant/prompt.ts`. The buttons it may show are a fixed list in `lib/assistant/actions.ts`.
+- About you, it only uses what is in `content/`. Your email address and map coordinates are left out of what it reads.
+- It tries the models in `lib/assistant/config.ts` one after another. When every free allowance is used up, the replies come from `content/` again.
+- Each visitor can ask 12 questions a minute and 100 a day. Change the limits in `lib/assistant/config.ts`. They are counted on each server, so treat them as approximate.
+- Its rules are in `lib/assistant/prompt.ts`, the answers it gives without a key in `lib/assistant/local.ts`, and the buttons it may show in `lib/assistant/actions.ts`.
+- On Gemini's free tier, Google may use the questions to improve its products. Messages tells visitors to leave out anything private.
 
 ## Put it online
 
@@ -111,6 +113,7 @@ Other commands:
 - `npm run stack` prints your skills by type.
 - `npm run github` saves a copy of your public GitHub activity, shown when GitHub is busy.
 - `npm run map` redraws the map in Find My.
+- `node scripts/make-doodles.mjs` redraws the pattern behind Messages.
 - `npm run world` redraws the world map in Clock. The cities are in `lib/cities.ts`.
 
 ## Where things are

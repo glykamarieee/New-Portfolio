@@ -1,22 +1,25 @@
 /** Limits for the assistant, shared by the page and the server. */
 export const LIMITS = {
-  /** Characters in one question. */
-  question: 600,
+  /** Characters in one question. Room for a short project brief. */
+  question: 1200,
   /** Characters kept from an earlier reply. */
   reply: 2400,
   /** Messages sent along, so the assistant can follow the conversation. */
-  history: 12,
+  history: 20,
   /** Tokens in one reply. */
-  output: 700,
+  output: 1400,
   /** Questions from one visitor. */
-  perMinute: 8,
-  perDay: 60,
+  perMinute: 12,
+  perDay: 100,
   /** Questions from everyone together, on each server. Protects the quota. */
   everyone: 1000,
 } as const;
 
-/** Google's fast, low-cost model. Set GEMINI_MODEL to use another one. */
-export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+/**
+ * Google's models, best first. Each has its own free allowance, so when one is
+ * used up or busy the next one answers. Set GEMINI_MODEL to try another first.
+ */
+export const MODELS = ["gemini-helium", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
 
 export interface Turn {
   role: "user" | "assistant";
@@ -31,7 +34,7 @@ export interface Turn {
 export type Reason = "off" | "limit" | "quota" | "down";
 
 /** One line of the streamed reply. */
-export type Line = { text: string } | { done: true; actions: string[] } | { error: Reason };
+export type Line = { text: string } | { done: true; actions: string[]; asks: string[] } | { error: Reason };
 
 /** Checks a request from the page. Anything unexpected is refused. */
 export function readTurns(body: unknown): Turn[] | null {
