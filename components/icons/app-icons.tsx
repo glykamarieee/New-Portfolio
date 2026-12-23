@@ -553,15 +553,6 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
       </>
     ),
   },
-  "new-portfolio": {
-    tint: "amber",
-    load: (
-      <>
-        {print("lock-screen", [40, 7, 48, 48], [270, 0, 900], 9)}
-        {print("desktop-light", [13, 4, 62, 48], [0, 0, 1160], -5)}
-      </>
-    ),
-  },
   person: {
     tint: "rose",
     load: (
@@ -577,7 +568,7 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
       <>
         {tileOf("safetrack", 10, 9, 38, -13)}
         {tileOf("restocksense", 52, 9, 38, 13)}
-        {tileOf("new-portfolio", 30, 1, 41, -1)}
+        {tileOf("safetrack-watch", 30, 1, 41, -1)}
       </>
     ),
   },

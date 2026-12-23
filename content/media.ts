@@ -118,40 +118,6 @@ export const albums: Album[] = [
       },
     ],
   },
-  {
-    name: "This portfolio",
-    color: "#a8482c",
-    photos: [
-      {
-        src: "/media/projects/desktop-light.webp",
-        alt: "This portfolio as a desktop, with a Dock of apps",
-        caption: "The desktop",
-        width: 1600,
-        height: 1000,
-      },
-      {
-        src: "/media/projects/desktop-dark.webp",
-        alt: "This portfolio in dark mode, with Safari open",
-        caption: "The desktop, in dark mode",
-        width: 1600,
-        height: 1000,
-      },
-      {
-        src: "/media/projects/desktop-phone.webp",
-        alt: "This portfolio on a phone, as a home screen",
-        caption: "On a phone",
-        width: 780,
-        height: 1688,
-      },
-      {
-        src: "/media/projects/lock-screen.webp",
-        alt: "This portfolio's lock screen, with a city skyline in fog",
-        caption: "The lock screen",
-        width: 1600,
-        height: 1000,
-      },
-    ],
-  },
 ];
 
 // Premiere Pro. One block per edit. The app stays hidden on the live site until

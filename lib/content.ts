@@ -5,7 +5,7 @@ import { education, experience } from "@/content/experience";
 import { books, learning, todos, trash } from "@/content/extras";
 import { albums, videoEdits } from "@/content/media";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/projects";
+import { projects, thisSite } from "@/content/projects";
 import { services } from "@/content/services";
 import { skills } from "@/content/skills";
 import type { Skill, SkillCategory } from "@/content/types";
@@ -28,6 +28,7 @@ function filled<T>(list: T[], key: (item: T) => string): T[] {
 export const site = {
   profile: { ...profile, socials: filled(profile.socials, (s) => s.url) },
   about,
+  source: thisSite,
   projects: filled(projects, (p) => p.title),
   certificates: filled(certificates, (c) => c.title),
   experience: filled(experience, (e) => e.organization),

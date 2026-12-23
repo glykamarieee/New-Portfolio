@@ -41,7 +41,7 @@ function Page({ copies, live = false }: { copies: number; live?: boolean }) {
   const calm = useCalm();
   const { w, h } = useViewport();
   const [deep, setDeep] = useState(0);
-  const source = site.projects.find((p) => p.slug === "new-portfolio")?.code;
+  const source = site.source.code;
   const commit = version && source ? (live ? <a href={`${source}/commit/${version}`} target="_blank" rel="noreferrer" className="selectable font-mono text-xs underline decoration-current/40 underline-offset-2 hover:decoration-current">{version.slice(0, 7)}</a> : <span className="font-mono text-xs underline">{version.slice(0, 7)}</span>) : null;
   const facts: [string, ReactNode][] = [
     ["Made by", site.profile.name],

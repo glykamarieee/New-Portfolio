@@ -106,6 +106,7 @@ function files(): string {
           p.downloads && `It can be installed from its page here: ${p.downloads.map((d) => `${d.name} (${d.needs}, ${d.size})`).join("; ")}.`,
         ]),
       ),
+    block("This website (not one of the projects, so leave it out when you list them)", [`${site.source.tagline}. Built with: ${site.source.stack.join(", ")}.`]),
     block("Experience", site.experience.filter((e) => e.organization).map((e) => `- ${e.role}, ${e.organization}, ${e.dates}. ${e.points.join(" ")}`)),
     block("Education", site.education.filter((e) => e.organization).map((e) => `- ${e.role}, ${e.organization}, ${e.dates}. ${[...e.points, ...e.honors].join(" ")}`)),
     block("Certificates and awards", site.certificates.filter((c) => c.title).map((c) => `- ${c.title}, ${c.issuer}, ${month(c.date)}. ${c.detail}`)),

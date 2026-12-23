@@ -385,7 +385,7 @@ const commands: Record<string, Command> = {
       : { out: [say("Only one script is worth running here.", "bad"), rows([{ left: "npm run stack", right: "Print the full stack", run: "npm run stack" }])] },
 
   git: () => {
-    const code = projectBySlug("new-portfolio")?.code || profile.socials.find((s) => s.label === "GitHub")?.url;
+    const code = site.source.code || profile.socials.find((s) => s.label === "GitHub")?.url;
     return { out: code ? [say("This site is public. To get your own copy:"), say(`git clone ${code}.git`, "strong")] : [say("git: not a git repository", "bad")] };
   },
 

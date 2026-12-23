@@ -5,7 +5,7 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } fro
 import { copyText, openApp } from "@/lib/actions";
 import type { CodeData, CodeFile } from "@/lib/code";
 import { loadCode } from "@/lib/code-data";
-import { projectBySlug, site } from "@/lib/content";
+import { site } from "@/lib/content";
 import { slug } from "@/lib/files";
 import { isDark, useSettings } from "@/lib/store/settings";
 import { useMenus, useUI, type MenuEntry } from "@/lib/store/ui";
@@ -110,7 +110,7 @@ export default function VSCode() {
   /** The panel runs it by itself when it opens. */
   const runStack = () => (panel ? terminal.current?.type("npm run stack") : setPanel(true));
 
-  const code = projectBySlug("new-portfolio")?.code;
+  const code = site.source.code;
   const commands: Command[] = [
     { label: "Go to File...", hint: "Ctrl+P", keys: ["ctrl+p"], run: () => setAsking("") },
     { label: "Show All Commands", hint: "F1", keys: ["f1", "ctrl+shift+p"], run: () => setAsking(">") },

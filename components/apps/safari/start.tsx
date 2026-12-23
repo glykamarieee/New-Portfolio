@@ -1,13 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
-import Image from "next/image";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { openApp } from "@/lib/actions";
 import { site } from "@/lib/content";
 import { useCalm } from "@/lib/hooks";
 import type { Project } from "@/content/types";
-import { LaptopFrame, WatchFrame } from "../../devices/frames";
+import { WatchFrame } from "../../devices/frames";
 import { WatchApp } from "../../devices/watch-app";
 import { AppIcon } from "../../icons/app-icons";
 import { ProjectIcon } from "../../icons/project-icon";
@@ -20,8 +19,7 @@ type Go = (slug: string) => void;
 
 /** Where each product stands. `left` and `width` are shares of the stage, `up` is how far back it stands. */
 const spots: Record<string, { left: number; up: number; width: number; layer: number; drift: number }> = {
-  "new-portfolio": { left: 8, up: 14, width: 39, layer: 1, drift: 9 },
-  restocksense: { left: 48, up: 10.5, width: 43, layer: 2, drift: 16 },
+  restocksense: { left: 27, up: 9.5, width: 46, layer: 2, drift: 14 },
   safetrack: { left: 15.5, up: 3.4, width: 14, layer: 3, drift: 30 },
   "safetrack-watch": { left: 77, up: 3.4, width: 12.2, layer: 3, drift: 30 },
 };
@@ -193,7 +191,7 @@ const LAPTOP_SCREEN: [number, number] = [1440, 900];
 
 function Closeups({ go }: { go: Go }) {
   const has = (slug: string) => site.projects.some((p) => p.slug === slug);
-  const cards: { slug: string; title: string; says: string; wide: boolean; dark: boolean; paint: string; art: ReactNode }[] = [
+  const cards: { slug: string; title: string; says: string; wide: boolean; full?: boolean; dark: boolean; paint: string; art: ReactNode }[] = [
     {
       slug: "safetrack-watch", title: "Hold SOS on the watch", says: "Three seconds, and a phone beside it rings.", wide: false, dark: true, paint: "#7d1a12",
       art: (
@@ -212,20 +210,12 @@ function Closeups({ go }: { go: Go }) {
       ),
     },
     {
-      slug: "restocksense", title: "Take some soap", says: "Watch the level fall, then refill it.", wide: true, dark: false, paint: "#e1e3e1",
+      slug: "restocksense", title: "Take some soap", says: "Watch the level fall, then refill it.", wide: true, full: true, dark: false, paint: "#e1e3e1",
       art: (
         <div className="absolute inset-y-0 right-0 @3xl:right-6">
           <Crop src="/media/projects/restocksense-detail.webp" of={LAPTOP_SCREEN} box={[592, 292, 470, 462]} alt="" radius={0} sizes="840px" className="h-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]" />
           <i className="absolute inset-y-0 -left-px w-[90px] bg-[linear-gradient(90deg,#e1e3e1,transparent)]" />
           <i className="absolute inset-y-0 -right-px w-[40px] bg-[linear-gradient(270deg,#e1e3e1,transparent)]" />
-        </div>
-      ),
-    },
-    {
-      slug: "new-portfolio", title: "Open this desktop inside itself", says: "And then once more, if you like.", wide: false, dark: true, paint: "#26303c",
-      art: (
-        <div className="absolute left-[47%] bottom-[-46px] w-[330px] transition-transform duration-700 ease-out-soft group-hover:scale-[1.12] @3xl:w-[400px]">
-          <Nested depth={3} />
         </div>
       ),
     },
@@ -237,7 +227,7 @@ function Closeups({ go }: { go: Go }) {
         {cards.filter((card) => has(card.slug)).map((card) => (
           <li
             key={card.slug}
-            className={`group relative isolate h-[208px] overflow-hidden rounded-[26px] @3xl:h-[236px] ${card.wide ? "@3xl:col-span-7" : "@3xl:col-span-5"} ${card.dark ? "text-white" : "text-[#111312]"}`}
+            className={`group relative isolate h-[208px] overflow-hidden rounded-[26px] @3xl:h-[236px] ${card.full ? "@3xl:col-span-12" : card.wide ? "@3xl:col-span-7" : "@3xl:col-span-5"} ${card.dark ? "text-white" : "text-[#111312]"}`}
             style={{ background: card.paint }}
           >
             <div aria-hidden="true" className="absolute inset-0 -z-10">{card.art}</div>
@@ -250,16 +240,5 @@ function Closeups({ go }: { go: Go }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-/** A laptop showing a desktop showing a laptop, and so on. */
-function Nested({ depth }: { depth: number }) {
-  return (
-    <LaptopFrame notch={depth === 3}>
-      <Image src="/media/projects/desktop-light.webp" alt="" fill sizes="400px" className="object-cover dark:hidden" />
-      <Image src="/media/projects/desktop-dark.webp" alt="" fill sizes="400px" className="hidden object-cover dark:block" />
-      {depth > 1 && <div className="absolute left-[14%] top-[20%] w-[56%]"><Nested depth={depth - 1} /></div>}
-    </LaptopFrame>
   );
 }

@@ -38,7 +38,6 @@ const ALSO: [RegExp, string][] = [
   [/\b(smart ?watch|watch app|wear ?os|the watch)\b/, "safetrack-watch"],
   [/\b(capstone|thesis|child safety|tracking app|safety app)\b/, "safetrack"],
   [/\b(soap|dispensers?)\b/, "restocksense"],
-  [/\bthis (web ?site|site|portfolio|page|desktop)\b|\bthe portfolio\b/, "new-portfolio"],
 ];
 
 function projectIn(text: string): Project | undefined {
@@ -60,8 +59,7 @@ function part(p: Project): string {
 export const questionsOn = (p: Project) => ({
   how: p.flow.length ? `How does ${p.title} work?` : "",
   stack: `What is ${p.title} built with?`,
-  // Whoever asks about this site is already trying it.
-  try: p.slug === "new-portfolio" ? "" : `Can I try ${p.title}?`,
+  try: `Can I try ${p.title}?`,
   hard: p.sections.length ? `What was hard about ${p.title}?` : "",
 });
 
@@ -77,9 +75,7 @@ function onProject(p: Project, q: string): Reply {
         ? [`Yes. **${p.title}** is online. Open its page here and press the live view, and the real site loads inside the window.`, "It runs on free hosting, so the first visit can take a little while to wake up."]
         : apps.length
           ? [`Yes. You can install it on ${join(apps.map((d) => `a ${d.device} with ${d.needs}`), "or")}. The files are on its page.`, "You can also press through the real screens on that page without installing anything."]
-          : p.slug === "new-portfolio"
-            ? ["You're using it right now. Drag a window, right-click the desktop, or press the search icon at the top."]
-            : [`There's no public link for ${p.title} yet, but its page shows how it looks and works.`],
+          : [`There's no public link for ${p.title} yet, but its page shows how it looks and works.`],
       page,
       rest("try"),
     );
@@ -262,6 +258,8 @@ const answers: Answer[] = [
     return say([...site.experience.filter((e) => e.organization).map((e) => `**${e.role}**, ${e.organization}, ${e.dates}. ${e.points.join(" ")}`), `On the project side: ${join(site.projects.map((p) => `${p.title} (${small(p.role)})`))}.`], ["timeline", "resume"], [`What did ${me} study?`, `Tell me about ${site.projects[0]?.title}`]);
   },
   (q) => (/\b(git ?hub|repos?|repositor\w+|source code|commits?|open source|see the code|read the code)\b/.test(q) ? say([`The code is on GitHub as **${profile.socials.find((s) => s.label === "GitHub")?.handle}**, and VS Code on this desktop has pieces of it to read, sorted by skill.`], ["github", "code"], [`What languages does ${me} use?`, `What has ${me} built?`]) : undefined),
+  // This site is not a project, but people still ask about it.
+  (q) => (/\b(this|the) (web ?site|site|portfolio|desktop)\b|\bthis page\b|\bnew portfolio\b/.test(q) ? say([`You're using it right now: ${small(site.source.tagline)}. It is made with ${join(site.source.stack)}.`, "Drag a window, right-click the desktop, or press the search icon at the top."], ["github", "projects"], [`What has ${me} built?`, `What is ${me} good at?`]) : undefined),
   // About one project, by name.
   (q, raw) => {
     const p = projectIn(raw);

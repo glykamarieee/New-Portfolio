@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 /** Projects with an icon file in /public/brand/projects. */
-const icons = new Set(["safetrack", "safetrack-watch", "restocksense", "new-portfolio"]);
+const icons = new Set(["safetrack", "safetrack-watch", "restocksense"]);
 export const hasProjectIcon = (slug: string) => icons.has(slug);
 
 /** The project's real app icon. */

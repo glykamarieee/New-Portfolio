@@ -126,53 +126,11 @@ export const projects: Project[] = [
     color: { base: "#fafaf8", ink: "#111312" },
     emblem: "restocksense",
   },
-  {
-    slug: "new-portfolio",
-    title: "New Portfolio",
-    year: "2026",
-    role: "Concept and design direction",
-    tagline: "This site, built to work like a desktop",
-    stack: ["Next.js", "TypeScript", "React", "Tailwind CSS", "Motion", "Zustand", "Gemini API"],
-    problem:
-      "A recruiter has about 30 seconds. The projects, the resume and a way to reply should be findable without instructions.",
-    outcome:
-      "A working desktop in the browser: windows you can drag and resize, a Dock that follows the cursor, and an assistant that talks with visitors about the work.",
-    flow: [],
-    sections: [],
-    live: "",
-    code: "https://github.com/glykamarieee/New-Portfolio",
-    video: "",
-    images: [
-      {
-        src: "/media/projects/desktop-light.webp",
-        alt: "The portfolio as a desktop: a menu bar, folders for each project, a yellow to-do note and a Dock of apps around the word portfolio",
-        caption: "The desktop as it opens",
-        width: 1600,
-        height: 1000,
-      },
-      {
-        src: "/media/projects/desktop-dark.webp",
-        alt: "The same desktop in dark mode, with a Safari window showing a phone, a watch and two laptops, each with a project on its screen",
-        caption: "Dark mode, with the projects standing in Safari",
-        width: 1600,
-        height: 1000,
-      },
-      {
-        src: "/media/projects/lock-screen.webp",
-        alt: "The lock screen: a large clock that fades into the fog above a city skyline, with my photo and name below",
-        caption: "The lock screen. The clock fades into the fog like the towers do",
-        width: 1600,
-        height: 1000,
-      },
-      {
-        src: "/media/projects/desktop-phone.webp",
-        alt: "The portfolio on a phone, as a home screen with app icons and a four-app dock",
-        caption: "On a phone it becomes a home screen",
-        width: 780,
-        height: 1688,
-      },
-    ],
-    color: { base: "#a8482c", ink: "#ffffff" },
-    emblem: "new-portfolio",
-  },
 ];
+
+/** This site. It is not one of the projects, but About, Terminal and the assistant can say how it is made. */
+export const thisSite = {
+  tagline: "A portfolio built to work like a desktop",
+  stack: ["Next.js", "TypeScript", "React", "Tailwind CSS", "Motion", "Zustand", "Gemini API"],
+  code: "https://github.com/glykamarieee/New-Portfolio",
+};

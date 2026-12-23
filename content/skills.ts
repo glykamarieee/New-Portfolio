@@ -19,7 +19,7 @@ interface Shelf {
   items: Item[];
 }
 
-const REPOS = { SafeTrack: "SafeTrack", "SafeTrack Watch": "SafeTrack-Wear-Os", RestockSense: "RestockSense", "An earlier site": "Portfolio", "New Portfolio": "New-Portfolio", "GitHub profile": "glykamarieee" };
+const REPOS = { SafeTrack: "SafeTrack", "SafeTrack Watch": "SafeTrack-Wear-Os", RestockSense: "RestockSense", "An earlier site": "Portfolio", "This site": "New-Portfolio", "GitHub profile": "glykamarieee" };
 /** Where a snippet comes from. `shown` is a shorter path for the label. */
 const from = (project: keyof typeof REPOS, path: string, shown = path) => ({
   label: `${project}, ${shown}`,
@@ -43,7 +43,7 @@ const shelves: Shelf[] = [
       {
         name: "CSS",
         level: 4,
-        projects: ["restocksense", "new-portfolio"],
+        projects: ["restocksense"],
         usedFor: "Layout, color and motion, such as the soap that moves inside each RestockSense dispenser.",
         file: { name: "css.css", language: "css", snippet: "dispenser-wave.txt", source: from("RestockSense", "web/styles.css") },
       },
@@ -57,7 +57,7 @@ const shelves: Shelf[] = [
       {
         name: "TypeScript",
         level: 4,
-        projects: ["safetrack", "new-portfolio"],
+        projects: ["safetrack"],
         usedFor: "Every app I start, so a wrong shape fails in the editor and not in front of a user.",
         file: { name: "typescript.ts", language: "ts", snippet: "describe-event.txt", source: from("SafeTrack", "hooks/useGuardianSosRealtime.ts") },
       },
@@ -70,27 +70,27 @@ const shelves: Shelf[] = [
       {
         name: "React",
         level: 4,
-        projects: ["new-portfolio"],
+       
         usedFor: "Interfaces with a lot of state, like the windows on this site.",
         file: { name: "react.tsx", language: "tsx", snippet: "use-in-view.txt", source: from("An earlier site", "lib/hooks/useInView.ts") },
       },
       {
         name: "Next.js",
-        projects: ["new-portfolio"],
+       
         usedFor: "Routing, server rendering and API routes in one project.",
-        file: { name: "nextjs.ts", language: "ts", snippet: "chat-route.txt", source: from("New Portfolio", "app/api/chat/route.ts") },
+        file: { name: "nextjs.ts", language: "ts", snippet: "chat-route.txt", source: from("This site", "app/api/chat/route.ts") },
       },
       {
         name: "Tailwind CSS",
         level: 4,
-        projects: ["new-portfolio"],
+       
         usedFor: "Styling from one set of design tokens, in light and dark.",
         file: { name: "tailwind.css", language: "css", snippet: "tokens.txt", source: from("An earlier site", "styles/tokens.css") },
       },
       { name: "React Router", usedFor: "Moving between pages in QueueFree, a team project." },
       {
         name: "Zustand",
-        projects: ["safetrack", "new-portfolio"],
+        projects: ["safetrack"],
         usedFor: "Shared state: alerts in SafeTrack, windows and settings on this site.",
         file: { name: "zustand.ts", language: "ts", snippet: "live-alerts.txt", source: from("SafeTrack", "store/sosStore.ts") },
       },
@@ -113,19 +113,19 @@ const shelves: Shelf[] = [
         usedFor: "Smooth scrolling that stays in step with GSAP.",
         file: { name: "lenis.ts", language: "ts", snippet: "smooth-scroll.txt", source: from("An earlier site", "components/system/SmoothScroll.tsx") },
       },
-      { name: "Motion", projects: ["new-portfolio"], usedFor: "The windows, the Dock and the title on this site." },
+      { name: "Motion", usedFor: "The windows, the Dock and the title on this site." },
     ],
   },
   {
     category: "Frontend",
     group: "Graphics and documents",
     items: [
-      { name: "SVG", projects: ["restocksense", "new-portfolio"], usedFor: "Pictures drawn in code: the dispensers in RestockSense, and the icons on this site." },
-      { name: "Google Fonts", projects: ["restocksense", "new-portfolio"], usedFor: "Typefaces for RestockSense and this site." },
-      { name: "PDF.js", projects: ["new-portfolio"], usedFor: "Shows my resume in Preview." },
-      { name: "Shiki", projects: ["new-portfolio"], usedFor: "Colors the code in VS Code on this site." },
-      { name: "D3", projects: ["new-portfolio"], usedFor: "Draws the map in Find My." },
-      { name: "TopoJSON", projects: ["new-portfolio"], usedFor: "The coastlines on the maps in Find My and Clock." },
+      { name: "SVG", projects: ["restocksense"], usedFor: "Pictures drawn in code: the dispensers in RestockSense, and the icons on this site." },
+      { name: "Google Fonts", projects: ["restocksense"], usedFor: "Typefaces for RestockSense and this site." },
+      { name: "PDF.js", usedFor: "Shows my resume in Preview." },
+      { name: "Shiki", usedFor: "Colors the code in VS Code on this site." },
+      { name: "D3", usedFor: "Draws the map in Find My." },
+      { name: "TopoJSON", usedFor: "The coastlines on the maps in Find My and Clock." },
     ],
   },
 
@@ -230,7 +230,7 @@ const shelves: Shelf[] = [
         file: { name: "edge-function.ts", language: "ts", snippet: "sos-realert.txt", source: from("SafeTrack", "supabase/functions/sos-realert/index.ts") },
       },
       { name: "Laravel", level: 3, file: { name: "laravel.php", language: "php" } },
-      { name: "Next.js API routes", projects: ["new-portfolio"], usedFor: "The chat, GitHub and weather data on this site." },
+      { name: "Next.js API routes", usedFor: "The chat, GitHub and weather data on this site." },
     ],
   },
   {
@@ -327,9 +327,9 @@ const shelves: Shelf[] = [
     items: [
       {
         name: "Gemini API",
-        projects: ["new-portfolio"],
+       
         usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
-        file: { name: "gemini.ts", language: "ts", snippet: "assistant-rules.txt", source: from("New Portfolio", "lib/assistant/prompt.ts") },
+        file: { name: "gemini.ts", language: "ts", snippet: "assistant-rules.txt", source: from("This site", "lib/assistant/prompt.ts") },
       },
     ],
   },
@@ -386,8 +386,8 @@ const shelves: Shelf[] = [
     items: [
       { name: "Firebase Cloud Messaging", projects: ["safetrack"], usedFor: "Push notifications on Android, even when SafeTrack is closed." },
       { name: "Firebase Authentication", usedFor: "Sign-in for QueueFree, a team project." },
-      { name: "GitHub API", projects: ["new-portfolio"], usedFor: "Recent activity on this site and on my GitHub profile." },
-      { name: "Open-Meteo", projects: ["new-portfolio"], usedFor: "The forecast in Weather." },
+      { name: "GitHub API", usedFor: "Recent activity on this site and on my GitHub profile." },
+      { name: "Open-Meteo", usedFor: "The forecast in Weather." },
     ],
   },
 
@@ -395,7 +395,7 @@ const shelves: Shelf[] = [
   {
     category: "Hosting and deployment",
     items: [
-      { name: "Vercel", projects: ["safetrack", "new-portfolio"], usedFor: "Hosts this site and SafeTrack's web version." },
+      { name: "Vercel", projects: ["safetrack"], usedFor: "Hosts this site and SafeTrack's web version." },
       { name: "Render", projects: ["safetrack", "restocksense"], usedFor: "Hosts RestockSense and SafeTrack's AI service." },
       {
         name: "Docker",
@@ -441,7 +441,7 @@ const shelves: Shelf[] = [
         usedFor: "Checks the watch app's rules, such as telling walking from running.",
         file: { name: "junit.kt", language: "kotlin", snippet: "travel-mode-tests.txt", source: from("SafeTrack Watch", "app/src/test/java/com/safetrack/watch/SafeTrackLogicTest.kt", "SafeTrackLogicTest.kt") },
       },
-      { name: "ESLint", projects: ["new-portfolio"], usedFor: "Catches mistakes before the code runs." },
+      { name: "ESLint", usedFor: "Catches mistakes before the code runs." },
     ],
   },
 
@@ -453,13 +453,13 @@ const shelves: Shelf[] = [
       { name: "VS Code", usedFor: "Where the code gets written.", everyday: true },
       {
         name: "Git",
-        projects: ["safetrack", "safetrack-watch", "restocksense", "new-portfolio"],
+        projects: ["safetrack", "safetrack-watch", "restocksense"],
         usedFor: "Version history for every project.",
         file: { name: "git.sh", language: "bash", snippet: "git.txt" },
         everyday: true,
       },
-      { name: "GitHub", projects: ["safetrack", "safetrack-watch", "restocksense", "new-portfolio"], usedFor: "Sharing code and working with teammates.", everyday: true },
-      { name: "npm", projects: ["safetrack", "restocksense", "new-portfolio"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
+      { name: "GitHub", projects: ["safetrack", "safetrack-watch", "restocksense"], usedFor: "Sharing code and working with teammates.", everyday: true },
+      { name: "npm", projects: ["safetrack", "restocksense"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
       { name: "XAMPP", usedFor: "A local server for PHP and MySQL.", everyday: true },
       { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
     ],
@@ -487,7 +487,7 @@ const shelves: Shelf[] = [
   {
     category: "Design",
     items: [
-      { name: "Figma", projects: ["new-portfolio"], usedFor: "Screens and prototypes.", everyday: true },
+      { name: "Figma", usedFor: "Screens and prototypes.", everyday: true },
       { name: "Canva", usedFor: "Quick layouts.", everyday: true },
       { name: "Photoshop", usedFor: "Image editing.", everyday: true },
       { name: "Lightroom", usedFor: "Photo color.", everyday: true },

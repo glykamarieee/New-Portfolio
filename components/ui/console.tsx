@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { openApp } from "@/lib/actions";
-import { projectBySlug, site } from "@/lib/content";
+import { site } from "@/lib/content";
 import { play } from "@/lib/sound";
 import { useSettings } from "@/lib/store/settings";
 import { complete, guess, known, place, run, type Out, type Result, type Row } from "@/lib/terminal";
@@ -68,7 +68,7 @@ export function Console({ ref, greeting, first, keys, onExit }: {
         { left: "Display", right: `${window.innerWidth} x ${window.innerHeight}` },
         { left: "Appearance", right: `${appearance}, ${accent}` },
         { left: "Uptime", right: up < 60 ? `${up} seconds` : `${Math.floor(up / 60)} min ${up % 60} s` },
-        { left: "Built with", right: projectBySlug("new-portfolio")?.stack.join(", ") ?? "" },
+        { left: "Built with", right: site.source.stack.join(", ") },
       ].filter((f) => f.right),
     });
     const id = (state.entries.at(-1)?.id ?? 0) + 1;

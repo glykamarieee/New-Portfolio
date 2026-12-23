@@ -17,7 +17,7 @@ export const services: Service[] = [
       "Accounts and data with Supabase",
       "Deployment on Vercel",
     ],
-    proof: ["new-portfolio", "restocksense"],
+    proof: ["restocksense"],
     icon: "code",
   },
   {
