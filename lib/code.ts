@@ -55,7 +55,7 @@ function intro(skill: Skill, language: string, hasCode: boolean): string[] {
     ["Code", hasCode || !SHOW_TODO ? "" : "[TODO] paste a short piece of your own code in content/snippets, then name it in content/skills.ts"],
   ];
   const body = [skill.name, ""];
-  for (const [label, value] of rows) wrap(value, 58).forEach((part, i) => body.push(`${(i ? "" : label).padEnd(10)}${part}`));
+  for (const [label, value] of rows) wrap(value, 36).forEach((part, i) => body.push(`${(i ? "" : label).padEnd(10)}${part}`));
 
   if (["python", "bash", "docker", "yaml"].includes(language)) return body.map((l) => `# ${l}`.trimEnd());
   if (language === "sql") return body.map((l) => `-- ${l}`.trimEnd());

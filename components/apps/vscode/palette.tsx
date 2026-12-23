@@ -80,7 +80,7 @@ export function Palette({ start, files, commands, onFile, onClose }: { start: st
               onClick={() => go(i)}
               className="flex min-h-[24px] items-center gap-2 rounded-[4px] px-2 hover:bg-black/[0.045] aria-selected:bg-accent aria-selected:text-white dark:hover:bg-white/[0.06] touch:min-h-[42px] [&[aria-selected=true]_*]:text-white"
             >
-              {!asking && <FileMark name={item.label} />}
+              {!asking && <FileMark path={item.label} />}
               <span className="min-w-0 flex-1 truncate">{asking ? item.label : item.label.split("/").pop()}</span>
               <span className="flex-none text-xs text-label-2">{asking ? item.hint : item.label.split("/").slice(0, -1).join("/")}</span>
             </li>

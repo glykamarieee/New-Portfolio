@@ -4,10 +4,12 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { CodeFile } from "@/lib/code";
 import type { Skill } from "@/content/types";
 import { Glyph } from "../../icons/glyphs";
+import { LEVELS } from "@/lib/content";
 import { SearchField } from "../../ui/bits";
-import { FileMark, ToolMark } from "./marks";
+import { LIVE } from "./live-list";
+import { FileMark, FolderMark, ToolMark } from "./marks";
 
-const row = "flex min-h-[24px] w-full items-center gap-1.5 pr-2 text-left outline-offset-[-2px] hover:bg-black/[0.045] dark:hover:bg-white/[0.06] touch:min-h-[44px]";
+const row = "flex min-h-[25px] w-full items-center gap-1.5 pr-2 text-left outline-offset-[-2px] hover:bg-black/[0.045] dark:hover:bg-white/[0.06] touch:min-h-[44px]";
 const picked = "bg-black/[0.08] dark:bg-white/[0.12]";
 
 export function SidePanel({ title, children }: { title: string; children: ReactNode }) {
@@ -31,29 +33,36 @@ const walk = (e: React.KeyboardEvent<HTMLElement>) => {
   }
 };
 
-export function Explorer({ files, current, onOpen }: { files: CodeFile[]; current: string; onOpen: (path: string, keep: boolean) => void }) {
+export function Explorer({ paths, current, onOpen }: { paths: string[]; current: string; onOpen: (path: string, keep: boolean) => void }) {
   const home = current.includes("/") ? current.split("/")[0] : "";
-  const [opened, setOpened] = useState([home]);
+  const [opened, setOpened] = useState([home || "frontend"]);
   const [last, setLast] = useState(current);
   // A file opened from somewhere else shows up in the list too.
   if (current !== last) {
     setLast(current);
     if (!opened.includes(home)) setOpened([...opened, home]);
   }
-  const folders = [...new Set(files.filter((f) => f.path.includes("/")).map((f) => f.path.split("/")[0]))];
+  const folders = [...new Set(paths.filter((p) => p.includes("/")).map((p) => p.split("/")[0]))];
 
-  const fileRow = (file: CodeFile, depth: number) => (
-    <li key={file.path}>
+  const fileRow = (path: string, inside: boolean) => (
+    <li key={path}>
       <button
         type="button"
-        aria-current={file.path === current ? "page" : undefined}
-        onClick={() => onOpen(file.path, false)}
-        onDoubleClick={() => onOpen(file.path, true)}
-        className={`${row} ${file.path === current ? picked : ""}`}
-        style={{ paddingLeft: 12 + depth * 14 }}
+        aria-current={path === current ? "page" : undefined}
+        onClick={() => onOpen(path, false)}
+        onDoubleClick={() => onOpen(path, true)}
+        className={`group/file relative ${row} ${path === current ? picked : ""}`}
+        style={{ paddingLeft: inside ? 40 : 26 }}
       >
-        <FileMark name={file.path} />
-        <span className="truncate">{file.path.split("/").pop()}</span>
+        {inside && <i aria-hidden="true" className="absolute inset-y-0 left-[13px] w-px bg-black/[0.1] dark:bg-white/[0.12]" />}
+        <FileMark path={path} />
+        <span className="min-w-0 flex-1 truncate">{path.split("/").pop()}</span>
+        {LIVE[path] && (
+          <span title="You can watch this one run" className="flex-none text-accent-text opacity-70 group-hover/file:opacity-100">
+            <Glyph name="play" size={11} />
+            <span className="sr-only">, with a live preview</span>
+          </span>
+        )}
       </button>
     </li>
   );
@@ -65,14 +74,15 @@ export function Explorer({ files, current, onOpen }: { files: CodeFile[]; curren
         return (
           <li key={folder}>
             <button type="button" aria-expanded={open} onClick={() => setOpened(open ? opened.filter((f) => f !== folder) : [...opened, folder])} className={row} style={{ paddingLeft: 8 }}>
-              <Glyph name={open ? "down" : "right"} size={12} className="text-label-2" />
+              <Glyph name={open ? "down" : "right"} size={12} className="flex-none text-label-2" />
+              <FolderMark name={folder} open={open} />
               <span className="truncate">{folder}</span>
             </button>
-            {open && <ul>{files.filter((f) => f.path.startsWith(`${folder}/`)).map((f) => fileRow(f, 1))}</ul>}
+            {open && <ul>{paths.filter((p) => p.startsWith(`${folder}/`)).map((p) => fileRow(p, true))}</ul>}
           </li>
         );
       })}
-      {files.filter((f) => !f.path.includes("/")).map((f) => fileRow(f, 0))}
+      {paths.filter((p) => !p.includes("/")).map((p) => fileRow(p, false))}
     </ul>
   );
 }
@@ -98,7 +108,7 @@ export function FindInFiles({ files, onOpen }: { files: CodeFile[]; onOpen: (pat
         {results.map(({ file, hits }) => (
           <li key={file.path}>
             <h3 className="flex items-center gap-1.5 px-3 pt-1.5 font-medium">
-              <FileMark name={file.path} />
+              <FileMark path={file.path} />
               <span className="truncate">{file.path}</span>
             </h3>
             <ul>
@@ -135,12 +145,18 @@ export function Extensions({ tools, current, onOpen }: { tools: { path: string; 
             aria-current={path === current ? "page" : undefined}
             onClick={() => onOpen(path, false)}
             onDoubleClick={() => onOpen(path, true)}
-            className={`${row} gap-3 px-4 py-2 ${path === current ? picked : ""}`}
+            className={`${row} gap-3 px-3.5 py-[9px] ${path === current ? picked : ""}`}
           >
-            <ToolMark name={tool.name} size={34} />
-            <span className="min-w-0">
-              <span className="block truncate font-semibold">{tool.name}</span>
+            <ToolMark name={tool.name} size={40} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold leading-[1.3]">{tool.name}</span>
               <span className="block truncate text-xs text-label-2">{tool.usedFor || tool.category}</span>
+              {tool.level > 0 && (
+                <span className="mt-[3px] flex items-center gap-[3px] text-[11px] leading-none text-label-2">
+                  {[1, 2, 3, 4, 5].map((i) => <i key={i} aria-hidden="true" className={`size-[6px] rounded-full ${i <= tool.level ? "bg-accent" : "bg-fill-2"}`} />)}
+                  <span className="ml-1">{LEVELS[tool.level]}</span>
+                </span>
+              )}
             </span>
           </button>
         </li>

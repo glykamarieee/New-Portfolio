@@ -1,46 +1,59 @@
+import type { SkillCategory } from "@/content/types";
+import { codeFile, FOLDERS, site } from "@/lib/content";
 import { AppIcon } from "../../icons/app-icons";
+import { Brand, hasBrand, isDrawn } from "../../icons/brand";
+import { Glyph } from "../../icons/glyphs";
+import { GLYPHS, HUES, SkillMark } from "../activity/marks";
 
-/** The small colored letters beside file names. [text, light, dark] */
-const marks: Record<string, [string, string, string]> = {
-  ts: ["TS", "#0b629b", "#5cb0ea"],
-  tsx: ["TS", "#0b629b", "#5cb0ea"],
-  js: ["JS", "#7d6000", "#e3c34c"],
-  css: ["#", "#1c66a6", "#6cb2ee"],
-  html: ["<>", "#ad3d16", "#f0906a"],
-  kt: ["K", "#7032d8", "#bb9af7"],
-  sql: ["db", "#0c6f50", "#58cfa8"],
-  py: ["py", "#2a5f88", "#7ab8e6"],
-  cpp: ["C+", "#3b4a9b", "#9aa8f0"],
-  c: ["C", "#3b4a9b", "#9aa8f0"],
-  php: ["ph", "#5b559b", "#b1abf0"],
-  java: ["J", "#a8480f", "#f0a06a"],
-  sh: ["$", "#3f4650", "#b7bfca"],
-  json: ["{}", "#7d6000", "#e3c34c"],
-  cs: ["C#", "#5a3e99", "#b8a0f2"],
-  yml: ["!", "#8f3a5c", "#eb9bbb"],
-  md: ["M", "#0b629b", "#5cb0ea"],
-  dockerfile: ["D", "#1f5f8b", "#6cb2ee"],
-};
+/** The page VS Code opens with: every skill as one piece of code. */
+export const STACK = "stack.ts";
 
-export function FileMark({ name }: { name: string }) {
-  const [text, light, dark] = marks[name.toLowerCase().split(/[./]/).pop() ?? ""] ?? ["=", "#54565c", "#b0b1b7"];
+const skillAt = new Map(
+  site.skills.flatMap((skill) => {
+    const file = codeFile(skill);
+    return file ? [[file.path, skill] as const] : [];
+  }),
+);
+const typeAt = new Map(Object.entries(FOLDERS).map(([type, folder]) => [folder, type as SkillCategory]));
+const plain: Record<string, string> = { [STACK]: "TypeScript", "package.json": "npm" };
+
+/** The logo of what a file is written in or for. */
+export function FileMark({ path, size = 16 }: { path: string; size?: number }) {
+  const skill = skillAt.get(path);
+  if (skill) return <SkillMark skill={skill} size={size} />;
+  if (plain[path]) return <Brand name={plain[path]} size={size} />;
   return (
-    <span aria-hidden="true" className="w-[17px] flex-none text-center font-mono text-[10px] font-bold leading-none tracking-[-0.04em] text-(--l) dark:text-(--d)" style={{ ["--l" as string]: light, ["--d" as string]: dark }}>
-      {text}
+    <svg viewBox="0 0 20 20" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-[#2f6f9f] dark:text-[#7db5ee]">
+      <rect x="1.2" y="4" width="17.6" height="12" rx="2.6" />
+      <path d="M4.4 12.8V7.4l2.5 3 2.5-3v5.4M14.2 7.2v5.2M12 10.5l2.2 2.3 2.2-2.3" />
+    </svg>
+  );
+}
+
+/** A folder in the color of its type, with the sign of that type on it. */
+export function FolderMark({ name, open, size = 18 }: { name: string; open: boolean; size?: number }) {
+  const type = typeAt.get(name);
+  const hue = type ? HUES[type] : "#8390a4";
+  return (
+    <span aria-hidden="true" className="relative flex-none" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 20 20" width={size} height={size} className="block">
+        <path d="M1.5 5.4a1.9 1.9 0 0 1 1.9-1.9h3.5c.5 0 1 .2 1.4.6l1 1c.3.3.6.4 1 .4h6.3a1.9 1.9 0 0 1 1.9 1.9v7.2a1.9 1.9 0 0 1-1.9 1.9H3.4a1.9 1.9 0 0 1-1.9-1.9Z" fill={open ? `color-mix(in oklab, ${hue}, #000 28%)` : hue} />
+        {open && <path d="M4.2 8.4h14c.7 0 1.1.6.9 1.2l-1.6 5.8a1.5 1.5 0 0 1-1.4 1.1H3.2c-.9 0-1.6-.8-1.4-1.6l1.3-5.6c.1-.5.6-.9 1.1-.9Z" fill={hue} />}
+      </svg>
+      {type && <Glyph name={GLYPHS[type]} size={size * 0.6} className="absolute bottom-0 right-[-1px] text-white" />}
     </span>
   );
 }
 
-const tiles = ["#2d5f8b", "#7a4a86", "#2f6f5b", "#8f4a2c", "#4a5568", "#8a3f5c"];
-
-/** Tools that live in the Dock keep their icon. The rest get a plain tile. */
+/** A tool as an app tile. The ones on this desktop keep their own icon. */
 export function ToolMark({ name, size }: { name: string; size: number }) {
   if (name === "VS Code") return <AppIcon id="vscode" size={size} />;
   if (name === "Premiere Pro") return <AppIcon id="premiere" size={size} />;
-  const color = tiles[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % tiles.length];
+  if (hasBrand(name) && !isDrawn(name)) return <Brand name={name} size={size} />;
+  const skill = site.skills.find((s) => s.name === name);
   return (
-    <span aria-hidden="true" className="grid flex-none place-items-center rounded-[22%] font-semibold text-white" style={{ width: size, height: size, background: color, fontSize: size * 0.46 }}>
-      {name[0]}
+    <span aria-hidden="true" className="grid flex-none place-items-center rounded-[22%] border border-black/[0.08] bg-white shadow-[0_1px_2px_rgb(0_0_0/.08)] dark:border-white/[0.09] dark:bg-[#2c2c2e]" style={{ width: size, height: size }}>
+      {skill && <SkillMark skill={skill} size={size * 0.62} />}
     </span>
   );
 }

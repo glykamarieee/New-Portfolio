@@ -1,27 +1,35 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { copyText, openApp } from "@/lib/actions";
 import type { CodeData, CodeFile } from "@/lib/code";
 import { loadCode } from "@/lib/code-data";
-import { codeFile, projectBySlug, site } from "@/lib/content";
+import { projectBySlug, site } from "@/lib/content";
 import { slug } from "@/lib/files";
 import { isDark, useSettings } from "@/lib/store/settings";
 import { useMenus, useUI, type MenuEntry } from "@/lib/store/ui";
 import type { Skill } from "@/content/types";
+import { Brand, hasBrand } from "../../icons/brand";
 import { Glyph, type GlyphName } from "../../icons/glyphs";
 import { useSize, useWindow } from "../../system/window-context";
 import { Button, ToolButton } from "../../ui/bits";
 import { Console, type ConsoleHandle } from "../../ui/console";
-import { Editor, ToolPage, type Jump } from "./editor";
-import { FileMark, ToolMark } from "./marks";
+import { Editor, type Jump } from "./editor";
+import { ToolPage } from "./extension";
+import { LIVE } from "./live-list";
+import { FileMark, STACK, ToolMark } from "./marks";
 import { Palette, type Command } from "./palette";
 import { Explorer, Extensions, FindInFiles, SidePanel } from "./side";
+import { StackPage } from "./stack";
+
+const LivePreview = dynamic(() => import("./live").then((m) => m.LivePreview), { ssr: false, loading: () => <div className="h-full bg-window" aria-busy="true" /> });
 
 type Side = "files" | "search" | "tools" | null;
 
-const FIRST = site.skills.map(codeFile).find((f) => f?.snippet)?.path ?? "package.json";
 const tools = site.skills.filter((s) => s.everyday).map((tool) => ({ path: `extensions/${slug(tool.name)}`, tool }));
+
+const logoOf = (language: string) => ({ "TypeScript JSX": "TypeScript", Dockerfile: "Docker" })[language] ?? language;
 
 const SIDE_BG = "bg-[#f8f8f8] dark:bg-[#181818]";
 const RULE = "border-[#e2e2e2] dark:border-[#2b2b2b]";
@@ -34,9 +42,10 @@ export default function VSCode() {
   const { w, h } = useSize(box);
   const [data, setData] = useState<CodeData | "failed" | null>(null);
   const [tries, setTries] = useState(0);
-  const [side, setSide] = useState<Side>(compact && params.item ? null : "files");
-  const [panel, setPanel] = useState(!compact);
+  const [side, setSide] = useState<Side>(compact ? null : "files");
+  const [panel, setPanel] = useState(false);
   const [minimap, setMinimap] = useState(true);
+  const [preview, setPreview] = useState(true);
   const [wrap, setWrap] = useState<boolean | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [jump, setJump] = useState<Jump | null>(null);
@@ -55,22 +64,29 @@ export default function VSCode() {
 
   const files = useMemo(() => (data && data !== "failed" ? data.files : []), [data]);
   const pages = useMemo(
-    () => new Map<string, { file?: CodeFile; tool?: Skill }>([...files.map((file) => [file.path, { file }] as const), ...tools.map(({ path, tool }) => [path, { tool }] as const)]),
+    () => new Map<string, { file?: CodeFile; tool?: Skill }>([[STACK, {}], ...files.map((file) => [file.path, { file }] as const), ...tools.map(({ path, tool }) => [path, { tool }] as const)]),
     [files],
   );
+  const paths = useMemo(() => {
+    const all = files.map((f) => f.path);
+    return [...all.filter((p) => p.includes("/")), STACK, ...all.filter((p) => !p.includes("/"))];
+  }, [files]);
 
   // A single click opens a file in a tab that the next click reuses.
   const wanted = params.item && (pages.has(params.item) || !files.length) ? params.item : undefined;
-  const [tabs, setTabs] = useState<string[]>([wanted ?? FIRST]);
-  const [loose, setLoose] = useState(tabs[0]);
+  const [tabs, setTabs] = useState<string[]>(wanted && wanted !== STACK ? [STACK, wanted] : [STACK]);
+  const [loose, setLoose] = useState(tabs[1] ?? "");
   if (wanted && !tabs.includes(wanted)) {
     setTabs([...tabs.filter((t) => t !== loose), wanted]);
     setLoose(wanted);
   }
   const current = wanted ?? tabs.at(-1);
   const page = current ? pages.get(current) : undefined;
+  const live = current && page?.file && LIVE[current] ? current : "";
+  const room = w - (compact ? 0 : 48 + (side ? 232 : 0));
+  const beside = room >= 700;
   // Long lines wrap by themselves where there is little room for them.
-  const wrapped = wrap ?? (compact || (w > 0 && w < 900) || page?.file?.language === "Markdown");
+  const wrapped = wrap ?? (compact || (w > 0 && w < 900) || Boolean(live && preview) || page?.file?.language === "Markdown");
 
   const open = (path: string, keep = false) => {
     if (keep || (tabs.includes(path) && path !== loose)) {
@@ -91,6 +107,9 @@ export default function VSCode() {
   };
   const show = (next: Exclude<Side, null>) => setSide(side === next && !compact ? null : next);
 
+  /** The panel runs it by itself when it opens. */
+  const runStack = () => (panel ? terminal.current?.type("npm run stack") : setPanel(true));
+
   const code = projectBySlug("new-portfolio")?.code;
   const commands: Command[] = [
     { label: "Go to File...", hint: "Ctrl+P", keys: ["ctrl+p"], run: () => setAsking("") },
@@ -101,13 +120,11 @@ export default function VSCode() {
     { label: "View: Side Bar", hint: "Ctrl+B", keys: ["ctrl+b"], checked: side !== null, run: () => setSide(side ? null : "files") },
     { label: "View: Terminal", hint: "Ctrl+J", keys: ["ctrl+j"], checked: panel, run: () => setPanel(!panel) },
     ...(compact ? [] : [{ label: "View: Minimap", checked: minimap, run: () => setMinimap(!minimap) }]),
+    ...(live ? [{ label: "View: Live Preview", checked: preview, run: () => setPreview(!preview) }] : []),
     { label: "View: Word Wrap", hint: "Alt+Z", keys: ["alt+z"], checked: wrapped, run: () => setWrap(!wrapped) },
     {
       label: "Terminal: Run npm run stack",
-      run: () => {
-        if (panel) terminal.current?.type("npm run stack");
-        else setPanel(true);
-      },
+      run: runStack,
     },
     ...(page?.file
       ? [
@@ -156,7 +173,7 @@ export default function VSCode() {
       { title: "View", items: [{ label: "Show All Commands", hint: "F1", run: () => setAsking(">") }, "divider", ...entries("View:")] },
       { title: "Help", items: [{ label: "Get the Real VS Code", run: () => void window.open("https://code.visualstudio.com", "_blank", "noreferrer") }] },
     ],
-    [side, panel, minimap, wrapped, current, page, compact],
+    [side, panel, minimap, preview, wrapped, current, page, compact],
   );
 
   const activity: { id: Exclude<Side, null>; glyph: GlyphName; label: string }[] = [
@@ -202,7 +219,7 @@ export default function VSCode() {
       </div>
 
       <div className={`relative flex min-h-0 flex-1 border-t ${RULE}`}>
-        {asking !== null && <Palette start={asking} files={files.map((f) => f.path)} commands={commands} onFile={(path) => open(path)} onClose={() => setAsking(null)} />}
+        {asking !== null && <Palette start={asking} files={paths} commands={commands} onFile={(path) => open(path)} onClose={() => setAsking(null)} />}
         {!compact && (
           <nav aria-label="Panels" className={`flex w-[48px] flex-none flex-col border-r ${RULE}`}>
             {sides}
@@ -212,10 +229,10 @@ export default function VSCode() {
           </nav>
         )}
         {side && (
-          <div className={compact ? "min-w-0 flex-1" : `w-[222px] flex-none border-r ${RULE}`}>
+          <div className={compact ? "min-w-0 flex-1" : `w-[232px] flex-none border-r ${RULE}`}>
             {side === "files" && (
               <SidePanel title="Explorer">
-                <Explorer files={files} current={current ?? ""} onOpen={open} />
+                <Explorer paths={paths} current={current ?? ""} onOpen={open} />
               </SidePanel>
             )}
             {side === "search" && (
@@ -232,8 +249,19 @@ export default function VSCode() {
         )}
         {(!side || !compact) && (
           <div className="flex min-w-0 flex-1 flex-col bg-white dark:bg-[#1f1f1f]">
-            {tabs.length > 0 && <Tabs tabs={tabs} current={current ?? ""} loose={loose} onOpen={open} onClose={close} />}
-            {data === "failed" ? (
+            {tabs.length > 0 && (
+              <Tabs tabs={tabs} current={current ?? ""} loose={loose} onOpen={open} onClose={close}>
+                {live && !preview && (
+                  <button type="button" onClick={() => setPreview(true)} className="mr-1.5 flex h-[25px] items-center gap-1.5 rounded-[5px] px-2 text-xs font-medium text-accent-text hover:bg-fill touch:h-[40px]">
+                    <Glyph name="play" size={12} />
+                    Run it
+                  </button>
+                )}
+              </Tabs>
+            )}
+            {current === STACK ? (
+              <StackPage compact={compact} onOpen={open} onRun={runStack} />
+            ) : data === "failed" ? (
               <div role="alert" className="grid flex-1 place-content-center justify-items-center gap-3 px-6 text-center">
                 <p>The code did not load. Check your connection, then try again.</p>
                 <Button
@@ -247,9 +275,10 @@ export default function VSCode() {
                 </Button>
               </div>
             ) : page?.tool ? (
-              <ToolPage tool={page.tool} />
+              <ToolPage key={page.tool.name} tool={page.tool} onOpen={open} />
             ) : page?.file && data ? (
-              <>
+              <div className={`flex min-h-0 flex-1 ${beside ? "" : "flex-col-reverse"}`}>
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 <p className="flex h-[22px] flex-none items-center gap-1 px-4 text-xs text-label-2">
                   {page.file.path.split("/").map((part, i) => (
                     <span key={part} className="flex items-center gap-1">
@@ -259,9 +288,15 @@ export default function VSCode() {
                   ))}
                 </p>
                 <Editor key={page.file.path} file={page.file} colors={data.colors} wrap={wrapped} minimap={minimap && !compact} jump={jump?.path === page.file.path ? jump : null} onLine={setLine} />
-              </>
+              </div>
+              {live && preview && (
+                <div className={beside ? `w-1/2 flex-none border-l ${RULE}` : `h-[56%] flex-none border-b ${RULE}`}>
+                  <LivePreview key={live} path={live} onClose={() => setPreview(false)} />
+                </div>
+              )}
+              </div>
             ) : current ? (
-              <div className="flex-1" aria-busy="true" />
+              <Loading />
             ) : (
               <Blank commands={commands} />
             )}
@@ -274,7 +309,10 @@ export default function VSCode() {
         )}
       </div>
 
-      <footer className={`flex h-[26px] flex-none items-center gap-4 border-t px-[18px] text-xs text-label-2 touch:h-[34px] ${RULE}`}>
+      <footer className={`flex h-[26px] flex-none items-center gap-4 border-t pr-[18px] text-xs text-label-2 touch:h-[34px] ${RULE}`}>
+        <button type="button" aria-label="Show all commands" title="Show all commands" onClick={() => setAsking(">")} className="-mr-1 grid h-full w-[44px] place-items-center rounded-bl-[inherit] bg-accent text-white outline-offset-[-3px] hover:brightness-110">
+          <Glyph name="code" size={14} />
+        </button>
         {code && (
           <a href={code} target="_blank" rel="noreferrer" title="This site's own code on GitHub" className="flex h-full min-h-[24px] items-center gap-1 hover:text-label">
             <Glyph name="branch" size={13} />
@@ -287,7 +325,7 @@ export default function VSCode() {
           <>
             <span className="tnum">Line {line + 1} of {page.file.lines.length}</span>
             {shell !== "phone" && <span>Spaces: {page.file.indent}</span>}
-            <span>{page.file.language}</span>
+            <span className="flex items-center gap-1.5">{hasBrand(logoOf(page.file.language)) && <Brand name={logoOf(page.file.language)} size={13} />}{page.file.language}</span>
           </>
         )}
       </footer>
@@ -295,13 +333,14 @@ export default function VSCode() {
   );
 }
 
-function Tabs({ tabs, current, loose, onOpen, onClose }: { tabs: string[]; current: string; loose: string; onOpen: (path: string, keep?: boolean) => void; onClose: (path: string) => void }) {
+function Tabs({ tabs, current, loose, onOpen, onClose, children }: { tabs: string[]; current: string; loose: string; onOpen: (path: string, keep?: boolean) => void; onClose: (path: string) => void; children?: React.ReactNode }) {
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [current]);
   return (
-    <div ref={strip} role="tablist" aria-label="Open files" className={`no-bar flex h-[35px] flex-none overflow-x-auto border-b touch:h-[44px] ${SIDE_BG} ${RULE}`}>
+    <div className={`flex h-[35px] flex-none items-center border-b touch:h-[44px] ${SIDE_BG} ${RULE}`}>
+    <div ref={strip} role="tablist" aria-label="Open files" className="no-bar flex h-full min-w-0 flex-1 overflow-x-auto">
       {tabs.map((path) => {
         const name = path.split("/").pop()!;
         const on = path === current;
@@ -330,7 +369,7 @@ function Tabs({ tabs, current, loose, onOpen, onClose }: { tabs: string[]; curre
               }}
               className={`flex items-center gap-1.5 pl-3 pr-[30px] outline-offset-[-3px] touch:pr-[42px] ${path === loose ? "italic" : ""}`}
             >
-              {tool ? <ToolMark name={tool.name} size={15} /> : <FileMark name={name} />}
+              {tool ? <ToolMark name={tool.name} size={16} /> : <FileMark path={path} />}
               {tool?.name ?? name}
             </button>
             {/* For the pointer. The keyboard has Delete. */}
@@ -347,6 +386,23 @@ function Tabs({ tabs, current, loose, onOpen, onClose }: { tabs: string[]; curre
           </div>
         );
       })}
+    </div>
+    {children}
+    </div>
+  );
+}
+
+/** Lines of code on their way, for a slow connection. They wait a moment before they show. */
+function Loading() {
+  const lines = [[0, 34], [0, 22], [0, 0], [0, 46], [2, 38], [2, 52], [4, 30], [4, 44], [2, 12], [0, 0], [2, 58], [2, 26], [0, 8]];
+  return (
+    <div role="status" className="min-h-0 flex-1 overflow-hidden px-4 pt-4">
+      <span className="sr-only">Loading the code</span>
+      <div aria-hidden="true" className="late grid gap-[9px]">
+        {lines.map(([indent, width], i) => (
+          <i key={i} className="h-[9px] rounded-full bg-fill-2" style={{ marginLeft: 34 + indent * 9, width: `${width}%`, opacity: width ? 1 - i * 0.05 : 0 }} />
+        ))}
+      </div>
     </div>
   );
 }

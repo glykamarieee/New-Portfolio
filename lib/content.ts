@@ -57,7 +57,7 @@ export const LEVELS = ["", "Learning", "Basic", "Comfortable", "Confident", "Exp
 export const projectsUsing = (slugs: string[]) => site.projects.filter((p) => slugs.includes(p.slug));
 
 /** The folder each type has in VS Code. */
-const FOLDERS: Record<SkillCategory, string> = {
+export const FOLDERS: Record<SkillCategory, string> = {
   Frontend: "frontend",
   "Mobile and watch": "mobile",
   Backend: "backend",

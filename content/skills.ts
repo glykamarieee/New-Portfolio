@@ -197,7 +197,7 @@ const shelves: Shelf[] = [
         level: 3,
         projects: ["safetrack"],
         usedFor: "The SafeTrack service that learns a child's routine and scores each new location.",
-        file: { name: "python.py", language: "python", snippet: "distance.txt", source: from("SafeTrack", "ai-service/features/feature_engineering.py") },
+        file: { name: "python.py", language: "python", snippet: "distance.txt", source: from("SafeTrack", "ai-service/features/feature_engineering.py", "feature_engineering.py") },
       },
       {
         name: "C#",
@@ -255,7 +255,7 @@ const shelves: Shelf[] = [
         name: "PL/pgSQL",
         projects: ["safetrack"],
         usedFor: "Checks inside the database, such as whether a child has left a safe zone.",
-        file: { name: "safe-zones.sql", language: "sql", snippet: "safe-zones.txt", source: from("SafeTrack", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql") },
+        file: { name: "safe-zones.sql", language: "sql", snippet: "safe-zones.txt", source: from("SafeTrack", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql", "supabase/migrations") },
       },
     ],
   },

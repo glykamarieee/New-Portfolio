@@ -3,13 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { openApp } from "@/lib/actions";
 import type { CodeData, CodeFile } from "@/lib/code";
-import { LEVELS, projectsUsing, SHOW_TODO } from "@/lib/content";
 import { track } from "@/lib/pointer";
-import type { Skill } from "@/content/types";
-import { EmblemTile } from "../../icons/app-icons";
 import { useSize } from "../../system/window-context";
-import { Button, Todo } from "../../ui/bits";
-import { ToolMark } from "./marks";
 
 export interface Jump {
   path: string;
@@ -103,7 +98,7 @@ function Lens({ file, indent }: { file: CodeFile; indent: string }) {
   return (
     <div className="flex font-sans text-[11.5px] text-[#5f6368] dark:text-[#a0a4aa]">
       <span aria-hidden="true" className={`flex-none ${indent}`} />
-      <span className="flex flex-wrap items-center [&>*+*]:before:mx-2 [&>*+*]:before:inline-block [&>*+*]:before:no-underline [&>*+*]:before:content-['|']">
+      <span className="flex flex-wrap items-center [&>*:not(:last-child)]:after:mx-2 [&>*:not(:last-child)]:after:inline-block [&>*:not(:last-child)]:after:content-['|']">
         {file.projects.map((p) => (
           <span key={p.slug}>
             <button type="button" className={link} onClick={(e) => openApp("safari", { project: p.slug }, e.currentTarget)}>
@@ -114,7 +109,7 @@ function Lens({ file, indent }: { file: CodeFile; indent: string }) {
         {file.source && (
           <span>
             <a href={file.source.url} target="_blank" rel="noreferrer" className={`inline-flex items-center ${link}`}>
-              See the whole file on GitHub
+              Whole file on GitHub
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </span>
@@ -195,46 +190,5 @@ function Minimap({ file, colors, scroller }: { file: CodeFile; colors: CodeData[
         <div ref={slider} className="absolute inset-x-0 top-0 bg-black/[0.07] opacity-0 transition-opacity duration-150 group-hover/map:opacity-100 dark:bg-white/[0.09]" />
       </div>
     </div>
-  );
-}
-
-/** What an extension's page shows: one everyday tool. */
-export function ToolPage({ tool }: { tool: Skill }) {
-  const projects = projectsUsing(tool.projects);
-  return (
-    <article className="selectable scroll min-h-0 flex-1 px-7 py-6 phone:px-4">
-      <header className="flex items-center gap-5">
-        <ToolMark name={tool.name} size={84} />
-        <div>
-          <h2 className="text-2xl font-semibold tracking-[-0.01em]">{tool.name}</h2>
-          <p className="text-label-2">{tool.category}</p>
-        </div>
-      </header>
-      <p className="mt-6 max-w-[56ch] text-base">{tool.usedFor || <Todo file="content/skills.ts">What you use it for, in one line</Todo>}</p>
-      <dl className="mt-5 grid max-w-[520px] grid-cols-[110px_1fr] gap-y-2.5 border-t border-line pt-4">
-        {(tool.level > 0 || SHOW_TODO) && (
-          <>
-            <dt className="text-label-2">Level</dt>
-            <dd>{tool.level ? `${LEVELS[tool.level]}, ${tool.level} of 5` : <Todo file="content/skills.ts">A number from 1 to 5</Todo>}</dd>
-          </>
-        )}
-        {projects.length > 0 && (
-          <>
-            <dt className="text-label-2">Projects</dt>
-            <dd className="flex flex-wrap gap-2">
-              {projects.map((p) => (
-                <button key={p.slug} type="button" onClick={(e) => openApp("safari", { project: p.slug }, e.currentTarget)} className="flex min-h-[26px] items-center gap-1.5 rounded-[6px] pr-1.5 text-accent-text hover:underline touch:min-h-[44px]">
-                  <EmblemTile emblem={p.emblem} color={p.color.base} size={18} />
-                  {p.title}
-                </button>
-              ))}
-            </dd>
-          </>
-        )}
-      </dl>
-      <Button className="mt-6" glyph="list" onClick={(e) => openApp("activity", { item: tool.name }, e.currentTarget)}>
-        Compare in Activity Monitor
-      </Button>
-    </article>
   );
 }

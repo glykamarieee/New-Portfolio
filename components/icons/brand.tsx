@@ -91,10 +91,13 @@ const bySkill = new Map(Object.entries(logos).flatMap(([id, [color, ...skills]])
 /** Very dark logos turn light in dark mode, very light ones turn dark in light mode. */
 const light = (hex: string) => [1, 3, 5].reduce((sum, at, i) => sum + parseInt(hex.slice(at, at + 2), 16) * [0.299, 0.587, 0.114][i], 0) / 255;
 export const brandColor = (skill: string): string | undefined => bySkill.get(skill)?.color ?? letters[skill]?.[2];
+/** A yellow tile with its letters cut out, such as JavaScript, gets black behind the letters. */
+const PALE = 0.8;
+const INKED = "#1f1f1f";
 /** The same logo inside another drawing, in a square of 24. Undefined when there is none. */
 export function BrandShape({ name }: { name: string }) {
   const logo = bySkill.get(name);
-  if (logo) return <use href={`/brand/tech.svg#${logo.id}`} width="24" height="24" fill={light(logo.color) > 0.8 ? `color-mix(in srgb, ${logo.color}, #000 24%)` : logo.color} />;
+  if (logo) return <>{light(logo.color) > PALE && <rect x="1" y="1" width="22" height="22" fill={INKED} />}<use href={`/brand/tech.svg#${logo.id}`} width="24" height="24" fill={logo.color} /></>;
   if (name === "VS Code") return <image href="/brand/vscode.svg" width="24" height="24" />;
   const [text, ink, tile] = letters[name];
   return (
@@ -104,6 +107,8 @@ export function BrandShape({ name }: { name: string }) {
     </>
   );
 }
+/** Skills with the same id share one logo. */
+export const brandId = (skill: string): string | undefined => bySkill.get(skill)?.id ?? (skill in letters || skill === "VS Code" ? skill : undefined);
 /** True for a logo with its own outline. The rest are letters on a tile. */
 export const isDrawn = (skill: string) => bySkill.has(skill);
 export const hasBrand = (skill: string) => bySkill.has(skill) || skill in letters || skill === "VS Code";
@@ -112,9 +117,9 @@ export function Brand({ name, size = 20, plain, className = "" }: { name: string
   const logo = bySkill.get(name);
   if (logo) {
     const shade = light(logo.color);
-    const color = plain ? undefined : shade < 0.24 ? `light-dark(${logo.color}, #f3f3f4)` : shade < 0.5 ? `light-dark(${logo.color}, color-mix(in oklab, ${logo.color}, #fff ${Math.round((0.62 - shade) * 100)}%))` : shade > 0.8 ? `light-dark(color-mix(in srgb, ${logo.color}, #000 24%), ${logo.color})` : logo.color;
+    const color = plain ? undefined : shade < 0.24 ? `light-dark(${logo.color}, #f3f3f4)` : shade < 0.5 ? `light-dark(${logo.color}, color-mix(in oklab, ${logo.color}, #fff ${Math.round((0.62 - shade) * 100)}%))` : logo.color;
     return (
-      <svg width={size} height={size} aria-hidden="true" fill="currentColor" className={`flex-none ${className}`} style={color ? { color } : undefined}>
+      <svg width={size} height={size} aria-hidden="true" fill="currentColor" className={`flex-none ${className}`} style={color ? { color, background: shade > PALE ? `linear-gradient(${INKED} 0 0) center / 90% 90% no-repeat` : undefined } : undefined}>
         <use href={`/brand/tech.svg#${logo.id}`} />
       </svg>
     );

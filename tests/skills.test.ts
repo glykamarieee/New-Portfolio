@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { LIVE } from "@/components/apps/vscode/live-list";
 import { projects } from "@/content/projects";
 import { skills } from "@/content/skills";
 import { byType, codeFile, stackOf } from "@/lib/content";
@@ -21,6 +22,11 @@ test("skills only point at projects and snippets that exist", () => {
     for (const slug of s.projects) assert.ok(slugs.includes(slug), `${s.name} names the project ${slug}`);
     if (s.file?.snippet) assert.ok(existsSync(`content/snippets/${s.file.snippet}`), `${s.name} needs ${s.file.snippet}`);
   }
+});
+
+test("every live preview belongs to a file with code", () => {
+  const files = skills.filter((s) => s.file?.snippet).map((s) => codeFile(s)?.path);
+  for (const path of Object.keys(LIVE)) assert.ok(files.includes(path), `no code for ${path}`);
 });
 
 test("grouping by type keeps every skill once", () => {
