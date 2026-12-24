@@ -12,6 +12,8 @@ const jakarta = localFont({
   variable: "--font-jakarta-file", display: "swap", preload: false,
 });
 const geist = localFont({ src: "./fonts/geist.woff2", weight: "100 900", variable: "--font-geist-file", display: "swap", preload: false });
+// Drawn from the logo of NÚU Cafe, for its website.
+const nuu = localFont({ src: "./fonts/nuu-display.otf", variable: "--font-nuu-file", display: "swap", preload: false, adjustFontFallback: false });
 
 const { profile, about } = site;
 const title = `${profile.name} | Portfolio`;
@@ -61,7 +63,7 @@ q(".lock-clock",n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${geist.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${geist.variable} ${nuu.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
       </head>

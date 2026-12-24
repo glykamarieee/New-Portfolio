@@ -54,6 +54,7 @@ const tints = {
   ink: ["#757c89", "#3c424c", "#363b45", "#1d2128"],
   rose: ["#ffbcae", "#ee7260", "#d9604e", "#a53b2c"],
   pine: ["#6f9a84", "#28523d", "#244936", "#0f2a1d"],
+  bamboo: ["#eac48b", "#b87c3e", "#a56b31", "#6c4018"],
   chalk: ["#fbfcfd", "#cfd5da", "#c2c9cf", "#8f989f"],
 } satisfies Record<string, [string, string, string, string]>;
 
@@ -541,6 +542,16 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
         <circle cx="50" cy="28.5" r="24.2" fill="#0a0c0b" />
         <image href={screen("safetrack-watch-face")} x="28.4" y="6.9" width="43.2" height="43.2" style={{ clipPath: "circle(50%)" }} />
       </g>
+    ),
+  },
+  nuu: {
+    tint: "bamboo",
+    load: (
+      <>
+        {print("nuu-hall", [27, 4, 46, 40], [330, 40, 780], 0)}
+        <image href={picture("/media/nuu/column.webp")} x="1" y="1" width="43" height="48" transform="rotate(-9 22 48)" />
+        <image href={picture("/media/nuu/column.webp")} x="56" y="1" width="43" height="48" transform="rotate(9 78 48)" />
+      </>
     ),
   },
   restocksense: {

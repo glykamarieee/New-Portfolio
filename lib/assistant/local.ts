@@ -38,6 +38,7 @@ const ALSO: [RegExp, string][] = [
   [/\b(smart ?watch|watch app|wear ?os|the watch)\b/, "safetrack-watch"],
   [/\b(capstone|thesis|child safety|tracking app|safety app)\b/, "safetrack"],
   [/\b(soap|dispensers?)\b/, "restocksense"],
+  [/\b(nuu|n[uú]+ cafe|cafe (website|site|project)|bamboo)\b/, "nuu"],
 ];
 
 function projectIn(text: string): Project | undefined {

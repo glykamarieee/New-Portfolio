@@ -38,6 +38,7 @@
 
   --font-jakarta: var(--font-jakarta-file), "Plus Jakarta Sans", var(--font-inter), sans-serif;
   --font-geist: var(--font-geist-file), Geist, var(--font-inter), sans-serif;
+  --font-nuu: var(--font-nuu-file), Candara, var(--font-inter), sans-serif;
 
   --ease-out-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
 }
@@ -890,6 +891,13 @@ html[data-knock] .lock-go {
 /* The map in the safe-zone model, in the colors of the maps SafeTrack uses. */
 .zone-map { --land: #f3eed6; --water: #b9d5ea; --road: #ffffff; --road-main: #f0b98c; --road-edge: rgb(120 96 50 / 0.2); }
 [data-theme="dark"] .zone-map { --land: #2c302e; --water: #15191b; --road: #454b48; --road-main: #59605c; --road-edge: rgb(0 0 0 / 0.35); }
+
+/* NÚU Cafe: a line that says scroll, and lights to sit down at. */
+.nuu-hint { transform-origin: top; }
+[data-calm="false"] .nuu-hint { animation: nuu-hint 2.2s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
+@keyframes nuu-hint { 0% { transform: scaleY(0); } 55%, 80% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+[data-calm="false"] .nuu-seat { animation: nuu-seat 2.4s ease-out infinite; }
+@keyframes nuu-seat { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.45); opacity: 0; } }
 
 /* RestockSense: soap that sways, bubbles that rise and a board that sends. */
 .soap-wave { animation: soap-wave 9s linear infinite; }

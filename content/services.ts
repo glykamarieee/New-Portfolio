@@ -17,7 +17,7 @@ export const services: Service[] = [
       "Accounts and data with Supabase",
       "Deployment on Vercel",
     ],
-    proof: ["restocksense"],
+    proof: ["nuu", "restocksense"],
     icon: "code",
   },
   {
@@ -39,7 +39,7 @@ export const services: Service[] = [
     description:
       "Interface design in Figma, from rough flow to finished screens. I placed third in my college's UI/UX Figma competition in March 2026.",
     includes: ["User flow and wireframes", "Finished screens for phone and desktop", "A Figma file your developer can build from"],
-    proof: ["restocksense", "safetrack"],
+    proof: ["nuu", "restocksense", "safetrack"],
     icon: "layout",
   },
   {

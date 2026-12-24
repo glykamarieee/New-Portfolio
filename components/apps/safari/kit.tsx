@@ -158,9 +158,10 @@ export function Product({ slug, eager, sizes = "(min-width: 780px) 420px, 80vw",
         <WatchFrame strap={strap}><WatchApp /></WatchFrame>
       </div>
     );
+  if (slug === "nuu") return <PhoneFrame dark>{still("nuu-phone-hall")}</PhoneFrame>;
   return <LaptopFrame>{still("restocksense-detail")}</LaptopFrame>;
 }
-export const isTall = (slug: string) => slug === "safetrack" || slug === "safetrack-watch";
+export const isTall = (slug: string) => slug !== "restocksense";
 
 /** The next project, already standing at the bottom of the page. */
 export function NextUp({ project: p, go }: { project: Project; go: (slug: string) => void }) {

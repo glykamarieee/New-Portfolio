@@ -57,7 +57,7 @@ const shelves: Shelf[] = [
       {
         name: "TypeScript",
         level: 4,
-        projects: ["safetrack"],
+        projects: ["safetrack", "nuu"],
         usedFor: "Every app I start, so a wrong shape fails in the editor and not in front of a user.",
         file: { name: "typescript.ts", language: "ts", snippet: "describe-event.txt", source: from("SafeTrack", "hooks/useGuardianSosRealtime.ts") },
       },
@@ -70,20 +70,20 @@ const shelves: Shelf[] = [
       {
         name: "React",
         level: 4,
-       
+        projects: ["nuu"],
         usedFor: "Interfaces with a lot of state, like the windows on this site.",
         file: { name: "react.tsx", language: "tsx", snippet: "use-in-view.txt", source: from("An earlier site", "lib/hooks/useInView.ts") },
       },
       {
         name: "Next.js",
-       
+        projects: ["nuu"],
         usedFor: "Routing, server rendering and API routes in one project.",
         file: { name: "nextjs.ts", language: "ts", snippet: "chat-route.txt", source: from("This site", "app/api/chat/route.ts") },
       },
       {
         name: "Tailwind CSS",
         level: 4,
-       
+        projects: ["nuu"],
         usedFor: "Styling from one set of design tokens, in light and dark.",
         file: { name: "tailwind.css", language: "css", snippet: "tokens.txt", source: from("An earlier site", "styles/tokens.css") },
       },
@@ -109,8 +109,8 @@ const shelves: Shelf[] = [
       },
       {
         name: "Lenis",
-        projects: [],
-        usedFor: "Smooth scrolling that stays in step with GSAP.",
+        projects: ["nuu"],
+        usedFor: "Smooth scrolling, such as the walk through NÚU Cafe.",
         file: { name: "lenis.ts", language: "ts", snippet: "smooth-scroll.txt", source: from("An earlier site", "components/system/SmoothScroll.tsx") },
       },
       { name: "Motion", usedFor: "The windows, the Dock and the title on this site." },
@@ -121,7 +121,8 @@ const shelves: Shelf[] = [
     group: "Graphics and documents",
     items: [
       { name: "SVG", projects: ["restocksense"], usedFor: "Pictures drawn in code: the dispensers in RestockSense, and the icons on this site." },
-      { name: "Google Fonts", projects: ["restocksense"], usedFor: "Typefaces for RestockSense and this site." },
+      { name: "WebGL", projects: ["nuu"], usedFor: "Turns day into night on the NÚU Cafe website, one lamp at a time." },
+      { name: "Google Fonts", projects: ["restocksense", "nuu"], usedFor: "Typefaces for RestockSense, NÚU Cafe and this site." },
       { name: "PDF.js", usedFor: "Shows my resume in Preview." },
       { name: "Shiki", usedFor: "Colors the code in VS Code on this site." },
       { name: "D3", usedFor: "Draws the map in Find My." },
@@ -195,8 +196,8 @@ const shelves: Shelf[] = [
       {
         name: "Python",
         level: 3,
-        projects: ["safetrack"],
-        usedFor: "The SafeTrack service that learns a child's routine and scores each new location.",
+        projects: ["safetrack", "nuu"],
+        usedFor: "The SafeTrack service that learns a child's routine, and the script that builds NÚU Cafe's hall in Blender.",
         file: { name: "python.py", language: "python", snippet: "distance.txt", source: from("SafeTrack", "ai-service/features/feature_engineering.py", "feature_engineering.py") },
       },
       {
@@ -395,7 +396,7 @@ const shelves: Shelf[] = [
   {
     category: "Hosting and deployment",
     items: [
-      { name: "Vercel", projects: ["safetrack"], usedFor: "Hosts this site and SafeTrack's web version." },
+      { name: "Vercel", projects: ["safetrack", "nuu"], usedFor: "Hosts this site, NÚU Cafe and SafeTrack's web version." },
       { name: "Render", projects: ["safetrack", "restocksense"], usedFor: "Hosts RestockSense and SafeTrack's AI service." },
       {
         name: "Docker",
@@ -453,13 +454,13 @@ const shelves: Shelf[] = [
       { name: "VS Code", usedFor: "Where the code gets written.", everyday: true },
       {
         name: "Git",
-        projects: ["safetrack", "safetrack-watch", "restocksense"],
+        projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"],
         usedFor: "Version history for every project.",
         file: { name: "git.sh", language: "bash", snippet: "git.txt" },
         everyday: true,
       },
-      { name: "GitHub", projects: ["safetrack", "safetrack-watch", "restocksense"], usedFor: "Sharing code and working with teammates.", everyday: true },
-      { name: "npm", projects: ["safetrack", "restocksense"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
+      { name: "GitHub", projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"], usedFor: "Sharing code and working with teammates.", everyday: true },
+      { name: "npm", projects: ["safetrack", "nuu", "restocksense"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
       { name: "XAMPP", usedFor: "A local server for PHP and MySQL.", everyday: true },
       { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
     ],
@@ -491,6 +492,7 @@ const shelves: Shelf[] = [
       { name: "Canva", usedFor: "Quick layouts.", everyday: true },
       { name: "Photoshop", usedFor: "Image editing.", everyday: true },
       { name: "Lightroom", usedFor: "Photo color.", everyday: true },
+      { name: "Blender", projects: ["nuu"], usedFor: "The bamboo hall you walk through on the NÚU Cafe website. Still learning more of it." },
     ],
   },
   {
@@ -527,7 +529,6 @@ const shelves: Shelf[] = [
     category: "Learning now",
     items: [
       { name: "After Effects", level: 1 },
-      { name: "Blender", level: 1 },
       { name: "Motion graphics", level: 1 },
     ],
   },

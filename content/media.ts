@@ -78,6 +78,54 @@ export const albums: Album[] = [
     ],
   },
   {
+    name: "NÚU Cafe",
+    color: "#c99a62",
+    photos: [
+      {
+        src: "/media/projects/nuu-hall.webp",
+        alt: "The first screen of the NÚU Cafe website, a lamplit bamboo hall",
+        caption: "The door",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/nuu-tray.webp",
+        alt: "Four pastries on a wooden tray, under the counter they came from",
+        caption: "Take a tray",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/nuu-seats.webp",
+        alt: "A round table with rattan chairs under the bamboo",
+        caption: "Under the columns",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/nuu-day.webp",
+        alt: "The hall at 9PM with every column lit",
+        caption: "9PM",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/nuu-menu.webp",
+        alt: "The menu, with each dish drawn as a plate",
+        caption: "The menu",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/nuu-phone-hall.webp",
+        alt: "The NÚU Cafe website on a phone",
+        caption: "On a phone",
+        width: 780,
+        height: 1688,
+      },
+    ],
+  },
+  {
     name: "RestockSense",
     color: "#d3ddd3",
     photos: [

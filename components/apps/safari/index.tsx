@@ -13,6 +13,7 @@ import { useWindow } from "../../system/window-context";
 import { Button, ToolButton } from "../../ui/bits";
 import { Lightbox } from "../../ui/lightbox";
 import { Act, Away, type PageProps } from "./kit";
+import { NuuPage } from "./pages/nuu";
 import { PlainPage } from "./pages/plain";
 import { RestockSensePage } from "./pages/restocksense";
 import { SafeTrackPage } from "./pages/safetrack";
@@ -23,6 +24,7 @@ const START = "Start Page";
 const pages: Record<string, ComponentType<PageProps>> = {
   safetrack: SafeTrackPage,
   "safetrack-watch": WatchPage,
+  nuu: NuuPage,
   restocksense: RestockSensePage,
 };
 

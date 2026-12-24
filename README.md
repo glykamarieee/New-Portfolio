@@ -41,6 +41,16 @@ Kotlin, Jetpack Compose, Wear OS, Material 3, WorkManager, OkHttp, Supabase
 
 [Case study](https://gma-portfolio.vercel.app/?app=safari&project=safetrack-watch) | [Code](https://github.com/glykamarieee/SafeTrack-Wear-Os)
 
+### NÚU Cafe
+
+A cafe website you walk into: scroll from the door, past the bamboo columns, to a table. The hall is modeled and rendered in Blender. A design concept for a real cafe in Mactan, Cebu.
+
+<img src="public/media/projects/nuu-hall.webp" alt="NÚU Cafe website opening on a lamplit hall of tall bamboo columns" width="600">
+
+Next.js, React, TypeScript, Tailwind CSS, WebGL, Blender
+
+[Case study](https://gma-portfolio.vercel.app/?app=safari&project=nuu) | [Live site](https://nuu-cafe.vercel.app) | [Code](https://github.com/glykamarieee/nuu)
+
 ### RestockSense
 
 Soap dispensers that say when they need a refill. A scale under each bottle reports its weight, and a live dashboard puts the empty ones first. Built in a team of two.

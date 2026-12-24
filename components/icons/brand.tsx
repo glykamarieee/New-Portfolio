@@ -32,6 +32,7 @@ const flat: Record<string, [color: string, ...skills: string[]]> = {
   square: ["#3e4348", "OkHttp"],
   tailwindcss: ["#06b6d4", "Tailwind CSS"],
   vercel: ["#000000", "Vercel"],
+  webgl: ["#990000", "WebGL"],
   xml: ["#005fad", "XML"],
 };
 
