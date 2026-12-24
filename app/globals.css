@@ -1048,7 +1048,7 @@ html[data-knock] .lock-go {
   to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
 }
 
-/* Contacts: a new poster color spreads up from the portrait. */
+/* Contacts: a new grade spreads up from the portrait. */
 .ink-spreads { animation: ink-spreads 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 @keyframes ink-spreads { from { clip-path: circle(0 at 50% 78%); } to { clip-path: circle(120% at 50% 78%); } }
 /* Cards flip over the rail at their foot. */
@@ -1068,3 +1068,5 @@ html[data-knock] .lock-go {
 .film::before, .film::after { content: ""; position: absolute; inset-inline: 0; height: 5px; background: repeating-linear-gradient(90deg, transparent 0 4px, #f4f1e8 4px 11px, transparent 11px 14px); }
 .film::before { top: 3px; }
 .film::after { bottom: 3px; }
+[data-calm="false"] .scene-drifts { animation: scene-drifts 26s ease-in-out infinite alternate; }
+@keyframes scene-drifts { from { transform: translateX(1.5%); } to { transform: translateX(-4%) scale(1.03); } }

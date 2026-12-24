@@ -6,7 +6,7 @@ import { openApp } from "@/lib/actions";
 import { site } from "@/lib/content";
 import { useCalm } from "@/lib/hooks";
 import { Glyph, Monogram, type GlyphName } from "../../icons/glyphs";
-import type { Color } from "./colors";
+import type { Grade } from "./colors";
 
 const { profile } = site;
 const names = profile.name.trim().split(/\s+/);
@@ -108,11 +108,23 @@ function Name({ beside, outline }: { beside: boolean; outline?: boolean }) {
   );
 }
 
+/** The Cebu bridge, a little out of focus, the way a lens sees it behind a face. */
+function Scene({ grade, arrives }: { grade: Grade; arrives?: boolean }) {
+  return (
+    <span aria-hidden="true" className={`absolute inset-0 overflow-hidden ${arrives ? "ink-spreads" : ""}`}>
+      <span className="scene-drifts absolute -inset-[5%]">
+        <Image src={`/wallpapers/bridge-${grade.scene}.webp`} alt="" fill priority sizes="1200px" className="object-cover object-[2%_50%]" style={{ filter: `blur(1.6px) ${grade.filter}` }} draggable={false} />
+      </span>
+      <span className="absolute inset-0" style={{ background: grade.wash }} />
+    </span>
+  );
+}
+
 /**
  * One portrait, two jobs. Left of the handle Glyka is typed in code, right of
  * it Glyka is in the viewfinder.
  */
-export function Poster({ color, was, beside, low }: { color: Color; was: Color; beside: boolean; low: boolean }) {
+export function Poster({ grade, was, beside, low }: { grade: Grade; was: Grade; beside: boolean; low: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const calm = useCalm();
   const [at, setAt] = useState(50);
@@ -165,11 +177,12 @@ export function Poster({ color, was, beside, low }: { color: Color; was: Color; 
       ref={root}
       data-drag
       className={`relative flex-none select-none overflow-hidden ${beside ? "w-[41%] max-w-[380px] [--u:min(1cqw,.66cqh)] [container-type:size]" : "@container mx-3 mt-1 h-[clamp(520px,146vw,600px)] rounded-[28px]"}`}
-      style={{ background: was.paper, color: color.ink, "--at": "50%" } as CSSProperties}
+      style={{ background: NIGHT, color: "#fff8ea", "--at": "50%" } as CSSProperties}
     >
       <h2 className="sr-only">{profile.name}</h2>
       {/* Behind the camera */}
-      <span key={color.name} aria-hidden="true" className={`absolute inset-0 ${was === color ? "" : "ink-spreads"}`} style={{ background: `radial-gradient(110% 62% at 50% 46%, rgb(255 255 255 / .17), transparent), ${color.paper}` }} />
+      {was !== grade && <Scene grade={was} />}
+      <Scene key={grade.name} grade={grade} arrives={was !== grade} />
       <span aria-hidden="true">
         <Name beside={beside} />
       </span>
