@@ -1047,3 +1047,13 @@ html[data-knock] .lock-go {
   from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
   to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
 }
+
+/* Contacts: a new poster color spreads up from the portrait, and the sign swings to a rest. */
+.ink-spreads { animation: ink-spreads 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+@keyframes ink-spreads { from { clip-path: circle(0 at 50% 78%); } to { clip-path: circle(120% at 50% 78%); } }
+.shop-sign { transform-origin: 50% 4px; }
+[data-calm="false"] .group:is(:hover, :focus-visible) > .shop-sign { animation: shop-sign 2.2s ease-in-out; }
+@keyframes shop-sign { 12% { transform: rotate(6deg); } 30% { transform: rotate(-4.6deg); } 48% { transform: rotate(3deg); } 66% { transform: rotate(-1.8deg); } 82% { transform: rotate(0.8deg); } }
+.film::before, .film::after { content: ""; position: absolute; inset-inline: 0; height: 5px; background: repeating-linear-gradient(90deg, transparent 0 4px, #f4f1e8 4px 11px, transparent 11px 14px); }
+.film::before { top: 3px; }
+.film::after { bottom: 3px; }
