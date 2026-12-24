@@ -144,7 +144,7 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
       return;
     }
     outer.style.visibility = "";
-    void toDock(inner, icon, !win.minimized).then(settle, () => {});
+    void toDock(inner, icon, !win.minimized).then(settle);
   }, [win.minimized, app, id, calm]);
 
   // Bring keyboard focus along when a window opens or comes forward.
