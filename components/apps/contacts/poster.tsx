@@ -70,23 +70,6 @@ function Typed() {
   return <canvas ref={canvas} aria-hidden="true" className="block size-full" />;
 }
 
-/** Hours, minutes, seconds and frames since the window opened. */
-function Timecode() {
-  const text = useRef<HTMLSpanElement>(null);
-  const calm = useCalm();
-  useEffect(() => {
-    if (calm) return;
-    const start = performance.now();
-    const two = (n: number) => String(Math.floor(n)).padStart(2, "0");
-    const timer = window.setInterval(() => {
-      const s = (performance.now() - start) / 1000;
-      if (text.current) text.current.textContent = `00:${two(s / 60)}:${two(s % 60)}:${two((s % 1) * 24)}`;
-    }, 1000 / 12);
-    return () => window.clearInterval(timer);
-  }, [calm]);
-  return <span ref={text}>00:00:00:00</span>;
-}
-
 const QUICK: { app: "mail" | "messages" | "blueprint"; glyph: GlyphName; label: string }[] = [
   { app: "mail", glyph: "mail", label: "Write" },
   { app: "messages", glyph: "assistant", label: "Ask" },
@@ -122,7 +105,7 @@ function Scene({ grade, arrives }: { grade: Grade; arrives?: boolean }) {
 
 /**
  * One portrait, two jobs. Left of the handle Glyka is typed in code, right of
- * it Glyka is in the viewfinder.
+ * it Glyka is on camera.
  */
 export function Poster({ grade, was, beside, low }: { grade: Grade; was: Grade; beside: boolean; low: boolean }) {
   const root = useRef<HTMLDivElement>(null);
@@ -195,14 +178,6 @@ export function Poster({ grade, was, beside, low }: { grade: Grade; was: Grade; 
           <Monogram size={64} />
         </span>
       )}
-      <span aria-hidden="true" className="finder absolute inset-x-[14px] bottom-[112px] top-[50px] text-current" />
-      <span className="absolute right-[26px] top-[62px] text-right leading-tight">
-        <span className="block text-[17px] font-semibold tracking-[-0.01em]">Video editor</span>
-        <span aria-hidden="true" className="tnum mt-1 flex items-center justify-end gap-1.5 text-sm">
-          <span className="rec-dot size-[8px] rounded-full bg-[#ff4b3e]" />
-          <Timecode />
-        </span>
-      </span>
 
       {/* In the editor */}
       <div className="absolute inset-0 text-[#d7e4ea]" style={{ background: NIGHT, clipPath: "inset(0 calc(100% - var(--at)) 0 0)" }}>
