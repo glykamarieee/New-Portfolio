@@ -5,10 +5,10 @@ export const todos: StickyItem[] = [
   { text: "Rebuild this portfolio", done: true },
   { text: "Pass TOPCIT Level 2", done: true },
   { text: "Place in a Figma competition", done: true },
-  { text: "Finish my capstone", done: false },
+  { text: "Finish my capstone", done: true },
   { text: "Get good at After Effects", done: false },
   { text: "Learn Blender", done: false },
-  { text: "Meet my next client", done: false, doneWhen: "mail" },
+  { text: "Meet my first client", done: false },
 ];
 
 // Reminders.

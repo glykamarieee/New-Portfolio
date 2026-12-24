@@ -37,7 +37,7 @@ export function openApp(app: AppId, params?: Params, from?: Element | null) {
 
   ui.setOverlay(null);
   ui.dismiss("welcome");
-  useDesktop.getState().completeFor(app);
+  useDesktop.getState().markSeen(app);
   useWindows.getState().open(app, { params, origin: rectOf(from) ?? rectOf(dockIcon(app)) });
   play("open");
 }

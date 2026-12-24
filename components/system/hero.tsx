@@ -66,7 +66,7 @@ export function Hero() {
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-[44%] flex -translate-y-1/2 flex-col items-center text-center text-ink">
-      <h1 className="sr-only">Welcome to my portfolio.</h1>
+      <h1 className="sr-only">{site.profile.name}. Welcome to my portfolio.</h1>
       <Typed ready={ready} calm={calm} />
       <Word className="mt-[0.05em] text-[clamp(72px,min(13.3vw,28vh),240px)]" onPoint={(id) => { setActive(id); setTried(true); }} />
       <motion.p initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={late(0.5)} className="mt-3 text-[clamp(13px,1.05vw,15px)] leading-snug text-[var(--ink-2)]">

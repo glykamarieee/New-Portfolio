@@ -14,7 +14,7 @@ export interface Note {
   /** Top-left corner on the desktop. */
   x: number;
   y: number;
-  items: { text: string; done: boolean; doneWhen?: string }[];
+  items: { text: string; done: boolean }[];
 }
 
 /** A moved icon remembers its distance from the nearest side of the screen. */
@@ -34,7 +34,7 @@ interface DesktopState {
   addNote: (at?: { x: number; y: number }) => string;
   updateNote: (id: string, change: Partial<Note>) => void;
   removeNote: (id: string) => void;
-  completeFor: (app: string) => void;
+  markSeen: (app: string) => void;
   moveIcons: (spots: Record<string, IconSpot>) => void;
   cleanUp: () => void;
 }
@@ -77,19 +77,21 @@ export const useDesktop = create<DesktopState>()(
       updateNote: (id, change) => set((s) => ({ notes: s.notes.map((n) => (n.id === id ? { ...n, ...change } : n)) })),
       removeNote: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })),
 
-      completeFor: (app) =>
-        set((s) => {
-          const crossed = s.notes.some((n) => n.items.some((i) => i.doneWhen === app && !i.done));
-          if (!crossed && s.seen.includes(app)) return s;
-          return {
-            seen: s.seen.includes(app) ? s.seen : [...s.seen, app],
-            notes: crossed ? s.notes.map((n) => ({ ...n, items: n.items.map((i) => (i.doneWhen === app ? { ...i, done: true } : i)) })) : s.notes,
-          };
-        }),
+      markSeen: (app) =>
+        set((s) => (s.seen.includes(app) ? s : { seen: [...s.seen, app] })),
 
       moveIcons: (spots) => set((s) => ({ spots: { ...s.spots, ...spots }, tidy: false })),
       cleanUp: () => set({ spots: {}, tidy: true }),
     }),
-    { name: "gm.desktop", version: 1, skipHydration: true },
+    {
+      name: "gm.desktop",
+      version: 2,
+      skipHydration: true,
+      // The first note changed. Someone who has been here before gets the new one, where they left it.
+      migrate: (old) => {
+        const state = old as DesktopState;
+        return { ...state, notes: state.notes.map((n) => (n.id === firstNote.id ? { ...n, items: firstNote.items } : n)) };
+      },
+    },
   ),
 );

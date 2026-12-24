@@ -105,7 +105,7 @@ function onProject(p: Project, q: string): Reply {
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const NAMES = site.skills
-  .map((skill) => ({ skill, find: new RegExp(`(?<![\\w+#.])${escape(skill.name)}(?![\\w+#])`, skill.name.length < 3 ? "" : "i") }))
+  .map((skill) => ({ skill, find: new RegExp(`(?:^|[^\\w+#.])${escape(skill.name)}(?![\\w+#])`, skill.name.length < 3 ? "" : "i") }))
   .sort((a, b) => b.skill.name.length - a.skill.name.length);
 
 /** Skills named in a question, longest name first, so "React Native" is not also "React". */

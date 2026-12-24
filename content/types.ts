@@ -267,8 +267,6 @@ export interface LearningItem {
 export interface StickyItem {
   text: string;
   done: boolean;
-  /** Crosses itself out when the visitor opens this app. */
-  doneWhen?: string;
 }
 
 export interface Book {

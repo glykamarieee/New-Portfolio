@@ -275,6 +275,10 @@
 /* -------------------------------------------------------------------- base */
 
 @layer base {
+  /* Older browsers make a button only as wide as its text, even when both its sides are pinned. */
+  button.inset-0, button.inset-x-0 { width: 100%; }
+  button.inset-0 { height: 100%; }
+
   html {
     height: 100%;
     -webkit-text-size-adjust: 100%;
@@ -496,12 +500,48 @@ html[data-start="lock"] [data-boot],
 html[data-start="desktop"] :is([data-boot], [data-lock]) {
   display: none;
 }
-/* After BOOT_MS the logo leaves by itself, so a slow connection keeps nobody waiting behind it. */
-[data-boot] {
-  animation: boot-out 0.4s 1.15s ease-out forwards;
+/* The opening. See components/system/opening.tsx. After BOOT_MS it leaves by itself, so
+   a slow connection keeps nobody waiting behind it. */
+[data-boot] { animation: boot-out 0.12s 2.6s forwards; }
+@keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+.op-line { stroke-width: 0.17; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: op-draw 0.72s cubic-bezier(0.6, 0, 0.25, 1) forwards; }
+@keyframes op-draw { to { stroke-dashoffset: 0; } }
+.op-point { animation: op-point 0.16s both; }
+@keyframes op-point { from { opacity: 0; } }
+/* The first cut lifts the lid. Each picture then covers the one before, and the last leaves the lock screen. */
+.op-lid { animation: op-gone 1ms 0.9s forwards; }
+.op-pen { animation: op-gone 0.16s 0.86s forwards; }
+.op-cut { opacity: 0; animation: op-cut 1ms forwards; }
+.op-cuts { animation: op-gone 0.22s 1.7s forwards; }
+@keyframes op-cut { to { opacity: 1; } }
+@keyframes op-gone { to { opacity: 0; } }
+/* Through the left leg of the M. */
+.op-fly { transform-origin: 19.35px 11px; animation: op-fly 0.9s 1.7s linear both; }
+@keyframes op-fly {
+  0% { transform: scale(1); }
+  8.33% { transform: scale(1.057); }
+  16.67% { transform: scale(1.239); }
+  25% { transform: scale(1.59); }
+  33.33% { transform: scale(2.211); }
+  41.67% { transform: scale(3.287); }
+  50% { transform: scale(5.17); }
+  58.33% { transform: scale(8.494); }
+  66.67% { transform: scale(14.413); }
+  75% { transform: scale(24.957); }
+  83.33% { transform: scale(43.58); }
+  91.67% { transform: scale(75.843); }
+  100% { transform: scale(130); }
 }
-@keyframes boot-out {
-  to { opacity: 0; visibility: hidden; }
+/* Reduced motion: the logo in white, standing still. */
+[data-boot][data-still], [data-motion="reduced"] [data-boot] { animation: boot-out 0.3s 1.1s forwards; }
+:is([data-still], [data-motion="reduced"] [data-boot]) :is(.op-line, .op-fly, .op-point, .op-pen, .op-cut, .op-cuts, .op-lid) { animation: none; }
+:is([data-still], [data-motion="reduced"] [data-boot]) .op-lid { fill: #fff; }
+:is([data-still], [data-motion="reduced"] [data-boot]) .op-pen { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) [data-boot] { animation: boot-out 0.3s 1.1s forwards; }
+  html:not([data-motion="full"]) :is(.op-line, .op-fly, .op-point, .op-pen, .op-cut, .op-cuts, .op-lid) { animation: none; }
+  html:not([data-motion="full"]) .op-lid { fill: #fff; }
+  html:not([data-motion="full"]) .op-pen { display: none; }
 }
 /* Clicked, but the rest of the site is still on its way. */
 html[data-knock] .lock-go {

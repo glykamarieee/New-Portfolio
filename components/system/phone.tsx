@@ -163,7 +163,7 @@ function Welcome() {
       transition={{ duration: 0.4 }}
       className="flex min-h-min min-w-0 flex-1 flex-col items-center justify-center text-center text-ink"
     >
-      <h1 className="sr-only">Welcome to my portfolio.</h1>
+      <h1 className="sr-only">{site.profile.name}. Welcome to my portfolio.</h1>
       <span aria-hidden="true" className="block text-[16px] leading-none">welcome to my</span>
       <Word className="mb-[0.04em] mt-[0.06em] text-[length:var(--word)]" />
       <p className="text-[13px] leading-snug text-[var(--ink-2)]">{site.profile.name}</p>

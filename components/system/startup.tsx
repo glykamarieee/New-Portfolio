@@ -4,10 +4,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useCalm } from "@/lib/hooks";
 import { useUI } from "@/lib/store/ui";
-import { Monogram } from "../icons/glyphs";
 import { LockScreen } from "./lock-screen";
+import { BOOT_MS, Opening } from "./opening";
 
-const BOOT_MS = 1150;
+/** With reduced motion the logo stands still, so it needs less time. */
+const CALM_MS = 1100;
 /** Long enough to see the password type itself. */
 const OPEN_MS = 380;
 /** Set after the first visit in a tab. app/layout.tsx reads it before the first paint. */
@@ -49,6 +50,7 @@ export function Startup() {
   const calm = useCalm();
   const [opening, setOpening] = useState(false);
   const timer = useRef(0);
+  const black = useRef<HTMLDivElement>(null);
 
   // Before the browser paints, so what the first HTML shows does not flash.
   useLayoutEffect(() => {
@@ -56,11 +58,12 @@ export function Startup() {
     const { start } = document.documentElement.dataset;
     if (knocked() || start === "desktop") return enterDesktop();
     if (start === "lock") return useUI.getState().setPhase("lock");
-    // The bar started with the page, so count from there and not from hydration.
-    const left = Math.max(150, BOOT_MS - (performance.now() < 6000 ? performance.now() : 0));
+    // The film started with the page, not with this script, so ask it how far it is.
+    const played = Number(black.current?.getAnimations()[0]?.currentTime ?? 0);
+    const left = Math.max(150, (calm ? CALM_MS : BOOT_MS) - played);
     const boot = window.setTimeout(() => useUI.getState().setPhase("lock"), left);
     return () => window.clearTimeout(boot);
-  }, [phase]);
+  }, [phase, calm]);
 
   const open = useCallback(() => {
     if (timer.current) return;
@@ -105,22 +108,18 @@ export function Startup() {
         {phase === "boot" && (
           <motion.div
             key="boot"
+            ref={black}
             data-boot
+            data-still={calm || undefined}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.3 }}
             onClick={() => useUI.getState().setPhase("lock")}
-            className="absolute inset-0 z-[900] grid place-items-center bg-black text-white"
+            className="absolute inset-0 z-[900] overflow-hidden"
           >
-            <div className="flex flex-col items-center gap-[clamp(40px,8vh,72px)]">
-              <Monogram size={58} />
-              <div role="progressbar" aria-label="Starting up" className="h-[5px] w-[188px] overflow-hidden rounded-full bg-white/25">
-                <div className="h-full origin-left rounded-full bg-white" style={{ animation: `boot ${BOOT_MS}ms cubic-bezier(.5,.1,.3,1) both` }} />
-              </div>
-            </div>
+            <Opening />
           </motion.div>
         )}
       </AnimatePresence>
-      <style>{`@keyframes boot{0%{transform:scaleX(0)}45%{transform:scaleX(.42)}70%{transform:scaleX(.6)}100%{transform:scaleX(1)}}`}</style>
     </>
   );
 }

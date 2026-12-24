@@ -7,6 +7,7 @@ import { Names } from "@/components/ui/names";
 import { Field, Todo } from "@/components/ui/todo";
 import { byType, LEVELS, projectBySlug, site, SITE_URL, stackOf, type SkillType } from "@/lib/content";
 import { month } from "@/lib/dates";
+import { jsonLd, PERSON } from "@/lib/seo";
 import { appPath } from "@/lib/links";
 import { alt as shareAlt, size as share } from "../opengraph-image";
 import type { Certificate, Project, Service, TimelineEntry } from "@/content/types";
@@ -45,7 +46,7 @@ export default function SimpleView() {
       <a href="#projects" className="absolute left-4 top-3 -translate-y-20 rounded-[8px] bg-accent px-4 py-2 text-base font-medium text-white focus:translate-y-0">
         Skip to projects
       </a>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person()).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@type": "ProfilePage", "@id": `${SITE_URL}/simple#page`, url: `${SITE_URL}/simple`, name: `${profile.name}: ${title.toLowerCase()}`, mainEntity: { "@id": PERSON } }) }} />
 
       <header className="flex flex-col-reverse items-start justify-between gap-x-12 gap-y-6 sm:flex-row">
         <div>
@@ -394,27 +395,4 @@ function ServiceEntry({ service: s }: { service: Service }) {
       )}
     </div>
   );
-}
-
-/** The same facts for search engines. */
-function person() {
-  const school = site.education.find((e) => e.organization);
-  return {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    url: `${SITE_URL}/simple`,
-    mainEntity: {
-      "@type": "Person",
-      name: profile.name,
-      jobTitle: profile.role,
-      description: about.shortBio,
-      url: SITE_URL,
-      image: `${SITE_URL}${profile.portrait}`,
-      address: { "@type": "PostalAddress", addressLocality: profile.city, addressCountry: profile.country },
-      affiliation: school && { "@type": "CollegeOrUniversity", name: school.organization },
-      knowsAbout: site.skills.filter((s) => s.level >= 3 || s.file?.snippet).map((s) => s.name),
-      award: site.certificates.map((c) => `${c.title}, ${c.issuer}`),
-      sameAs: profile.socials.map((s) => s.url).filter(Boolean),
-    },
-  };
 }

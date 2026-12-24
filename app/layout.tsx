@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { site, SITE_URL } from "@/lib/content";
+import { description } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -15,17 +16,20 @@ const geist = localFont({ src: "./fonts/geist.woff2", weight: "100 900", variabl
 // Drawn from the logo of NÚU Cafe, for its website.
 const nuu = localFont({ src: "./fonts/nuu-display.otf", variable: "--font-nuu-file", display: "swap", preload: false, adjustFontFallback: false });
 
-const { profile, about } = site;
+const { profile } = site;
 const title = `${profile.name} | Portfolio`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: title, template: `%s | ${profile.name}` },
-  description: about.shortBio,
-  authors: [{ name: profile.name }],
+  description,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: SITE_URL }],
+  creator: profile.name,
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: "/", siteName: profile.name, title, description: about.shortBio },
-  twitter: { card: "summary_large_image", title, description: about.shortBio },
+  openGraph: { type: "website", url: "/", siteName: profile.name, title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport: Viewport = {
@@ -44,15 +48,20 @@ export const viewport: Viewport = {
 // tab starts up with the logo, every reload shows the lock screen, and a link shared to
 // one app opens it right away the first time. On a slow connection the lock screen can
 // be there before the rest of the site, so a click or a key on it is noted for later.
+// If the site never starts, on a browser it does not know, that click leads to the simple
+// page instead, so nobody stays stuck. Very old browsers have to be able to read this part.
 const beforePaint = `(function(){try{
 var d=document.documentElement,s=(JSON.parse(localStorage.getItem("gm.settings")||"{}").state)||{},a=s.appearance||"auto";
 d.dataset.theme=a==="dark"||(a==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
 if(s.accent)d.dataset.accent=s.accent;
 if(s.motion)d.dataset.motion=s.motion;
 d.dataset.start=sessionStorage.getItem("gm.entered")?"lock":/[?&]app=/.test(location.search)?"desktop":"boot";
-var early=window.gmEarly=new AbortController(),knock=function(e){
+var early=window.gmEarly=new AbortController(),broke=0,leave=0,plain=function(){if(!early.signal.aborted)location.href="/simple"};
+addEventListener("error",function(e){if(e.message||(e.target&&e.target.tagName==="SCRIPT"))broke=1},true);
+var knock=function(e){
 var top=document.elementFromPoint(innerWidth/2,innerHeight/2);
-if(!/^(Tab|Shift|Control|Alt|Meta)$/.test(e.key)&&top&&top.closest("[data-lock]"))d.dataset.knock=""};
+if(!/^(Tab|Shift|Control|Alt|Meta)$/.test(e.key)&&top&&top.closest("[data-lock]")){d.dataset.knock="";
+if(!leave)leave=setTimeout(function(){if(broke||document.readyState==="complete")plain();else addEventListener("load",function(){setTimeout(plain,6000)})},broke?400:6000)}};
 addEventListener("click",knock,{signal:early.signal});addEventListener("keydown",knock,{signal:early.signal});
 }catch(e){document.documentElement.dataset.theme="light"}})()`;
 
