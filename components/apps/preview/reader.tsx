@@ -1,14 +1,15 @@
 "use client";
 
-import * as pdfjs from "pdfjs-dist";
+// The legacy build also runs in browsers from before 2025.
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "@/lib/content";
 import { resumeName } from "@/lib/resume";
 import { useMenus } from "@/lib/store/ui";
-import { useSize, useWindow } from "../system/window-context";
-import { LinkButton, Todo, ToolButton } from "../ui/bits";
+import { useSize, useWindow } from "../../system/window-context";
+import { LinkButton, Todo, ToolButton } from "../../ui/bits";
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
 
 const FILE = site.profile.resume;
 const NAME = resumeName(site.profile.name);
@@ -35,8 +36,9 @@ function print() {
   document.body.append(frame);
 }
 
-export default function Preview() {
-  const { id, shell, compact } = useWindow();
+/** The PDF itself, with text to select and links to press. */
+export default function Reader() {
+  const { id, compact } = useWindow();
   const [pages, setPages] = useState<Page[]>([]);
   const [failed, setFailed] = useState(false);
   /** null fits the page to the window. */
@@ -65,7 +67,7 @@ export default function Preview() {
   }, []);
 
   const natural = pages[0]?.getViewport({ scale: 1 }).width ?? 612;
-  const margin = shell === "phone" ? 16 : 48;
+  const margin = 48;
   const fit = w ? Math.min(1.8, Math.max(0.3, (w - margin) / natural)) : 1;
   const scale = zoom ?? fit;
 
@@ -120,11 +122,11 @@ export default function Preview() {
         {site.hasResume && !failed && (
           <>
             <ToolButton glyph="zoomout" label="Zoom out" disabled={scale <= STEPS[0]} onClick={() => step(-1)} />
-            <button type="button" onClick={() => setZoom(null)} title="Fit to width" aria-label={`Zoom ${Math.round(scale * 100)} percent. Fit to width.`} className="tnum min-h-[28px] min-w-[46px] rounded-[6px] text-label-2 hover:bg-fill phone:hidden">
+            <button type="button" onClick={() => setZoom(null)} title="Fit to width" aria-label={`Zoom ${Math.round(scale * 100)} percent. Fit to width.`} className="tnum min-h-[28px] min-w-[46px] rounded-[6px] text-label-2 hover:bg-fill">
               {Math.round(scale * 100)}%
             </button>
             <ToolButton glyph="zoomin" label="Zoom in" disabled={scale >= STEPS[STEPS.length - 1]} onClick={() => step(1)} />
-            {shell !== "phone" && <ToolButton glyph="print" label="Print" onClick={print} />}
+            <ToolButton glyph="print" label="Print" onClick={print} />
             <LinkButton href={FILE} download={NAME} look="primary" glyph="download" className="ml-1">
               Download
             </LinkButton>
@@ -166,13 +168,16 @@ export default function Preview() {
             </p>
           ) : failed ? (
             <div className="grid h-full place-content-center justify-items-center gap-3 p-6 text-center">
-              <p>The resume could not be shown here.</p>
-              <LinkButton href={FILE} download={NAME} look="primary" glyph="download">
-                Download it instead
+              <p>This browser can&apos;t show the resume in here.</p>
+              <LinkButton href={FILE} look="primary">
+                Open the PDF
+              </LinkButton>
+              <LinkButton href={FILE} download={NAME} glyph="download">
+                Download
               </LinkButton>
             </div>
           ) : (
-            <div className="mx-auto w-fit space-y-5 px-2 py-5 phone:py-3">
+            <div className="mx-auto w-fit space-y-5 px-2 py-5">
               {pages.length ? pages.map((page) => <Sheet key={page.pageNumber} page={page} scale={scale} />) : <div aria-busy="true" className="relative bg-white shadow-control" style={{ width: natural * scale, height: natural * scale * 1.414 }}><Sketch /></div>}
             </div>
           )}

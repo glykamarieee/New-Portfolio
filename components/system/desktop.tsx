@@ -96,7 +96,6 @@ function Mac({ shell }: { shell: Shell }) {
     <>
       <Stickies />
       <WindowLayer />
-      <div data-genie className="pointer-events-none absolute inset-0 z-[490]" />
       <Dock shell={shell} />
       <MenuBar />
       <Overlays />

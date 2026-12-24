@@ -109,7 +109,7 @@ export function Phone() {
 
   return (
     <>
-      <StatusBar dark={Boolean(top && apps[top.app].tone === "dark")} />
+      <StatusBar dark={Boolean(top && apps[top.app].tone === "dark")} inApp={busy} />
       <div inert={busy} className="absolute inset-0 flex flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[calc(env(safe-area-inset-top)+var(--status))]" style={{ "--icon": `${plan.icon}px`, "--gap": `${plan.gap}px`, "--word": `${plan.word}px` } as CSSProperties}>
         <div
           ref={strip}
@@ -201,16 +201,17 @@ function HomeIcon({ tile, bare }: { tile: Tile; bare?: boolean }) {
   );
 }
 
-/** `dark`: an app that is always dark is in front. */
-function StatusBar({ dark }: { dark: boolean }) {
+/** `dark`: an app that is always dark is in front. `inApp`: the back button has the left side. */
+function StatusBar({ dark, inApp }: { dark: boolean; inApp: boolean }) {
   const now = useNow(1000);
   const battery = useBattery();
   const online = useOnline();
   const time = now ? new Date(now).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "") : "";
   return (
     <div data-theme={dark ? "dark" : undefined} className="pointer-events-none absolute left-[env(safe-area-inset-left)] right-[env(safe-area-inset-right)] top-[env(safe-area-inset-top)] z-[300] flex h-[var(--status)] items-center justify-between px-[26px] text-[16px] font-semibold text-ink">
-      <span className="tnum">{time}</span>
+      <span className="tnum">{!inApp && time}</span>
       <span className="flex items-center gap-[7px]" role="img" aria-label={`${online ? "Online" : "Offline"}. ${battery.label}`}>
+        {inApp && <span className="tnum mr-1">{time}</span>}
         <Glyph name={online ? "wifi" : "wifioff"} size={18} />
         <BatteryGlyph level={battery.level} charging={battery.charging} />
       </span>
@@ -218,12 +219,15 @@ function StatusBar({ dark }: { dark: boolean }) {
   );
 }
 
-/** One full-screen app. Swipe the bar at the bottom up to go home. */
+/** One full-screen app. The button at the top goes back, and so does swiping the bar at the bottom up. */
 function PhoneApp({ win, active }: { win: Win; active: boolean }) {
   const calm = useCalm();
   const accent = useSettings((s) => s.accent);
   const def = apps[win.app];
   const { id, app, origin } = win;
+  // Back returns to the page the app opened on, then to the home screen.
+  const [first] = useState(win.params);
+  const deeper = JSON.stringify(win.params) !== JSON.stringify(first);
   const lift = useMotionValue(0);
   const scale = useTransform(lift, [0, 420], [1, 0.52]);
   const radius = useTransform(lift, [0, 60], [0, 40]);
@@ -277,6 +281,17 @@ function PhoneApp({ win, active }: { win: Win; active: boolean }) {
         className={`absolute inset-0 isolate flex flex-col overflow-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[calc(env(safe-area-inset-top)+var(--status))] ${def.tone ? BACKS[def.tone] : "bg-window"}`}
         style={{ scale, y, borderRadius: radius, ["--lights" as string]: "16px" }}
       >
+        <button
+          type="button"
+          aria-label={deeper ? "Back" : "Back to the home screen"}
+          onClick={() => (deeper ? useWindows.getState().setParams(id, first) : closeWindow(id))}
+          className="group absolute left-[env(safe-area-inset-left)] top-[env(safe-area-inset-top)] z-[60] flex h-[max(44px,var(--status))] items-center pl-3 pr-4 text-label"
+        >
+          <span className="flex h-[32px] items-center gap-0.5 rounded-full bg-fill-2 pl-1.5 pr-3 text-[15px] font-semibold group-active:opacity-60">
+            <Glyph name="left" size={18} />
+            {deeper ? "Back" : "Home"}
+          </span>
+        </button>
         {def.chrome === "titled" && <div className="grid h-[44px] flex-none place-items-center border-b border-line text-[17px] font-semibold">{win.title || def.name}</div>}
         <div className="relative min-h-0 flex-1">
           <WindowContext.Provider value={info}>

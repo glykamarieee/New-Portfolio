@@ -9,7 +9,7 @@ import { track } from "@/lib/pointer";
 import { play } from "@/lib/sound";
 import { useSettings } from "@/lib/store/settings";
 import { desktopArea, useWindows, type Win } from "@/lib/store/windows";
-import { genie } from "@/lib/windows/genie";
+import { toDock } from "@/lib/windows/dock-motion";
 import { clampRect, resizeRect, tileRect, zoomRect, type Edge, type Rect } from "@/lib/windows/geometry";
 import { AppView } from "../apps";
 import { WindowContext, type WindowInfo } from "./window-context";
@@ -132,20 +132,19 @@ function WindowFrame({ win, active, onSnap }: { win: Win; active: boolean; onSna
     const inner = body.current;
     if (!outer || !inner) return;
     const icon = rectOf(dockIcon(app));
-    const reveal = () => {
-      if (!useWindows.getState().list.find((each) => each.id === id)?.minimized) outer.style.visibility = "";
+    // Whichever way it was last sent, that is how it ends.
+    const settle = () => {
+      if (useWindows.getState().list.find((each) => each.id === id)?.minimized) outer.style.visibility = "hidden";
+      for (const run of inner.getAnimations()) if (run.playState === "finished") run.cancel();
     };
     if (win.minimized) play("minimize");
     if (calm || !icon) {
-      if (!win.minimized) reveal();
-      void inner
-        .animate({ opacity: win.minimized ? [1, 0] : [0, 1] }, { duration: 160 })
-        .finished.then(() => win.minimized && (outer.style.visibility = "hidden"))
-        .catch(() => {});
+      outer.style.visibility = "";
+      void inner.animate({ opacity: win.minimized ? [1, 0] : [0, 1] }, { duration: 160, fill: "both" }).finished.then(settle, () => {});
       return;
     }
-    outer.style.visibility = "hidden";
-    void genie(inner, icon, !win.minimized).then(reveal);
+    outer.style.visibility = "";
+    void toDock(inner, icon, !win.minimized).then(settle, () => {});
   }, [win.minimized, app, id, calm]);
 
   // Bring keyboard focus along when a window opens or comes forward.

@@ -348,6 +348,15 @@
     -webkit-backdrop-filter: blur(28px) saturate(1.7);
     backdrop-filter: blur(28px) saturate(1.7);
   }
+  /* A window on its way to the Dock: no live blur and nothing moving inside, so it stays smooth. */
+  [data-moving] {
+    pointer-events: none;
+  }
+  [data-moving] * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    animation-play-state: paused !important;
+  }
   .tnum {
     font-variant-numeric: tabular-nums;
   }
