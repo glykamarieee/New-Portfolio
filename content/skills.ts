@@ -296,6 +296,22 @@ const shelves: Shelf[] = [
   /* ------------------------------------------------------------------- AI */
   {
     category: "AI and machine learning",
+    group: "Generative AI",
+    items: [
+      { name: "Claude", usedFor: "Thinking through a problem, and a second look at code and writing.", everyday: true },
+      { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
+      { name: "OpenAI", usedFor: "ChatGPT, for questions and ideas while I work." },
+      {
+        name: "Gemini API",
+        usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
+        file: { name: "gemini.ts", language: "ts", snippet: "assistant-rules.txt", source: from("This site", "lib/assistant/prompt.ts") },
+      },
+      { name: "MCP", usedFor: "Model Context Protocol. Connects Claude to Figma and Vercel, so designs and releases can be worked on from the editor." },
+      { name: "Prompt engineering", usedFor: "The rules that keep the assistant in Messages on the facts, and private details out of it." },
+    ],
+  },
+  {
+    category: "AI and machine learning",
     group: "Libraries",
     items: [
       { name: "scikit-learn", projects: ["safetrack"], usedFor: "Trains the model behind SafeTrack's unusual movement alerts." },
@@ -319,18 +335,6 @@ const shelves: Shelf[] = [
         projects: ["safetrack"],
         usedFor: "Precision, recall and false alarms, measured on days the model had not seen.",
         file: { name: "evaluation.py", language: "python", snippet: "model-metrics.txt", source: from("SafeTrack", "ai-service/evaluate_model.py") },
-      },
-    ],
-  },
-  {
-    category: "AI and machine learning",
-    group: "Generative AI",
-    items: [
-      {
-        name: "Gemini API",
-       
-        usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
-        file: { name: "gemini.ts", language: "ts", snippet: "assistant-rules.txt", source: from("This site", "lib/assistant/prompt.ts") },
       },
     ],
   },
@@ -462,7 +466,6 @@ const shelves: Shelf[] = [
       { name: "GitHub", projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"], usedFor: "Sharing code and working with teammates.", everyday: true },
       { name: "npm", projects: ["safetrack", "nuu", "restocksense"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
       { name: "XAMPP", usedFor: "A local server for PHP and MySQL.", everyday: true },
-      { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
     ],
   },
   {
