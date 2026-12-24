@@ -28,10 +28,67 @@ const from = (project: keyof typeof REPOS, path: string, shown = path) => ({
 const WATCH_CODE = "app/src/main/java/com/safetrack/watch";
 
 const shelves: Shelf[] = [
-  /* ------------------------------------------------------------- frontend */
+  /* ---------------------------------------------------------------- languages */
+  {
+    category: "Languages",
+    items: [
+      {
+        name: "TypeScript",
+        level: 4,
+        projects: ["safetrack", "nuu"],
+        usedFor: "Every app I start, so a wrong shape fails in the editor and not in front of a user.",
+        file: { name: "typescript.ts", language: "ts", snippet: "describe-event.txt", source: from("SafeTrack", "hooks/useGuardianSosRealtime.ts") },
+      },
+      {
+        name: "JavaScript",
+        level: 4,
+        projects: ["restocksense"],
+        usedFor: "Small tools and dashboards that do not need a framework.",
+        file: { name: "javascript.js", language: "js", snippet: "roll-number.txt", source: from("RestockSense", "web/app.js") },
+      },
+      {
+        name: "Python",
+        level: 3,
+        projects: ["safetrack", "nuu"],
+        usedFor: "The SafeTrack service that learns a child's routine, and the script that builds NÚU Cafe's hall in Blender.",
+        file: { name: "python.py", language: "python", snippet: "distance.txt", source: from("SafeTrack", "ai-service/features/feature_engineering.py", "feature_engineering.py") },
+      },
+      { name: "Java", level: 3, file: { name: "java.java", language: "java" } },
+      {
+        name: "Kotlin",
+        projects: ["safetrack-watch"],
+        usedFor: "The watch half of SafeTrack: live location, the SOS button and work that carries on in the background.",
+        file: { name: "kotlin.kt", language: "kotlin", snippet: "travel-mode.txt", source: from("SafeTrack Watch", `${WATCH_CODE}/services/location/TravelMode.kt`, "services/location/TravelMode.kt") },
+      },
+      {
+        name: "C#",
+        projects: ["safetrack"],
+        usedFor: "The SafeTrack service that builds PDF and Excel reports.",
+        file: { name: "csharp.cs", language: "csharp", snippet: "secure-equals.txt", source: from("SafeTrack", "report-service/Program.cs") },
+      },
+      {
+        name: "C++",
+        level: 3,
+        projects: ["restocksense"],
+        usedFor: "Firmware for an ESP32 board that reads a scale and stays online.",
+        file: { name: "firmware.cpp", language: "cpp", snippet: "load-cell.txt", source: from("RestockSense", "firmware/restocksense_hx711/restocksense_hx711.ino", "firmware/restocksense_hx711.ino") },
+      },
+      { name: "C", level: 3, file: { name: "c.c", language: "c" } },
+      { name: "PHP", level: 3, file: { name: "php.php", language: "php" } },
+      { name: "SQL", projects: ["safetrack"], usedFor: "Tables, access rules and queries for SafeTrack." },
+      {
+        name: "PL/pgSQL",
+        projects: ["safetrack"],
+        usedFor: "Checks inside the database, such as whether a child has left a safe zone.",
+        file: { name: "safe-zones.sql", language: "sql", snippet: "safe-zones.txt", source: from("SafeTrack", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql", "supabase/migrations") },
+      },
+    ],
+  },
+
+  /* ----------------------------------------------------------------- frontend */
   {
     category: "Frontend",
-    group: "Languages",
+    group: "Markup and styling",
     items: [
       {
         name: "HTML",
@@ -46,20 +103,6 @@ const shelves: Shelf[] = [
         projects: ["restocksense"],
         usedFor: "Layout, color and motion, such as the soap that moves inside each RestockSense dispenser.",
         file: { name: "css.css", language: "css", snippet: "dispenser-wave.txt", source: from("RestockSense", "web/styles.css") },
-      },
-      {
-        name: "JavaScript",
-        level: 4,
-        projects: ["restocksense"],
-        usedFor: "Small tools and dashboards that do not need a framework.",
-        file: { name: "javascript.js", language: "js", snippet: "roll-number.txt", source: from("RestockSense", "web/app.js") },
-      },
-      {
-        name: "TypeScript",
-        level: 4,
-        projects: ["safetrack", "nuu"],
-        usedFor: "Every app I start, so a wrong shape fails in the editor and not in front of a user.",
-        file: { name: "typescript.ts", language: "ts", snippet: "describe-event.txt", source: from("SafeTrack", "hooks/useGuardianSosRealtime.ts") },
       },
     ],
   },
@@ -130,22 +173,9 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* ----------------------------------------------------- mobile and watch */
+  /* ------------------------------------------------------ mobile and wearable */
   {
-    category: "Mobile and watch",
-    group: "Languages",
-    items: [
-      {
-        name: "Kotlin",
-        projects: ["safetrack-watch"],
-        usedFor: "The watch half of SafeTrack: live location, the SOS button and work that carries on in the background.",
-        file: { name: "kotlin.kt", language: "kotlin", snippet: "travel-mode.txt", source: from("SafeTrack Watch", `${WATCH_CODE}/services/location/TravelMode.kt`, "services/location/TravelMode.kt") },
-      },
-      { name: "XML", projects: ["safetrack-watch"], usedFor: "Permissions and resources for the watch app." },
-    ],
-  },
-  {
-    category: "Mobile and watch",
+    category: "Mobile and wearable",
     group: "Phone app",
     items: [
       {
@@ -168,7 +198,7 @@ const shelves: Shelf[] = [
     ],
   },
   {
-    category: "Mobile and watch",
+    category: "Mobile and wearable",
     group: "Watch app",
     items: [
       { name: "Wear OS", projects: ["safetrack-watch"], usedFor: "The smartwatch a child wears in SafeTrack." },
@@ -179,6 +209,7 @@ const shelves: Shelf[] = [
         file: { name: "compose.kt", language: "kotlin", snippet: "sos-ring.txt", source: from("SafeTrack Watch", `${WATCH_CODE}/app/ui/dashboard/SosHoldButton.kt`, "app/ui/dashboard/SosHoldButton.kt") },
       },
       { name: "Material 3", projects: ["safetrack-watch"], usedFor: "Buttons, text and shapes on the watch." },
+      { name: "XML", projects: ["safetrack-watch"], usedFor: "Permissions and resources for the watch app." },
       { name: "WorkManager", projects: ["safetrack-watch"], usedFor: "Sends a saved SOS as soon as the watch is back online." },
       { name: "DataStore", projects: ["safetrack-watch"], usedFor: "Keeps the pairing and unsent updates on the watch." },
       { name: "Coroutines", projects: ["safetrack-watch"], usedFor: "Location, status updates and network calls running side by side." },
@@ -188,34 +219,13 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* -------------------------------------------------------------- backend */
+  /* ------------------------------------------------------------------ backend */
   {
     category: "Backend",
-    group: "Languages and runtimes",
+    group: "Runtimes and frameworks",
     items: [
-      {
-        name: "Python",
-        level: 3,
-        projects: ["safetrack", "nuu"],
-        usedFor: "The SafeTrack service that learns a child's routine, and the script that builds NÚU Cafe's hall in Blender.",
-        file: { name: "python.py", language: "python", snippet: "distance.txt", source: from("SafeTrack", "ai-service/features/feature_engineering.py", "feature_engineering.py") },
-      },
-      {
-        name: "C#",
-        projects: ["safetrack"],
-        usedFor: "The SafeTrack service that builds PDF and Excel reports.",
-        file: { name: "csharp.cs", language: "csharp", snippet: "secure-equals.txt", source: from("SafeTrack", "report-service/Program.cs") },
-      },
-      { name: "Deno", projects: ["safetrack"], usedFor: "Runs SafeTrack's server functions, written in TypeScript." },
       { name: "Node.js", projects: ["restocksense"], usedFor: "Runs the RestockSense server, a team project in JavaScript." },
-      { name: "PHP", level: 3, file: { name: "php.php", language: "php" } },
-      { name: "Java", level: 3, file: { name: "java.java", language: "java" } },
-    ],
-  },
-  {
-    category: "Backend",
-    group: "Frameworks",
-    items: [
+      { name: "Deno", projects: ["safetrack"], usedFor: "Runs SafeTrack's server functions, written in TypeScript." },
       {
         name: "FastAPI",
         projects: ["safetrack"],
@@ -224,13 +234,13 @@ const shelves: Shelf[] = [
       },
       { name: "Uvicorn", projects: ["safetrack"], usedFor: "The server that runs the FastAPI app." },
       { name: "ASP.NET Core", projects: ["safetrack"], usedFor: "The web API around SafeTrack's report service, on .NET 10." },
+      { name: "Laravel", level: 3, file: { name: "laravel.php", language: "php" } },
       {
         name: "Supabase Edge Functions",
         projects: ["safetrack", "safetrack-watch"],
         usedFor: "SOS re-alerts, safety scans and watch pairing.",
         file: { name: "edge-function.ts", language: "ts", snippet: "sos-realert.txt", source: from("SafeTrack", "supabase/functions/sos-realert/index.ts") },
       },
-      { name: "Laravel", level: 3, file: { name: "laravel.php", language: "php" } },
       { name: "Next.js API routes", usedFor: "The chat, GitHub and weather data on this site." },
     ],
   },
@@ -246,22 +256,9 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* ------------------------------------------------------------- database */
+  /* ---------------------------------------------------------------- databases */
   {
-    category: "Database",
-    group: "Languages",
-    items: [
-      { name: "SQL", projects: ["safetrack"], usedFor: "Tables, access rules and queries for SafeTrack." },
-      {
-        name: "PL/pgSQL",
-        projects: ["safetrack"],
-        usedFor: "Checks inside the database, such as whether a child has left a safe zone.",
-        file: { name: "safe-zones.sql", language: "sql", snippet: "safe-zones.txt", source: from("SafeTrack", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql", "supabase/migrations") },
-      },
-    ],
-  },
-  {
-    category: "Database",
+    category: "Databases",
     group: "Databases",
     items: [
       { name: "PostgreSQL", projects: ["safetrack"], usedFor: "Where SafeTrack keeps families, locations and alerts." },
@@ -271,7 +268,7 @@ const shelves: Shelf[] = [
     ],
   },
   {
-    category: "Database",
+    category: "Databases",
     group: "Supabase features",
     items: [
       { name: "Supabase Auth", projects: ["safetrack"], usedFor: "Sign-in for SafeTrack." },
@@ -293,19 +290,18 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* ------------------------------------------------------------------- AI */
+  /* ----------------------------------------------------------------------- AI */
   {
     category: "AI and machine learning",
     group: "Generative AI",
     items: [
-      { name: "Claude", usedFor: "Thinking through a problem, and a second look at code and writing.", everyday: true },
-      { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
-      { name: "OpenAI", usedFor: "ChatGPT, for questions and ideas while I work." },
       {
         name: "Gemini API",
         usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
         file: { name: "gemini.ts", language: "ts", snippet: "assistant-rules.txt", source: from("This site", "lib/assistant/prompt.ts") },
       },
+      { name: "OpenAI", usedFor: "ChatGPT, for questions and ideas while I work." },
+      { name: "Claude", usedFor: "Thinking through a problem, and a second look at code and writing.", everyday: true },
       { name: "MCP", usedFor: "Model Context Protocol. Connects Claude to Figma and Vercel, so designs and releases can be worked on from the editor." },
       { name: "Prompt engineering", usedFor: "The rules that keep the assistant in Messages on the facts, and private details out of it." },
     ],
@@ -339,31 +335,16 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* ------------------------------------------------------------- hardware */
+  /* --------------------------------------------------------- IoT and hardware */
   {
-    category: "Hardware",
-    group: "Languages",
-    items: [
-      {
-        name: "C++",
-        level: 3,
-        projects: ["restocksense"],
-        usedFor: "Firmware for an ESP32 board that reads a scale and stays online.",
-        file: { name: "firmware.cpp", language: "cpp", snippet: "load-cell.txt", source: from("RestockSense", "firmware/restocksense_hx711/restocksense_hx711.ino", "firmware/restocksense_hx711.ino") },
-      },
-      { name: "C", level: 3, file: { name: "c.c", language: "c" } },
-    ],
-  },
-  {
-    category: "Hardware",
-    group: "Parts",
+    category: "IoT and hardware",
     items: [
       { name: "ESP32", projects: ["restocksense"], usedFor: "The Wi-Fi board inside each RestockSense dispenser." },
       { name: "HX711 load cell", projects: ["restocksense"], usedFor: "Weighs the soap, so the dashboard knows how much is left." },
     ],
   },
 
-  /* ------------------------------------------------------- maps and APIs */
+  /* ------------------------------------------------------------ maps and APIs */
   {
     category: "Maps and APIs",
     group: "Maps",
@@ -396,9 +377,9 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* -------------------------------------------------------------- hosting */
+  /* -------------------------------------------------------------------- cloud */
   {
-    category: "Hosting and deployment",
+    category: "Cloud and deployment",
     items: [
       { name: "Vercel", projects: ["safetrack", "nuu"], usedFor: "Hosts this site, NÚU Cafe and SafeTrack's web version." },
       { name: "Render", projects: ["safetrack", "restocksense"], usedFor: "Hosts RestockSense and SafeTrack's AI service." },
@@ -408,16 +389,16 @@ const shelves: Shelf[] = [
         usedFor: "Packs the AI service so it runs the same on any computer.",
         file: { name: "Dockerfile", language: "docker", snippet: "ai-service-image.txt", source: from("SafeTrack", "ai-service/Dockerfile") },
       },
-      { name: "Expo EAS Build", projects: ["safetrack"], usedFor: "Builds the SafeTrack app in the cloud." },
       {
         name: "GitHub Actions",
         usedFor: "Redraws the activity card on my GitHub profile every hour.",
         file: { name: "github-actions.yml", language: "yaml", snippet: "profile-workflow.txt", source: from("GitHub profile", ".github/workflows/profile.yml") },
       },
+      { name: "Expo EAS Build", projects: ["safetrack"], usedFor: "Builds the SafeTrack app in the cloud." },
     ],
   },
 
-  /* -------------------------------------------------------------- testing */
+  /* ------------------------------------------------------------------ testing */
   {
     category: "Testing",
     items: [
@@ -435,27 +416,25 @@ const shelves: Shelf[] = [
         file: { name: "test_pytest.py", language: "python", snippet: "service-key-tests.txt", source: from("SafeTrack", "ai-service/tests/test_score.py") },
       },
       {
-        name: "Deno test",
-        projects: ["safetrack"],
-        usedFor: "Checks SafeTrack's server functions.",
-        file: { name: "deno_test.ts", language: "ts", snippet: "realert-tests.txt", source: from("SafeTrack", "supabase/functions/sos-realert/realert_test.ts") },
-      },
-      {
         name: "JUnit",
         projects: ["safetrack-watch"],
         usedFor: "Checks the watch app's rules, such as telling walking from running.",
         file: { name: "junit.kt", language: "kotlin", snippet: "travel-mode-tests.txt", source: from("SafeTrack Watch", "app/src/test/java/com/safetrack/watch/SafeTrackLogicTest.kt", "SafeTrackLogicTest.kt") },
       },
-      { name: "ESLint", usedFor: "Catches mistakes before the code runs." },
+      {
+        name: "Deno test",
+        projects: ["safetrack"],
+        usedFor: "Checks SafeTrack's server functions.",
+        file: { name: "deno_test.ts", language: "ts", snippet: "realert-tests.txt", source: from("SafeTrack", "supabase/functions/sos-realert/realert_test.ts") },
+      },
     ],
   },
 
-  /* ------------------------------------------------------ developer tools */
+  /* ---------------------------------------------------------- developer tools */
   {
     category: "Developer tools",
     group: "Everyday",
     items: [
-      { name: "VS Code", usedFor: "Where the code gets written.", everyday: true },
       {
         name: "Git",
         projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"],
@@ -464,7 +443,10 @@ const shelves: Shelf[] = [
         everyday: true,
       },
       { name: "GitHub", projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"], usedFor: "Sharing code and working with teammates.", everyday: true },
+      { name: "VS Code", usedFor: "Where the code gets written.", everyday: true },
+      { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
       { name: "npm", projects: ["safetrack", "nuu", "restocksense"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
+      { name: "ESLint", usedFor: "Catches mistakes before the code runs." },
       { name: "XAMPP", usedFor: "A local server for PHP and MySQL.", everyday: true },
     ],
   },
@@ -487,17 +469,19 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* ----------------------------------------------------- design and video */
+  /* ------------------------------------------------------------ design and 3D */
   {
-    category: "Design",
+    category: "Design and 3D",
     items: [
       { name: "Figma", usedFor: "Screens and prototypes.", everyday: true },
-      { name: "Canva", usedFor: "Quick layouts.", everyday: true },
       { name: "Photoshop", usedFor: "Image editing.", everyday: true },
       { name: "Lightroom", usedFor: "Photo color.", everyday: true },
+      { name: "Canva", usedFor: "Quick layouts.", everyday: true },
       { name: "Blender", projects: ["nuu"], usedFor: "The bamboo hall you walk through on the NÚU Cafe website. Still learning more of it." },
     ],
   },
+
+  /* -------------------------------------------------------- video and filming */
   {
     category: "Video and filming",
     group: "Software",
@@ -527,7 +511,7 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* ------------------------------------------------------------- learning */
+  /* ----------------------------------------------------------------- learning */
   {
     category: "Learning now",
     items: [

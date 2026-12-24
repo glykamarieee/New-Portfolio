@@ -107,7 +107,7 @@ function Dispenser() {
   );
 }
 
-/* ------------------------------------------------- frontend/javascript.js */
+/* ------------------------------------------------- languages/javascript.js */
 
 /** Every value on the way, as the dashboard would show them. */
 function rollTo(from: number, goal: number) {
@@ -259,7 +259,7 @@ function HoldRing() {
 
 const Watch = () => <div className="w-[262px] phone:w-[210px]"><WatchFrame strap={0.34}><WatchApp /></WatchFrame></div>;
 
-/* ------------------------------------------------------- backend/python.py */
+/* ------------------------------------------------------- languages/python.py */
 
 const { latitude, longitude } = site.profile;
 const RAD = Math.PI / 180;
@@ -339,7 +339,7 @@ function Globe() {
   );
 }
 
-/* --------------------------------------------------------- mobile/kotlin.kt */
+/* --------------------------------------------------------- languages/kotlin.kt */
 
 const MODES = { STILL: "Standing still", WALKING: "Walking", RUNNING: "Running", VEHICLE: "In a vehicle" };
 /** The function in the file, line by line. */
@@ -607,15 +607,15 @@ function Forest() {
 
 const views: Record<string, () => ReactNode> = {
   "frontend/css.css": Dispenser,
-  "frontend/javascript.js": Rolling,
+  "languages/javascript.js": Rolling,
   "frontend/gsap.ts": Magnet,
-  "mobile/kotlin.kt": Moving,
+  "languages/kotlin.kt": Moving,
   "mobile/react-native.tsx": HoldRing,
   "mobile/compose.kt": Watch,
-  "backend/python.py": Globe,
-  "database/safe-zones.sql": () => <div className="w-full max-w-[470px]"><SafeZoneFigure /></div>,
+  "languages/python.py": Globe,
+  "languages/safe-zones.sql": () => <div className="w-full max-w-[470px]"><SafeZoneFigure /></div>,
   "ai/isolation-forest.py": Forest,
-  "hardware/firmware.cpp": () => <div className="w-full max-w-[470px]"><ScaleTrace /></div>,
+  "languages/firmware.cpp": () => <div className="w-full max-w-[470px]"><ScaleTrace /></div>,
 };
 
 /** The figures were made for the project pages, so they get the colors those pages have. */

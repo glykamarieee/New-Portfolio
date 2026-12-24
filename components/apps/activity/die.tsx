@@ -30,7 +30,7 @@ const initials = (name: string) => {
 
 /** Room for the name of a block, above its cells. */
 const LABEL = 15;
-const SHORT: Partial<Record<SkillCategory, string>> = { "AI and machine learning": "AI", "Hosting and deployment": "Hosting", "Developer tools": "Tools", "Video and filming": "Video", "Learning now": "Learning" };
+const SHORT: Partial<Record<SkillCategory, string>> = { "AI and machine learning": "AI", "Cloud and deployment": "Cloud", "Mobile and wearable": "Mobile", "IoT and hardware": "IoT", "Design and 3D": "Design", "Developer tools": "Tools", "Video and filming": "Video", "Learning now": "Learning" };
 /** A skill used in more projects gets more of the chip. */
 const weigh = (s: Skill) => 1 + Math.max(0, projectsUsing(s.projects).length - 1) * 0.65;
 

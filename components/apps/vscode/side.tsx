@@ -35,7 +35,7 @@ const walk = (e: React.KeyboardEvent<HTMLElement>) => {
 
 export function Explorer({ paths, current, onOpen }: { paths: string[]; current: string; onOpen: (path: string, keep: boolean) => void }) {
   const home = current.includes("/") ? current.split("/")[0] : "";
-  const [opened, setOpened] = useState([home || "frontend"]);
+  const [opened, setOpened] = useState([home || "languages"]);
   const [last, setLast] = useState(current);
   // A file opened from somewhere else shows up in the list too.
   if (current !== last) {

@@ -359,7 +359,7 @@ function Project({ current, onOpen }: { current: VideoEdit; onOpen: (id: string)
   );
 }
 
-const video = site.skills.filter((s) => s.category === "Video and filming" || s.category === "Design");
+const video = site.skills.filter((s) => s.category === "Video and filming" || s.category === "Design and 3D");
 const bins = [
   { name: "Skills", list: video.filter((s) => !s.everyday) },
   { name: "Software", list: video.filter((s) => s.everyday) },

@@ -59,17 +59,18 @@ export const projectsUsing = (slugs: string[]) => site.projects.filter((p) => sl
 
 /** The folder each type has in VS Code. */
 export const FOLDERS: Record<SkillCategory, string> = {
+  Languages: "languages",
   Frontend: "frontend",
-  "Mobile and watch": "mobile",
+  "Mobile and wearable": "mobile",
   Backend: "backend",
-  Database: "database",
+  Databases: "databases",
   "AI and machine learning": "ai",
-  Hardware: "hardware",
+  "IoT and hardware": "hardware",
   "Maps and APIs": "apis",
-  "Hosting and deployment": "hosting",
+  "Cloud and deployment": "cloud",
   Testing: "testing",
   "Developer tools": "tools",
-  Design: "design",
+  "Design and 3D": "design",
   "Video and filming": "video",
   "Learning now": "learning",
 };

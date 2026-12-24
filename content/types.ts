@@ -152,17 +152,18 @@ export interface Education extends TimelineEntry {
 }
 
 export type SkillCategory =
+  | "Languages"
   | "Frontend"
-  | "Mobile and watch"
+  | "Mobile and wearable"
   | "Backend"
-  | "Database"
+  | "Databases"
   | "AI and machine learning"
-  | "Hardware"
+  | "IoT and hardware"
   | "Maps and APIs"
-  | "Hosting and deployment"
+  | "Cloud and deployment"
   | "Testing"
   | "Developer tools"
-  | "Design"
+  | "Design and 3D"
   | "Video and filming"
   | "Learning now";
 

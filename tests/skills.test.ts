@@ -44,8 +44,8 @@ test("the short stack on a project is part of its full stack", () => {
 
 test("the printed stack fits its width, wide or narrow", () => {
   for (const width of [34, 48, 60, 84, 110]) for (const line of stackText(skills, width).split("\n")) assert.ok(line.length <= width, `${width}: ${line}`);
-  assert.match(stackText(skills, 34), /^Frontend\n {2}HTML/);
-  assert.match(stackText(skills, 84), /^Frontend {3,}HTML/);
+  assert.match(stackText(skills, 34), /^Languages\n {2}TypeScript/);
+  assert.match(stackText(skills, 84), /^Languages {3,}TypeScript/);
 });
 
 test("a link can name any skill", () => {

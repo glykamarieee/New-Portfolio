@@ -137,13 +137,13 @@ const ELSE = /\b(?:does|do|can|has|is) (?:glyka|they|she|he|you) (?:know|use|use
 const TYPES: [RegExp, string[]][] = [
   [/\b(front[ -]?end|user interface|ui code|css|animation)\b/, ["Frontend"]],
   [/\b(back[ -]?end|servers?|apis?)\b/, ["Backend", "Maps and APIs"]],
-  [/\b(databases?|sql|data)\b/, ["Database"]],
+  [/\b(databases?|sql|data)\b/, ["Databases"]],
   [/\b(ai|machine learning|ml|artificial intelligence|models?)\b/, ["AI and machine learning"]],
-  [/\b(mobile|phone|android|ios|watch)\b/, ["Mobile and watch"]],
-  [/\b(hardware|arduino|esp32|iot|sensors?|electronics)\b/, ["Hardware"]],
+  [/\b(mobile|phone|android|ios|watch)\b/, ["Mobile and wearable"]],
+  [/\b(hardware|arduino|esp32|iot|sensors?|electronics)\b/, ["IoT and hardware"]],
   [/\b(test\w*|qa|quality)\b/, ["Testing"]],
-  [/\b(deploy\w*|hosting|devops|cloud)\b/, ["Hosting and deployment"]],
-  [/\b(design\w*|figma|ui|ux|photoshop|graphics?)\b/, ["Design"]],
+  [/\b(deploy\w*|hosting|devops|cloud)\b/, ["Cloud and deployment"]],
+  [/\b(design\w*|figma|ui|ux|photoshop|graphics?)\b/, ["Design and 3D"]],
   [/\b(video\w*|edit\w*|film\w*|footage|camera|shoot\w*|cinema\w*|color|reels?)\b/, ["Video and filming"]],
   [/\b(developer tools|dev tools|everyday tools)\b/, ["Developer tools"]],
 ];
@@ -297,8 +297,8 @@ const answers: Answer[] = [
   },
   (q) => {
     if (!/\blanguages?\b/.test(q)) return undefined;
-    const types = byType(site.skills.filter((s) => s.group?.startsWith("Languages")));
-    return say([`${me} writes code in these:`, types.map((t) => `- **${t.category}**: ${join(t.skills.map((s) => s.name))}`).join("\n"), "Name one and I'll tell you what it was used for."], ["skills", "code"], [`Does ${me} know Python?`, `What has ${me} built?`]);
+    const languages = site.skills.filter((s) => s.category === "Languages");
+    return say([`${me} writes code in these:`, languages.map((s) => `- **${s.name}**${s.usedFor ? `: ${small(s.usedFor)}` : ""}`).join("\n"), "Name one and I'll tell you more."], ["skills", "code"], [`Does ${me} know Python?`, `What has ${me} built?`]);
   },
   (q) => {
     if (!/\b(skills?|stack|tools?|technolog\w*|languages?|frameworks?|good at|best at|speciali[sz]\w*|strengths?|knows?|else does)\b/.test(q)) return undefined;
