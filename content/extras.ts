@@ -7,7 +7,7 @@ export const todos: StickyItem[] = [
   { text: "Place in a Figma competition", done: true },
   { text: "Finish my capstone", done: true },
   { text: "Get good at After Effects", done: false },
-  { text: "Learn Blender", done: false },
+  { text: "Get better at Blender", done: false },
   { text: "Meet my first client", done: false },
 ];
 
