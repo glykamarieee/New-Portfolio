@@ -1,1 +1,153 @@
+<div align="center">
 
+# Glyka Marie Amahan
+
+**Software developer and video editor**
+
+A portfolio that works like a desktop. Open the windows, drag them around, ask the assistant a question.
+
+### [Open the portfolio](https://gma-portfolio.vercel.app)
+
+[Everything on one plain page](https://gma-portfolio.vercel.app/simple)
+
+<a href="https://gma-portfolio.vercel.app"><img src="public/media/projects/desktop-light.webp" alt="The desktop as it opens: folders for each project, a to-do note, the Dock, and the word portfolio drawn with a lens, a film reel and a porthole" width="900"></a>
+
+</div>
+
+## Projects
+
+### SafeTrack
+
+Child-safety tracking for families: live location, safe zones, SOS alerts, and a notice when something looks unusual. Capstone project, built in a team.
+
+<p>
+  <img src="public/media/projects/safetrack-home.webp" alt="SafeTrack home screen showing that a child is safe at school" width="190">
+  <img src="public/media/projects/safetrack-location.webp" alt="SafeTrack satellite map with three safe zones" width="190">
+  <img src="public/media/projects/safetrack-sos.webp" alt="SafeTrack home screen with a red banner asking for help" width="190">
+  <img src="public/media/projects/safetrack-child.webp" alt="The child's side of SafeTrack with one large SOS button" width="190">
+</p>
+
+React Native, Expo, TypeScript, Supabase, PostgreSQL, Python, FastAPI, scikit-learn, C#, Mapbox
+
+[Case study](https://gma-portfolio.vercel.app/?app=safari&project=safetrack) | [Code](https://github.com/glykamarieee/SafeTrack)
+
+### SafeTrack Watch
+
+A smartwatch app that lets a child call for help. Hold a button or shake the wrist, and the guardian gets an SOS with a location. With no signal, the watch keeps trying until the alert goes through.
+
+<img src="public/media/projects/safetrack-watch-face.webp" alt="The watch face with one large red SOS button" width="190">
+
+Kotlin, Jetpack Compose, Wear OS, Material 3, WorkManager, OkHttp, Supabase
+
+[Case study](https://gma-portfolio.vercel.app/?app=safari&project=safetrack-watch) | [Code](https://github.com/glykamarieee/SafeTrack-Wear-Os)
+
+### RestockSense
+
+Soap dispensers that say when they need a refill. A scale under each bottle reports its weight, and a live dashboard puts the empty ones first. Built in a team of two.
+
+<img src="public/media/projects/restocksense-fleet.webp" alt="RestockSense dashboard listing every dispenser, with the ones that need a refill first" width="600">
+
+HTML, CSS, JavaScript, Node.js, C++, ESP32, Supabase, Render
+
+[Case study](https://gma-portfolio.vercel.app/?app=safari&project=restocksense) | [Live site](https://restocksense.onrender.com) | [Code](https://github.com/glykamarieee/RestockSense)
+
+## What to try
+
+| Open | To |
+| --- | --- |
+| [Messages](https://gma-portfolio.vercel.app/?app=messages) | Ask the AI assistant about my work, or anything else |
+| [Blueprint](https://gma-portfolio.vercel.app/?app=blueprint) | Plan a project, see it drawn, and send it to me |
+| [Contacts](https://gma-portfolio.vercel.app/?app=contacts) | Slide between the developer and the video editor, and flip through the cards |
+| [VS Code](https://gma-portfolio.vercel.app/?app=vscode) | Read real code from my projects |
+| [GitHub](https://gma-portfolio.vercel.app/?app=github) | See a year of contributions as a city |
+| [Wallet](https://gma-portfolio.vercel.app/?app=wallet) | Look through my certificates |
+| [Terminal](https://gma-portfolio.vercel.app/?app=terminal) | Get around by typing. Start with `help` |
+
+It works on phones too, where the desktop becomes a home screen. It has light and dark modes, and respects the reduced motion setting.
+
+## Built with
+
+Next.js, React, TypeScript, Tailwind CSS, Motion, Zustand and the Gemini API. Hosted on Vercel, designed in Figma.
+
+## Run it
+
+You need Node.js 24 or newer.
+
+```bash
+git clone https://github.com/glykamarieee/New-Portfolio.git
+cd New-Portfolio
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+The assistant works without a key by answering from the facts in `content/`. To switch the AI on, copy `.env.example` to `.env.local` and add a [Gemini key](https://aistudio.google.com/apikey). The key is only read on the server. Never commit `.env.local`.
+
+<details>
+<summary><b>Settings</b></summary>
+
+| Variable | What it does |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | The public address, used in link previews and the sitemap |
+| `GEMINI_API_KEY` | Switches the AI assistant on |
+| `GEMINI_MODEL` | Optional. A Gemini model to try first |
+| `GITHUB_TOKEN` | Optional. Raises GitHub's hourly limit for the GitHub app |
+| `NEXT_PUBLIC_SHOW_TODO` | Optional. `1` shows unfinished parts on a deployed site |
+
+</details>
+
+<details>
+<summary><b>Change the content</b></summary>
+
+All the words live in `content/`, so the components can stay as they are.
+
+| To change | Edit |
+| --- | --- |
+| Name, role, city, email, links | `content/profile.ts` |
+| Bio and values | `content/about.ts` |
+| Projects and case studies | `content/projects.ts` |
+| Jobs and schools | `content/experience.ts` |
+| Certificates | `content/certificates.ts` |
+| Skills, tools and code samples | `content/skills.ts`, `content/snippets/` |
+| Services | `content/services.ts` |
+| Photos and video edits | `content/media.ts` |
+| To-do note, learning, books, Trash | `content/extras.ts` |
+| Assistant greeting and questions | `content/assistant.ts` |
+| Resume | `public/resume.pdf` |
+
+</details>
+
+<details>
+<summary><b>Check a change</b></summary>
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+</details>
+
+<details>
+<summary><b>Where things are</b></summary>
+
+```
+app/                 pages, link previews and server routes
+content/             the words and facts
+components/system/   windows, Dock, menu bar, search, phone home screen
+components/apps/     the apps, each loaded when it is first opened
+components/icons/    app icons and tool logos
+components/figures/  working models in the case studies
+lib/                 window positions, links, search, the assistant
+tests/               tests for the logic
+```
+
+</details>
+
+## Credits
+
+Inter and Playfair Display are used under the SIL Open Font License. The logos in `public/brand` belong to their owners and only show which tools were used. The files come from [Simple Icons](https://simpleicons.org) and [SVG Logos](https://github.com/gilbarbara/logos) (CC0), and [Devicon](https://devicon.dev), [Skill Icons](https://github.com/tandpfun/skill-icons) and [VSCode Icons](https://github.com/vscode-icons/vscode-icons) (MIT).
+
+This is a personal project and is not affiliated with Apple.
