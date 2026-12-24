@@ -579,7 +579,7 @@ html[data-knock] .lock-go {
   mask: url("/wallpapers/doodles.svg") 0 0 / 400px auto;
 }
 .thread-fade {
-  mask-image: linear-gradient(#0000 52px, #000 102px, #000 calc(100% - 14px), #0000);
+  mask-image: linear-gradient(#0000 80px, #000 100px, #000 calc(100% - 14px), #0000);
 }
 .blink {
   transform-box: fill-box;

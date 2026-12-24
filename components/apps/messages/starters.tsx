@@ -5,40 +5,16 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { site } from "@/lib/content";
 import { useCalm } from "@/lib/hooks";
-import { LaptopFrame, PhoneFrame, WatchFrame } from "../../devices/frames";
+import { WatchFrame } from "../../devices/frames";
 import { WatchApp, type WatchHandle, type WatchView } from "../../devices/watch-app";
 import { Brand, hasBrand, isTile } from "../../icons/brand";
 import { Glyph } from "../../icons/glyphs";
 import { ProjectIcon } from "../../icons/project-icon";
+import { Reel } from "./reel";
 import { Rise } from "./rise";
 
 const { assistant, profile } = site;
 const move = "transition-transform duration-700 ease-out-soft";
-
-/* ------------------------------------------------------- what has been built */
-
-/** The real screens on a table by a window. */
-function Work() {
-  return (
-    <span className="absolute inset-0 block bg-[linear-gradient(#e3ebe2,#cfddd0_81%,#a9beaf_81%,#bccdbf)] dark:bg-[linear-gradient(#2b4235,#1f3328_81%,#15251c_81%,#1b2d23)]">
-      <span className="absolute -top-[30%] left-[4%] flex h-[150%] w-[58%] -skew-x-[24deg] gap-[7%] opacity-80 blur-[5px] [mask-image:linear-gradient(#000,transparent_62%)] dark:opacity-[.07]">
-        <i className="h-full w-[38%] bg-[#fbfaf0]" />
-        <i className="h-full w-[38%] bg-[#fbfaf0]" />
-      </span>
-      <span className="absolute bottom-0 right-[-1.5%] block h-full w-[66%]">
-        <span className={`absolute bottom-[8%] right-[9%] block w-[83%] ${move} group-hover:-translate-y-[2px]`}>
-          <LaptopFrame><Image src="/media/projects/restocksense-detail.webp" alt="" fill sizes="260px" className="object-cover" /></LaptopFrame>
-        </span>
-        <span className={`absolute bottom-[4.5%] left-0 block w-[20.5%] ${move} group-hover:-translate-x-[3px] group-hover:-translate-y-[7px]`}>
-          <PhoneFrame bar={false}><Image src="/media/projects/safetrack-home.webp" alt="" fill sizes="110px" className="object-cover" /></PhoneFrame>
-        </span>
-        <span className={`absolute bottom-[1%] right-[1%] block w-[23%] rotate-[7deg] ${move} group-hover:-translate-y-[9px] group-hover:rotate-[3deg]`}>
-          <WatchFrame strap={0.34}><WatchApp still="home" /></WatchFrame>
-        </span>
-      </span>
-    </span>
-  );
-}
 
 /* ------------------------------------------------------------- the SOS watch */
 
@@ -153,9 +129,11 @@ function Video() {
 
 function Person() {
   return (
-    <span className="@container/person absolute inset-0 block bg-[radial-gradient(90%_110%_at_76%_38%,#f3c552,#e3aa2c_70%)] dark:brightness-[.88]">
+    <span className="@container/person absolute inset-0 block bg-[#7d4a2a]">
+      <Image src="/wallpapers/bridge-day-small.webp" alt="" fill sizes="300px" className={`object-cover object-[30%_50%] ${move} group-hover:-translate-x-[6px] group-hover:scale-[1.08]`} />
+      <i className="absolute inset-0 bg-[linear-gradient(90deg,rgb(38_20_8/.72),rgb(38_20_8/.1)_70%),linear-gradient(transparent_40%,rgb(38_20_8/.6))]" />
       {profile.portrait && (
-        <Image src="/media/portraits/portrait-poster.webp" alt="" width={880} height={879} sizes="190px" className={`absolute -bottom-[7%] -right-[32%] h-[80%] w-auto max-w-none origin-bottom @min-[160px]/person:-right-[21%] @min-[160px]/person:h-[87%] @min-[190px]/person:-right-[15%] @min-[190px]/person:h-[99%] drop-shadow-[0_0_14px_rgb(90_55_0/.35)] ${move} group-hover:scale-[1.05]`} />
+        <Image src="/media/portraits/portrait-poster.webp" alt="" width={880} height={879} sizes="190px" className={`absolute -bottom-[7%] -right-[32%] h-[80%] w-auto max-w-none origin-bottom @min-[160px]/person:-right-[21%] @min-[160px]/person:h-[87%] @min-[190px]/person:-right-[15%] @min-[190px]/person:h-[99%] drop-shadow-[0_0_14px_rgb(40_20_0/.45)] ${move} group-hover:scale-[1.05]`} />
       )}
       <span className="absolute left-3 top-3 flex h-[24px] items-center gap-1.5 rounded-full bg-white pl-2 pr-2.5 text-[11px] font-semibold text-[#1d1d1f] shadow-[0_1px_3px_rgb(60_35_0/.3)]">
         {profile.availability && <i className="live-dot size-[7px] flex-none rounded-full bg-[#1fa53f]" />}
@@ -168,22 +146,22 @@ function Person() {
 /* ----------------------------------------------------------------- the cards */
 
 const scenes: Record<string, { art: () => ReactNode; place: string; text: string }> = {
-  work: { art: Work, place: "col-span-2", text: "max-w-[37%] text-[17px] leading-[21px] tracking-[-0.015em] text-[#12291c] @max-[330px]:text-[15px] @min-[560px]:text-[19px] @min-[560px]:leading-[23px] dark:text-white" },
+  work: { art: Reel, place: "col-span-2", text: "max-w-[40%] text-[19px] leading-[22px] tracking-[-0.02em] text-white @max-[330px]:text-[16px] @min-[560px]:text-[23px] @min-[560px]:leading-[25px]" },
   watch: { art: Sos, place: "row-span-2", text: "text-white" },
   video: { art: Video, place: "", text: "text-white" },
-  person: { art: Person, place: "", text: "mb-[22px] max-w-[52%] text-[#2b1d05]" },
+  person: { art: Person, place: "", text: "max-w-[52%] text-white text-shadow-sm" },
 };
 
 /** The first questions. Each one is a small scene from the work it asks about. */
 export function Starters({ onAsk }: { onAsk: (text: string) => void }) {
   return (
-    <div className="@container mt-4 max-w-[680px]">
+    <div className="@container mt-4 max-w-[760px]">
       <ul aria-label="Questions to start with" className="grid grid-flow-row-dense auto-rows-[154px] grid-cols-2 gap-2.5 @min-[470px]:auto-rows-[162px] @min-[470px]:grid-cols-3">
         {assistant.starters.map(({ ask, picture }, i) => {
           const { art: Art, place, text } = scenes[picture] ?? scenes.work;
           return (
             <Rise as="li" key={ask} order={i} className={place}>
-              <div className="group relative isolate size-full overflow-hidden rounded-[22px] shadow-[0_0_0_.5px_rgb(0_0_0/.2),0_1px_2px_rgb(0_0_0/.08)] transition-[translate,scale,box-shadow] duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-[0_0_0_.5px_rgb(0_0_0/.22),0_16px_28px_-12px_rgb(0_0_0/.45)] active:translate-y-0 active:scale-[.985]">
+              <div data-card className="group relative isolate size-full overflow-hidden rounded-[22px] shadow-[0_0_0_.5px_rgb(0_0_0/.2),0_1px_2px_rgb(0_0_0/.08)] transition-[translate,scale,box-shadow] duration-300 ease-out-soft hover:-translate-y-0.5 hover:shadow-[0_0_0_.5px_rgb(0_0_0/.22),0_16px_28px_-12px_rgb(0_0_0/.45)] active:translate-y-0 active:scale-[.985]">
                 <div aria-hidden="true" inert><Art /></div>
                 <button type="button" onClick={() => onAsk(ask)} className="absolute inset-0 flex items-end rounded-[inherit] p-3.5 text-left outline-offset-[-4px]">
                   <span className={`block text-balance text-[15px] font-semibold leading-[19px] ${text}`}>{ask}</span>

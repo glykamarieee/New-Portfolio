@@ -70,9 +70,9 @@ export function Thread() {
       tabIndex={0}
       role="region"
       aria-label="Conversation"
-      className="scroll thread-fade selectable relative min-h-0 flex-1 overflow-x-hidden px-4 pb-4 pt-[104px] outline-offset-[-3px]"
+      className="scroll thread-fade selectable relative min-h-0 flex-1 overflow-x-hidden px-4 pb-4 pt-[98px] outline-offset-[-3px]"
     >
-      <p className="mx-auto mb-3 max-w-[48ch] text-center text-xs text-label-2">
+      <p className="mx-auto mb-3 max-w-[92ch] text-balance text-center text-xs text-label-2">
         <span className="mb-0.5 block font-medium">
           {day(opened)} <span className="tnum">{clock(opened)}</span>
         </span>

@@ -106,28 +106,30 @@ function Sidebar({ mood, at, busy, onAsk }: { mood: Mood; at: number; busy: bool
           <Glyph name="down" size={12} className={`mr-0.5 flex-none transition-[rotate] duration-300 ${open ? "rotate-180" : ""}`} />
         </button>
       </h3>
-      <div className="scroll min-h-0 flex-1 overscroll-contain px-2.5 pb-1 pt-0.5 [mask-image:linear-gradient(#000_calc(100%-14px),transparent)]">
+      <div className={`scroll min-h-0 overscroll-contain px-2.5 pb-1 pt-0.5 [mask-image:linear-gradient(#000_calc(100%-14px),transparent)] ${open ? "flex-1" : "flex-none"}`}>
         <Fold open={open} id={list}>
           <div className="p-px"><Topics busy={busy} onAsk={onAsk} /></div>
         </Fold>
       </div>
-      <Here />
+      <Here big={!open} />
     </div>
   );
 }
 
 /** What time it is for the person behind the site, and the way to reach them. */
-function Here() {
+function Here({ big }: { big: boolean }) {
   const now = useNow(30_000);
   const at = { timeZone: profile.timeZone, hour: "numeric", minute: "2-digit" } as const;
   const hour = Number(new Date(now).toLocaleString("en-US", { timeZone: profile.timeZone, hour: "numeric", hourCycle: "h23" }));
   const day = hour >= 6 && hour < 18;
+  const time = new Date(now).toLocaleTimeString("en-US", at);
   return (
-    <button type="button" onClick={(e) => openApp("mail", undefined, e.currentTarget)} className="group relative m-2.5 mt-0 block flex-none overflow-hidden rounded-[14px] p-3 text-left text-white shadow-[inset_0_0_0_.5px_rgb(0_0_0/.2)]">
-      <Image src={`/wallpapers/bridge-${day ? "day" : "night"}-small.webp`} alt="" fill sizes="240px" className="object-cover object-[50%_60%] transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
+    <button type="button" onClick={(e) => openApp("mail", undefined, e.currentTarget)} className={`group relative m-2.5 flex min-h-[60px] flex-col justify-end overflow-hidden rounded-[14px] p-3 text-left ${big ? "mt-1.5 flex-1" : "mt-0 flex-none"} text-white shadow-[inset_0_0_0_.5px_rgb(0_0_0/.2)]`}>
+      <Image src={`/wallpapers/bridge-${day ? "day" : "night"}.webp`} alt="" fill sizes={big ? "800px" : "260px"} className="object-cover object-[50%_60%] transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
       <span className="absolute inset-0 bg-[linear-gradient(rgb(0_0_0/.18),rgb(0_0_0/.62))]" />
       <span className="relative block text-shadow-sm">
-        <span className="tnum block font-semibold">{new Date(now).toLocaleTimeString("en-US", at)} in {profile.city}</span>
+        {big && <span className="tnum block text-[34px] font-semibold leading-[1.05] tracking-[-0.03em]">{time}</span>}
+        <span className="tnum block font-semibold">{big ? `${day ? "Daytime" : "Night"} in ${profile.city}` : `${time} in ${profile.city}`}</span>
         <span className="block text-xs">Write to {profile.firstName} directly</span>
       </span>
     </button>
