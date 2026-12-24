@@ -803,7 +803,7 @@ html[data-knock] .lock-go {
 /* A skyline in fog. The tiny copy shows while the real photo loads: it is all fog anyway.
    The sky is white and the water black, by day and by night, so the words on top are dark and those below are white. */
 [data-lock] {
-  --lock-image: image-set(url("/media/lock/fog-wide.avif") type("image/avif"), url("/media/lock/fog-wide.webp") type("image/webp"));
+  --lock-image: url("/media/lock/fog-wide.webp");
   --lock-small: url("data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQBACdASooABUAPslOnk2npCKiOqgA8BkJaQAAmkRjjmkY2cuTGLUvgozuyIMhgAD+9wFFXmyb5r+Wl3tDqj5sGdNC/1twpqFbMglAx/byFL2zlAXgrm9pv8lzXk03FxX0C7P7afIAREMNAAA=");
   /* Keeps the tall tower beside the photo in the middle, not behind it. */
   --lock-at: 62% 50%;
@@ -812,7 +812,7 @@ html[data-knock] .lock-go {
 }
 @media (max-aspect-ratio: 3/4) {
   [data-lock] {
-    --lock-image: image-set(url("/media/lock/fog-tall.avif") type("image/avif"), url("/media/lock/fog-tall.webp") type("image/webp"));
+    --lock-image: url("/media/lock/fog-tall.webp");
     --lock-small: url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQBACdASoeACgAPuVgqE2pJaQiMBqtUSAciWkAAKuEHao82Cq2C6nH86a78k+AAAD+8/a1pd7XqPyQzHvT2NfGfgAi4D83aiKiwUA7egFmRlZHBUr5SrGVCAkerOAAAAA=");
     --lock-at: 34% 50%;
   }
