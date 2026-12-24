@@ -6,5 +6,5 @@ export const resumeName = (name: string) => `${name.trim().replace(/\s+/g, "-")}
  * The code in the name is the start of the PDF's SHA-256, so a test fails when
  * the PDF changes and the pictures do not.
  */
-export const resumePages = [1, 2].map((n) => `/media/resume-35fd9e46-${n}.webp`);
+export const resumePages = [1, 2].map((n) => `/media/resume-734efa42-${n}.webp`);
 export const PAGE = { width: 1700, height: 2406 };
