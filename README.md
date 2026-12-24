@@ -6,11 +6,11 @@
 
 A portfolio that works like a desktop. Open the windows, drag them around, ask the assistant a question.
 
-### [Open the portfolio](https://gma-portfolio.vercel.app)
+### [Open the portfolio](https://glykamarie.com)
 
-[Everything on one plain page](https://gma-portfolio.vercel.app/simple)
+[Everything on one plain page](https://glykamarie.com/simple)
 
-<a href="https://gma-portfolio.vercel.app"><img src="public/media/projects/desktop-light.webp" alt="The desktop as it opens: folders for each project, a to-do note, the Dock, and the word portfolio drawn with a lens, a film reel and a porthole" width="900"></a>
+<a href="https://glykamarie.com"><img src="public/media/projects/desktop-light.webp" alt="The desktop as it opens: folders for each project, a to-do note, the Dock, and the word portfolio drawn with a lens, a film reel and a porthole" width="900"></a>
 
 </div>
 
@@ -29,7 +29,7 @@ Child-safety tracking for families: live location, safe zones, SOS alerts, and a
 
 React Native, Expo, TypeScript, Supabase, PostgreSQL, Python, FastAPI, scikit-learn, C#, Mapbox
 
-[Case study](https://gma-portfolio.vercel.app/?app=safari&project=safetrack) | [Code](https://github.com/glykamarieee/SafeTrack)
+[Case study](https://glykamarie.com/?app=safari&project=safetrack) | [Code](https://github.com/glykamarieee/SafeTrack)
 
 ### SafeTrack Watch
 
@@ -39,7 +39,7 @@ A smartwatch app that lets a child call for help. Hold a button or shake the wri
 
 Kotlin, Jetpack Compose, Wear OS, Material 3, WorkManager, OkHttp, Supabase
 
-[Case study](https://gma-portfolio.vercel.app/?app=safari&project=safetrack-watch) | [Code](https://github.com/glykamarieee/SafeTrack-Wear-Os)
+[Case study](https://glykamarie.com/?app=safari&project=safetrack-watch) | [Code](https://github.com/glykamarieee/SafeTrack-Wear-Os)
 
 ### NÚU Cafe
 
@@ -49,7 +49,7 @@ A cafe website you walk into: scroll from the door, past the bamboo columns, to 
 
 Next.js, React, TypeScript, Tailwind CSS, WebGL, Blender
 
-[Case study](https://gma-portfolio.vercel.app/?app=safari&project=nuu) | [Live site](https://nuu-cafe.vercel.app) | [Code](https://github.com/glykamarieee/nuu)
+[Case study](https://glykamarie.com/?app=safari&project=nuu) | [Live site](https://nuu-cafe.vercel.app) | [Code](https://github.com/glykamarieee/nuu)
 
 ### RestockSense
 
@@ -59,19 +59,19 @@ Soap dispensers that say when they need a refill. A scale under each bottle repo
 
 HTML, CSS, JavaScript, Node.js, C++, ESP32, Supabase, Render
 
-[Case study](https://gma-portfolio.vercel.app/?app=safari&project=restocksense) | [Live site](https://restocksense.onrender.com) | [Code](https://github.com/glykamarieee/RestockSense)
+[Case study](https://glykamarie.com/?app=safari&project=restocksense) | [Live site](https://restocksense.onrender.com) | [Code](https://github.com/glykamarieee/RestockSense)
 
 ## What to try
 
 | Open | To |
 | --- | --- |
-| [Messages](https://gma-portfolio.vercel.app/?app=messages) | Ask the AI assistant about my work, or anything else |
-| [Blueprint](https://gma-portfolio.vercel.app/?app=blueprint) | Plan a project, see it drawn, and send it to me |
-| [Contacts](https://gma-portfolio.vercel.app/?app=contacts) | Slide between the developer and the video editor, and flip through the cards |
-| [VS Code](https://gma-portfolio.vercel.app/?app=vscode) | Read real code from my projects |
-| [GitHub](https://gma-portfolio.vercel.app/?app=github) | See a year of contributions as a city |
-| [Wallet](https://gma-portfolio.vercel.app/?app=wallet) | Look through my certificates |
-| [Terminal](https://gma-portfolio.vercel.app/?app=terminal) | Get around by typing. Start with `help` |
+| [Messages](https://glykamarie.com/?app=messages) | Ask the AI assistant about my work, or anything else |
+| [Blueprint](https://glykamarie.com/?app=blueprint) | Plan a project, see it drawn, and send it to me |
+| [Contacts](https://glykamarie.com/?app=contacts) | Slide between the developer and the video editor, and flip through the cards |
+| [VS Code](https://glykamarie.com/?app=vscode) | Read real code from my projects |
+| [GitHub](https://glykamarie.com/?app=github) | See a year of contributions as a city |
+| [Wallet](https://glykamarie.com/?app=wallet) | Look through my certificates |
+| [Terminal](https://glykamarie.com/?app=terminal) | Get around by typing. Start with `help` |
 
 It works on phones too, where the desktop becomes a home screen. It has light and dark modes, and respects the reduced motion setting.
 

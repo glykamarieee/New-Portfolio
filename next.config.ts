@@ -18,6 +18,10 @@ const config: NextConfig = {
   },
   images: { formats: ["image/avif", "image/webp"] },
   poweredByHeader: false,
+  // The address the site had before it got its own name. Old links still work.
+  redirects: async () => [
+    { source: "/:path((?!api/).*)", has: [{ type: "host", value: "gma-portfolio.vercel.app" }], destination: "https://glykamarie.com/:path", permanent: true },
+  ],
   // The real SafeTrack app lives in /public/apps/safetrack. It has its own
   // addresses, such as /apps/safetrack/home, and one page that answers them all.
   rewrites: async () => [
