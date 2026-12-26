@@ -73,7 +73,7 @@ function onProject(p: Project, q: string): Reply {
     const apps = p.downloads ?? [];
     return say(
       p.live
-        ? [`Yes. **${p.title}** is online. Open its page here and press the live view, and the real site loads inside the window.`, "It runs on free hosting, so the first visit can take a little while to wake up."]
+        ? [`Yes. **${p.title}** is online. Open its page here and press the live view, and the real site loads inside the window.`]
         : apps.length
           ? [`Yes. You can install it on ${join(apps.map((d) => `a ${d.device} with ${d.needs}`), "or")}. The files are on its page.`, "You can also press through the real screens on that page without installing anything."]
           : [`There's no public link for ${p.title} yet, but its page shows how it looks and works.`],

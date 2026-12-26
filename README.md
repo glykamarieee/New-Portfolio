@@ -57,9 +57,9 @@ Soap dispensers that say when they need a refill. A scale under each bottle repo
 
 <img src="public/media/projects/restocksense-fleet.webp" alt="RestockSense dashboard listing every dispenser, with the ones that need a refill first" width="600">
 
-HTML, CSS, JavaScript, Node.js, C++, ESP32, Supabase, Render
+HTML, CSS, JavaScript, Node.js, C++, ESP32, Supabase, Vercel
 
-[Case study](https://glykamarie.com/?app=safari&project=restocksense) | [Live site](https://restocksense.onrender.com) | [Code](https://github.com/glykamarieee/RestockSense)
+[Case study](https://glykamarie.com/?app=safari&project=restocksense) | [Live site](https://restocksense.vercel.app) | [Code](https://github.com/glykamarieee/RestockSense)
 
 ## What to try
 

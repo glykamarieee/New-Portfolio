@@ -136,7 +136,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Developer, team of two",
     tagline: "Soap dispensers that say when they need a refill",
-    stack: ["HTML", "CSS", "JavaScript", "Node.js", "C++", "ESP32", "Supabase", "Render"],
+    stack: ["HTML", "CSS", "JavaScript", "Node.js", "C++", "ESP32", "Supabase", "Vercel"],
     problem: "Nobody finds out a soap dispenser is empty until someone needs it.",
     outcome:
       "A scale under each bottle reports its weight, and a live dashboard puts the dispensers that need a refill first.",
@@ -152,7 +152,7 @@ export const projects: Project[] = [
         body: "On first start the board opens its own Wi-Fi setup page, so nobody needs a laptop to connect it. Calibration takes one object of known weight.",
       },
     ],
-    live: "https://restocksense.onrender.com",
+    live: "https://restocksense.vercel.app",
     code: "https://github.com/glykamarieee/RestockSense",
     video: "",
     images: [

@@ -381,8 +381,8 @@ const shelves: Shelf[] = [
   {
     category: "Cloud and deployment",
     items: [
-      { name: "Vercel", projects: ["safetrack", "nuu"], usedFor: "Hosts this site, NÚU Cafe and SafeTrack's web version." },
-      { name: "Render", projects: ["safetrack", "restocksense"], usedFor: "Hosts RestockSense and SafeTrack's AI service." },
+      { name: "Vercel", projects: ["safetrack", "nuu", "restocksense"], usedFor: "Hosts this site, NÚU Cafe, RestockSense and SafeTrack's web version." },
+      { name: "Render", projects: ["safetrack"], usedFor: "Hosts SafeTrack's AI service." },
       {
         name: "Docker",
         projects: ["safetrack"],
