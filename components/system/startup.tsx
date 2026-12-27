@@ -105,7 +105,9 @@ export function Startup() {
     let moved = Infinity;
     const cancel = whenSettled(film, () => {
       moved = performance.now();
-      film.play()?.catch(() => {}); // Blocked: the watch below moves on.
+      film.play()?.catch((e: Error) => {
+        if (e.name === "NotAllowedError") end(); // A phone saving power, for one.
+      });
     });
     const watch = window.setInterval(() => {
       const now = performance.now();
@@ -113,7 +115,7 @@ export function Startup() {
         at = film.currentTime;
         moved = now;
       }
-      if (film.ended || at >= FILM_S - FADE_S || now - moved > STALL_MS) end();
+      if (film.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || film.ended || at >= FILM_S - FADE_S || now - moved > STALL_MS) end();
     }, 40);
     return () => {
       cancel();
