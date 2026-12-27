@@ -510,47 +510,96 @@ html[data-start="desktop"] :is([data-boot], [data-lock]) {
   display: none;
 }
 /* The opening. See components/system/opening.tsx. After BOOT_MS it leaves by itself, so
-   a slow connection keeps nobody waiting behind it. */
-[data-boot] { animation: boot-out 0.12s 2.6s forwards; }
+   a slow connection keeps nobody waiting behind it.
+   The set stands so that, without a transform, its screen fills the window exactly. */
+[data-boot] { animation: boot-out 0.2s 3.3s forwards; }
 @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
-.op-line { stroke-width: 0.17; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: op-draw 0.72s cubic-bezier(0.6, 0, 0.25, 1) forwards; }
+.op-room {
+  --edge: 1.5vmax;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(90% 80% at 50% 42%, #2b2f36, #0d0e11 78%);
+  perspective: 140vmax;
+}
+.op-still { display: none; position: absolute; left: 50%; top: 50%; width: 220px; margin: -65px 0 0 -110px; }
+.op-set, .op-lid, .op-base { transform-style: preserve-3d; }
+.op-set { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 50% 100%; animation: op-set 3.3s both; }
+@keyframes op-set {
+  0% { transform: translate3d(0, -92vh, -190vmax) rotateX(-74deg) rotateY(-24deg); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  26% { transform: translate3d(0, -94vh, -170vmax) rotateX(-68deg) rotateY(-12deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  58% { transform: translate3d(0, -24vh, -120vmax) rotateX(-20deg) rotateY(15deg); animation-timing-function: cubic-bezier(0.6, 0, 0.35, 1); }
+  97%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg); }
+}
+.op-lid {
+  position: absolute; top: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); bottom: calc(-1 * var(--edge)); left: calc(-1 * var(--edge));
+  transform-origin: 50% 100%; animation: op-open 0.95s 0.9s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+@keyframes op-open { from { transform: rotateX(-90deg); } to { transform: rotateX(0deg); } }
+.op-back, .op-front { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: calc(var(--edge) * 1.3); overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.op-back { transform: rotateX(180deg) translateZ(1px); background: linear-gradient(155deg, #747a84, #43474f 45%, #2c2f35); box-shadow: inset 0 0 0 0.16vmax rgb(255 255 255 / 0.22); }
+.op-back svg { position: absolute; left: 34%; top: 0; width: 32%; height: 100%; }
+.op-front { background: #08090a; }
+.op-view {
+  position: absolute; top: var(--edge); right: var(--edge); bottom: var(--edge); left: var(--edge);
+  background: var(--lock-image) var(--lock-at) / cover no-repeat, var(--lock-small) var(--lock-at) / cover no-repeat;
+  animation: op-on 0.4s 1.2s ease-out both;
+}
+@keyframes op-on { from { opacity: 0; } }
+.op-base {
+  position: absolute; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); top: calc(100% + var(--edge) * 1.2); height: calc(100% + var(--edge) * 2);
+  transform-origin: 50% 0; transform: rotateX(90deg); border-radius: 0 0 calc(var(--edge) * 1.3) calc(var(--edge) * 1.3);
+  background: #3b3f46 url("/media/opening/keys.webp") center / 100% 100%;
+}
+/* The front edge, so it has a thickness. */
+.op-base::after { content: ""; position: absolute; top: 100%; left: 1.4%; right: 1.4%; height: calc(var(--edge) * 1.1); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(#8b919b, #2a2d32); }
+/* The light of the screen on the keys. */
+.op-shine { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgb(226 234 244 / 0.42), rgb(226 234 244 / 0.06) 55%, transparent); animation: op-on 0.4s 1.2s ease-out both; }
+.op-line { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: op-draw 0.62s cubic-bezier(0.6, 0, 0.25, 1) forwards; }
 @keyframes op-draw { to { stroke-dashoffset: 0; } }
-.op-point { animation: op-point 0.16s both; }
-@keyframes op-point { from { opacity: 0; } }
-/* The first cut lifts the lid. Each picture then covers the one before, and the last leaves the lock screen. */
-.op-lid { animation: op-gone 1ms 0.9s forwards; }
-.op-pen { animation: op-gone 0.16s 0.86s forwards; }
-.op-cut { opacity: 0; animation: op-cut 1ms forwards; }
-.op-cuts { animation: op-gone 0.22s 1.7s forwards; }
-@keyframes op-cut { to { opacity: 1; } }
-@keyframes op-gone { to { opacity: 0; } }
-/* Through the left leg of the M. */
-.op-fly { transform-origin: 19.35px 11px; animation: op-fly 0.9s 1.7s linear both; }
-@keyframes op-fly {
-  0% { transform: scale(1); }
-  8.33% { transform: scale(1.057); }
-  16.67% { transform: scale(1.239); }
-  25% { transform: scale(1.59); }
-  33.33% { transform: scale(2.211); }
-  41.67% { transform: scale(3.287); }
-  50% { transform: scale(5.17); }
-  58.33% { transform: scale(8.494); }
-  66.67% { transform: scale(14.413); }
-  75% { transform: scale(24.957); }
-  83.33% { transform: scale(43.58); }
-  91.67% { transform: scale(75.843); }
-  100% { transform: scale(130); }
+.op-fill { animation: op-on 0.22s 0.62s both; }
+.op-thing {
+  position: absolute; left: 50%; top: 50%; width: calc(34vmin * var(--size)); max-width: none; margin: calc(-17vmin * var(--size)) 0 0 calc(-17vmin * var(--size));
+  border-radius: 4%; animation: op-burst 1.25s cubic-bezier(0.3, 0.1, 0.7, 0.75) both;
+}
+@keyframes op-burst {
+  0% { opacity: 0; transform: translate3d(0, 0, 0.2vmax) rotateY(0deg) rotateZ(0deg) scale(0.12); }
+  12% { opacity: 1; }
+  45% { transform: translate3d(calc(var(--x) * 0.75), calc(var(--y) * 0.75), 46vmax) rotateY(var(--turn)) rotateZ(calc(var(--turn) * -0.3)) scale(1); }
+  99% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(calc(var(--x) * 1.5), calc(var(--y) * 1.5), 122vmax) rotateY(calc(var(--turn) * -0.4)) rotateZ(calc(var(--turn) * -0.8)) scale(1); }
+}
+/* Upright: a phone, held up by its back, that turns around. */
+@media (max-aspect-ratio: 3/4) {
+  .op-room { --edge: 2vmin; }
+  .op-base { display: none; }
+  .op-set { transform-origin: 50% 50%; animation-name: op-set-tall; }
+  @keyframes op-set-tall {
+    0% { transform: translate3d(0, 0, -130vmax) rotateX(16deg) rotateZ(-14deg); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+    26% { transform: translate3d(0, 0, -110vmax) rotateX(8deg) rotateZ(-9deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+    58% { transform: translate3d(0, 0, -95vmax) rotateX(6deg) rotateZ(7deg); animation-timing-function: cubic-bezier(0.6, 0, 0.35, 1); }
+    97%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg); }
+  }
+  .op-lid { transform-origin: 50% 50%; animation-name: op-turn; }
+  @keyframes op-turn { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
+  .op-back, .op-front { border-radius: 12vmin; }
+  .op-view { border-radius: 10vmin; animation: op-on 0.4s 1.2s ease-out both, op-square 0.5s 2.7s both; }
+  @keyframes op-square { to { border-radius: 0; } }
+  .op-back { transform: rotateY(180deg) translateZ(1px); }
+  .op-back svg { left: 22%; width: 56%; }
+  /* Its two cameras. */
+  .op-back::after {
+    content: ""; position: absolute; left: 7vmin; top: 7vmin; width: 22vmin; height: 40vmin; border-radius: 11vmin; box-shadow: inset 0 0 0 0.4vmin rgb(255 255 255 / 0.16);
+    background: radial-gradient(circle at 50% 27%, #3a4a78 0 2.4vmin, #0a0b0d 2.7vmin 7.4vmin, #8b919b 7.6vmin 8.2vmin, transparent 8.5vmin), radial-gradient(circle at 50% 73%, #3a4a78 0 2.4vmin, #0a0b0d 2.7vmin 7.4vmin, #8b919b 7.6vmin 8.2vmin, transparent 8.5vmin), #363a41;
+  }
+  .op-thing { width: calc(46vmin * var(--size)); margin: calc(-23vmin * var(--size)) 0 0 calc(-23vmin * var(--size)); }
 }
 /* Reduced motion: the logo in white, standing still. */
 [data-boot][data-still], [data-motion="reduced"] [data-boot] { animation: boot-out 0.3s 1.1s forwards; }
-:is([data-still], [data-motion="reduced"] [data-boot]) :is(.op-line, .op-fly, .op-point, .op-pen, .op-cut, .op-cuts, .op-lid) { animation: none; }
-:is([data-still], [data-motion="reduced"] [data-boot]) .op-lid { fill: #fff; }
-:is([data-still], [data-motion="reduced"] [data-boot]) .op-pen { display: none; }
+:is([data-still], [data-motion="reduced"] [data-boot]) .op-set { display: none; }
+:is([data-still], [data-motion="reduced"] [data-boot]) .op-still { display: block; }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="full"]) [data-boot] { animation: boot-out 0.3s 1.1s forwards; }
-  html:not([data-motion="full"]) :is(.op-line, .op-fly, .op-point, .op-pen, .op-cut, .op-cuts, .op-lid) { animation: none; }
-  html:not([data-motion="full"]) .op-lid { fill: #fff; }
-  html:not([data-motion="full"]) .op-pen { display: none; }
+  html:not([data-motion="full"]) .op-set { display: none; }
+  html:not([data-motion="full"]) .op-still { display: block; }
 }
 /* Clicked, but the rest of the site is still on its way. */
 html[data-knock] .lock-go {
@@ -811,7 +860,7 @@ html[data-knock] .lock-go {
 
 /* A skyline in fog. The tiny copy shows while the real photo loads: it is all fog anyway.
    The sky is white and the water black, by day and by night, so the words on top are dark and those below are white. */
-[data-lock] {
+:is([data-lock], [data-boot]) {
   --lock-image: url("/media/lock/fog-wide.webp");
   --lock-small: url("data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQBACdASooABUAPslOnk2npCKiOqgA8BkJaQAAmkRjjmkY2cuTGLUvgozuyIMhgAD+9wFFXmyb5r+Wl3tDqj5sGdNC/1twpqFbMglAx/byFL2zlAXgrm9pv8lzXk03FxX0C7P7afIAREMNAAA=");
   /* Keeps the tall tower beside the photo in the middle, not behind it. */
@@ -820,7 +869,7 @@ html[data-knock] .lock-go {
   background: #d6d6d6;
 }
 @media (max-aspect-ratio: 3/4) {
-  [data-lock] {
+  :is([data-lock], [data-boot]) {
     --lock-image: url("/media/lock/fog-tall.webp");
     --lock-small: url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQBACdASoeACgAPuVgqE2pJaQiMBqtUSAciWkAAKuEHao82Cq2C6nH86a78k+AAAD+8/a1pd7XqPyQzHvT2NfGfgAi4D83aiKiwUA7egFmRlZHBUr5SrGVCAkerOAAAAA=");
     --lock-at: 34% 50%;

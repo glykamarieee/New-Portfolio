@@ -1,44 +1,58 @@
 /**
- * The opening: a pen draws the logo, cuts of real work play inside the letters,
- * and the camera flies through the M to the lock screen behind it.
+ * The opening: the logo is drawn on a closed laptop, the lid opens, what I make
+ * bursts out of the screen, and the camera flies into it. The screen shows the
+ * lock screen's own picture at its own size, so it ends exactly on the real one.
+ * On an upright phone it is a phone that turns around.
  * It is all CSS, so it plays from the first HTML, before any script. The timing
  * is in globals.css, under "opening".
  */
-export const BOOT_MS = 2600;
+export const BOOT_MS = 3300;
 
-// The letters of components/icons/glyphs.tsx as outlines, so they can be cut out of the black.
+// The letters of components/icons/glyphs.tsx as outlines, so a pen can follow them.
 const G = "M15.041 4.505A8.45 8.45 0 1 0 16.65 11.513V8.5H8.8V11.4H13.682A5.55 5.55 0 1 1 12.759 6.295Z";
 const M = "M17.9 17V.09L24.8 9.712 31.7 .09V17H28.8V9.11L24.8 14.688 20.8 9.11V17Z";
-const CUTS = ["code", "safetrack", "nuu", "film"];
 
-/** The corners a designer would drag, in the order the pen reaches them. */
-const POINTS: [number, number][] = [
-  [15.041, 4.505], [-0.058, 9.72], [16.65, 11.513], [16.65, 8.5], [8.8, 8.5], [8.8, 11.4],
-  [17.9, 17], [17.9, 0.09], [24.8, 9.712], [31.7, 0.09], [31.7, 17], [28.8, 17], [24.8, 14.688], [20.8, 17],
+/** What flies out, where to (in hundredths of the screen from its middle), its turn, and its size. The first go first. */
+const THINGS: [name: string, x: number, y: number, turn: number, size: number][] = [
+  ["safetrack", -50, -30, -16, 1.35],
+  ["camera", 46, 26, 24, 1.1],
+  ["plane", 20, -52, -34, 0.9],
+  ["nuu", 54, -26, 14, 1.5],
+  ["phone", -44, 38, -36, 1],
+  ["envelope", -20, -50, 34, 0.95],
+  ["film", 12, 56, -10, 1.4],
+  ["watch", -60, 4, 30, 0.95],
+  ["clapper", 62, 6, -34, 1],
+  ["cup", -16, 54, 24, 0.85],
 ];
 
 export function Opening() {
   return (
-    <svg viewBox="-20.2 -24.2 72 66" className="absolute inset-0 size-full overflow-visible" fill="none" role="progressbar" aria-label="Starting up">
-      <g className="op-cuts">
-        {CUTS.map((name, i) => (
-          <image key={name} href={`/media/opening/${name}.webp`} x={-0.6} y={-0.6} width={33} height={19.4} preserveAspectRatio="xMidYMid slice" className="op-cut" style={{ animationDelay: `${900 + i * 200}ms` }} />
+    <div className="op-room" role="progressbar" aria-label="Starting up">
+      <svg viewBox="-1 -1 34 20" className="op-still" fill="#fff"><path d={G + M} /></svg>
+      <div className="op-set">
+        <div className="op-base"><i className="op-shine" /></div>
+        <div className="op-lid">
+          <div className="op-back">
+            <svg viewBox="-1 -1 34 20" fill="none" strokeWidth=".32" stroke="#fff">
+              <path d={G + M} className="op-fill" fill="#fff" stroke="none" />
+              <path d={G} pathLength={1} className="op-line" />
+              <path d={M} pathLength={1} className="op-line" style={{ animationDelay: "140ms" }} />
+            </svg>
+          </div>
+          <div className="op-front"><i className="op-view" /></div>
+        </div>
+        {THINGS.map(([name, x, y, turn, size], i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- in the first HTML, before any script
+          <img
+            key={name}
+            src={`/media/opening/${name}.webp`}
+            alt=""
+            className="op-thing"
+            style={{ "--x": `${x}vw`, "--y": `${y}vh`, "--turn": `${turn}deg`, "--size": size, animationDelay: `${1450 + i * 75}ms` } as React.CSSProperties}
+          />
         ))}
-      </g>
-      <g className="op-fly">
-        <path d={`M-600-600H600V600H-600Z${G}${M}`} fill="#000" fillRule="evenodd" />
-        <path d={G + M} fill="#000" className="op-lid" />
-        <g className="op-pen" stroke="#fff">
-          <path d={G} pathLength={1} className="op-line" />
-          <path d={M} pathLength={1} className="op-line" style={{ animationDelay: "180ms" }} />
-          {/* The two handles that bend the G. */}
-          <path d="M-.058 3.4V16M-.058 9.72" className="op-point" style={{ animationDelay: "240ms" }} strokeWidth=".09" />
-          {[3.4, 16].map((y) => <circle key={y} cx="-.058" cy={y} r=".26" fill="#fff" stroke="none" className="op-point" style={{ animationDelay: "240ms" }} />)}
-          {POINTS.map(([x, y], i) => (
-            <rect key={i} x={x - 0.3} y={y - 0.3} width=".6" height=".6" fill="#000" strokeWidth=".12" className="op-point" style={{ animationDelay: `${i < 6 ? 60 + i * 90 : 200 + (i - 6) * 70}ms` }} />
-          ))}
-        </g>
-      </g>
-    </svg>
+      </div>
+    </div>
   );
 }
