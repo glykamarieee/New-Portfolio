@@ -158,7 +158,7 @@ export function Product({ slug, eager, sizes = "(min-width: 780px) 420px, 80vw",
         <WatchFrame strap={strap}><WatchApp /></WatchFrame>
       </div>
     );
-  if (slug === "nuu") return <PhoneFrame dark>{still("nuu-phone-hall")}</PhoneFrame>;
+  if (slug === "nuu") return <PhoneFrame dark>{still("cafe-phone-hall")}</PhoneFrame>;
   return <LaptopFrame>{still("restocksense-detail")}</LaptopFrame>;
 }
 export const isTall = (slug: string) => slug !== "restocksense";

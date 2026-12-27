@@ -216,7 +216,7 @@ function Closeups({ go }: { go: Go }) {
       slug: "nuu", title: "Walk into a bamboo hall", says: "Scroll from the door to your table.", wide: true, full: true, dark: true, paint: "#241b15",
       art: (
         <div className="absolute inset-0">
-          <Image src="/media/nuu/seat-upstairs.webp" alt="" fill sizes="(min-width: 780px) 1000px, 92vw" className="object-cover object-[50%_58%] transition-transform duration-[1400ms] ease-out-soft group-hover:scale-[1.12]" />
+          <Image src="/media/cafe/seat-upstairs.webp" alt="" fill sizes="(min-width: 780px) 1000px, 92vw" className="object-cover object-[50%_58%] transition-transform duration-[1400ms] ease-out-soft group-hover:scale-[1.12]" />
           <i className="absolute inset-0 bg-[linear-gradient(90deg,rgb(30_20_13/.92),rgb(30_20_13/.5)_38%,transparent_66%)]" />
         </div>
       ),

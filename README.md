@@ -43,9 +43,9 @@ Kotlin, Jetpack Compose, Wear OS, Material 3, WorkManager, OkHttp, Supabase
 
 ### NÚU Cafe
 
-A cafe website you walk into: scroll from the door, past the bamboo columns, to a table. The hall is modeled and rendered in Blender. A design concept for a real cafe in Mactan, Cebu.
+A cafe website you walk into: scroll from the door, past the bamboo columns, to a table. The hall and every dish on the menu are modeled and rendered in Blender. A design concept for a real cafe in Mactan, Cebu.
 
-<img src="public/media/projects/nuu-hall.webp" alt="NÚU Cafe website opening on a lamplit hall of tall bamboo columns" width="600">
+<img src="public/media/projects/cafe-hall.webp" alt="NÚU Cafe website opening on a hall of tall bamboo columns at sunset" width="600">
 
 Next.js, React, TypeScript, Tailwind CSS, WebGL, Blender
 

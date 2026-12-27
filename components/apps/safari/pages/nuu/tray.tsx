@@ -44,9 +44,9 @@ export function TakeATray() {
             <li key={name}>
               <button type="button" onClick={() => put([i])} aria-label={`Put ${name} on your tray`} className="group block w-full text-center">
                 <span className="relative block aspect-square">
-                  <Image src="/media/nuu/oak.webp" alt="" fill sizes="140px" className="drop-shadow-[0_6px_7px_rgb(60_35_15/.3)]" />
+                  <Image src="/media/cafe/oak.webp" alt="" fill sizes="140px" className="drop-shadow-[0_6px_7px_rgb(60_35_15/.3)]" />
                   <span data-food className="absolute inset-[11%] block overflow-hidden rounded-[4px] transition-transform duration-300 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-105 group-active:scale-95">
-                    <Image src={`/media/nuu/${file}.webp`} alt="" fill sizes="120px" className="object-cover" />
+                    <Image src={`/media/cafe/${file}.webp`} alt="" fill sizes="120px" className="object-cover" />
                   </span>
                 </span>
                 <span className="mx-auto -mt-1 flex min-h-[38px] w-[92%] items-center justify-center bg-[#f8f7f3] px-1 text-xs font-medium leading-[1.2] shadow-[0_1px_3px_rgb(60_35_15/.25)]">{name}</span>
@@ -57,7 +57,7 @@ export function TakeATray() {
       </div>
       <div className={`${WRAP} pb-14 pt-10 @3xl:pb-20`}>
         <div className="relative mx-auto aspect-[1300/520] w-full max-w-[820px]">
-          <Image src="/media/nuu/tray.webp" alt="" fill sizes="(min-width: 780px) 820px, 92vw" className="drop-shadow-[0_18px_18px_rgb(60_35_15/.35)]" />
+          <Image src="/media/cafe/tray.webp" alt="" fill sizes="(min-width: 780px) 820px, 92vw" className="drop-shadow-[0_18px_18px_rgb(60_35_15/.35)]" />
           <div className="absolute inset-x-[5%] inset-y-[11%] grid grid-cols-6 items-center bg-[#ebe2cd] px-[1.5%]">
             {picks.map((pick) => <Piece key={pick.id} pick={pick} back={() => back(pick)} />)}
             {!picks.length && <p className="col-span-6 px-4 text-center font-nuu text-[17px] text-[#9a5a2c] @3xl:text-[26px]">Come for coffee, stay for the calm</p>}
@@ -97,10 +97,10 @@ function Piece({ pick, back }: { pick: Pick; back: () => void }) {
   }, [pick]);
   return (
     <button ref={body} type="button" onClick={back} aria-label={`Put ${name} back`} title={`Put ${name} back`} className="relative mx-auto block aspect-square w-[88%] rounded-full outline-[#241b15]">
-      <span className="absolute inset-0 block overflow-hidden rounded-full border-[3px] border-white shadow-[0_5px_9px_rgb(60_35_15/.35)]"><Image src={`/media/nuu/${file}.webp`} alt="" fill sizes="130px" className="object-cover" /></span>
+      <span className="absolute inset-0 block overflow-hidden rounded-full border-[3px] border-white shadow-[0_5px_9px_rgb(60_35_15/.35)]"><Image src={`/media/cafe/${file}.webp`} alt="" fill sizes="130px" className="object-cover" /></span>
       <span ref={tongs} aria-hidden="true" className="pointer-events-none absolute bottom-[28%] left-1/2 block h-[250%] w-[50%] -translate-x-1/2 opacity-0">
-        <Image src="/media/nuu/tongs.webp" alt="" fill sizes="70px" className="object-contain object-[0_50%]" />
-        <Image src="/media/nuu/tongs.webp" alt="" fill sizes="70px" className="-scale-x-100 object-contain object-[0_50%]" />
+        <Image src="/media/cafe/tongs.webp" alt="" fill sizes="70px" className="object-contain object-[0_50%]" />
+        <Image src="/media/cafe/tongs.webp" alt="" fill sizes="70px" className="-scale-x-100 object-contain object-[0_50%]" />
       </span>
     </button>
   );

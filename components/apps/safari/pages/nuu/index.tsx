@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { LaptopFrame, PhoneFrame } from "../../../../devices/frames";
 import { BuiltWith, Chapter, NextUp, Sheet, Story, Truth, WRAP, type PageProps, type Skin } from "../../kit";
+import { Raise } from "./build";
+import { Plates } from "./plates";
 import { AllDay, Seats } from "./room";
 import { TakeATray } from "./tray";
 import { Walk } from "./walk";
@@ -25,6 +27,7 @@ export function NuuPage(props: PageProps) {
       <Walk {...props} />
       <div className="[&_h3]:font-nuu [&_h3]:font-normal [&_h3]:tracking-normal">
         <Story project={p} big={<span className="font-nuu font-normal leading-[1.08] tracking-normal">{p.problem}</span>} />
+        <Raise />
         <AllDay />
         <Chapter title="Try the seat first" lead="The same 3D hall, seen from above. Choose a light to sit down there." wide><Seats /></Chapter>
         <TakeATray />
@@ -63,11 +66,12 @@ function Screens({ project: p, zoom }: PageProps) {
     );
   };
   return (
-    <Chapter title="A menu on plates" lead="Every dish is a plate and every drink a glass on a bamboo shelf. Tap a price and it goes onto a kitchen ticket for pickup." wide>
-      <div className="relative @3xl:pb-[90px]">
-        <div className="@3xl:w-[80%]"><LaptopFrame notch={false}>{screen("nuu-menu", "(min-width: 780px) 860px, 92vw")}</LaptopFrame></div>
+    <Chapter title="A menu on plates" lead="All 18 dishes and 45 drinks were modeled in Blender. Tap a price and it goes onto a kitchen ticket for pickup." wide>
+      <Plates />
+      <div className="relative mt-10 @3xl:pb-[90px]">
+        <div className="@3xl:w-[80%]"><LaptopFrame notch={false}>{screen("cafe-menu", "(min-width: 780px) 860px, 92vw")}</LaptopFrame></div>
         <ul className="mt-8 grid grid-cols-3 gap-3 @3xl:absolute @3xl:bottom-0 @3xl:right-0 @3xl:mt-0 @3xl:w-[52%] @3xl:gap-5">
-          {["nuu-phone-hall", "nuu-phone-menu", "nuu-phone-tray"].map((name, i) => (
+          {["cafe-phone-hall", "cafe-phone-menu", "cafe-phone-tray"].map((name, i) => (
             <li key={name} style={{ translate: `0 ${[0, -9, 3][i]}%` }}><PhoneFrame dark>{screen(name, "190px")}</PhoneFrame></li>
           ))}
         </ul>

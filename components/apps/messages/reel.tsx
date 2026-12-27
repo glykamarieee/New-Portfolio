@@ -12,7 +12,7 @@ import { useWindow } from "../../system/window-context";
 const soft = [0.22, 1, 0.36, 1] as const;
 
 /** A walk through the café, one picture after another. */
-const STEPS = Array.from({ length: 17 }, (_, i) => `/media/nuu/wide/${String(i * 2).padStart(2, "0")}.webp`);
+const STEPS = Array.from({ length: 17 }, (_, i) => `/media/cafe/wide/${String(i * 2).padStart(2, "0")}.webp`);
 
 function Cafe({ on, calm }: { on: boolean; calm: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);

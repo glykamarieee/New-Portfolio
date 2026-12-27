@@ -548,9 +548,9 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
     tint: "bamboo",
     load: (
       <>
-        {print("nuu-hall", [27, 4, 46, 40], [330, 40, 780], 0)}
-        <image href={picture("/media/nuu/column.webp")} x="1" y="1" width="43" height="48" transform="rotate(-9 22 48)" />
-        <image href={picture("/media/nuu/column.webp")} x="56" y="1" width="43" height="48" transform="rotate(9 78 48)" />
+        {print("cafe-hall", [27, 4, 46, 40], [330, 40, 780], 0)}
+        <image href={picture("/media/cafe/column.webp")} x="1" y="1" width="43" height="48" transform="rotate(-9 22 48)" />
+        <image href={picture("/media/cafe/column.webp")} x="56" y="1" width="43" height="48" transform="rotate(9 78 48)" />
       </>
     ),
   },

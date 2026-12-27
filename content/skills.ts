@@ -477,7 +477,7 @@ const shelves: Shelf[] = [
       { name: "Photoshop", usedFor: "Image editing.", everyday: true },
       { name: "Lightroom", usedFor: "Photo color.", everyday: true },
       { name: "Canva", usedFor: "Quick layouts.", everyday: true },
-      { name: "Blender", projects: ["nuu"], usedFor: "The bamboo hall you walk through on the NÚU Cafe website. Still learning more of it." },
+      { name: "Blender", projects: ["nuu"], usedFor: "The bamboo hall and all 63 dishes and drinks on the NÚU Cafe website. Still learning more of it." },
     ],
   },
 

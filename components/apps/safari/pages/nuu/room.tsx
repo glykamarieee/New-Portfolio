@@ -49,8 +49,8 @@ export function AllDay() {
     <section ref={box} className="mt-20 transition-colors duration-500 @3xl:mt-28" style={{ background: late ? "#241b15" : `color-mix(in srgb, #cc9670 ${Math.round(dusk * 100)}%, #e4e0d6)`, color: late ? "#f6efe4" : "#241b15" }}>
       <div className={`${WRAP} grid items-center gap-9 py-12 @3xl:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] @3xl:gap-14 @3xl:py-20`}>
         <div className="relative aspect-[1000/924] overflow-hidden rounded-t-[999px] rounded-b-[14px]" role="img" aria-label={`The cafe seen from upstairs at ${clock(minutes)}: bamboo columns over the tables and the pastry counter`}>
-          <Image src="/media/nuu/day.webp" alt="" fill sizes="(min-width: 780px) 640px, 92vw" className="object-cover" style={{ filter: `brightness(${1 - dusk * 0.18 - dark * 0.6}) sepia(${dusk * 0.45}) saturate(${1 + dusk * 0.3})` }} />
-          <Image src="/media/nuu/night.webp" alt="" fill sizes="(min-width: 780px) 640px, 92vw" className="object-cover" style={{ maskImage: mask, WebkitMaskImage: mask }} />
+          <Image src="/media/cafe/day.webp" alt="" fill sizes="(min-width: 780px) 640px, 92vw" className="object-cover" style={{ filter: `brightness(${1 - dusk * 0.18 - dark * 0.6}) sepia(${dusk * 0.45}) saturate(${1 + dusk * 0.3})` }} />
+          <Image src="/media/cafe/night.webp" alt="" fill sizes="(min-width: 780px) 640px, 92vw" className="object-cover" style={{ maskImage: mask, WebkitMaskImage: mask }} />
         </div>
         <div>
           <h3 className="font-nuu text-[30px] leading-[1.05] @3xl:text-[40px]">One room, all day</h3>
@@ -91,7 +91,7 @@ export function Seats() {
   return (
     <div>
       <div className="relative aspect-video overflow-hidden rounded-[14px] bg-[#0d0a07]">
-        <Image src="/media/nuu/plan.webp" alt="The cafe from above, cut open like a floor plan" fill sizes="(min-width: 1100px) 1040px, 96vw" className="object-cover" />
+        <Image src="/media/cafe/plan.webp" alt="The cafe from above, cut open like a floor plan" fill sizes="(min-width: 1100px) 1040px, 96vw" className="object-cover" />
         {SEATS.map((s, i) => (
           <button key={s.name} type="button" onClick={() => setAt(i)} aria-label={`Sit ${s.name.toLowerCase()}`} tabIndex={at < 0 ? 0 : -1} className="group absolute grid size-[48px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full outline-white" style={{ left: `${s.x}%`, top: `${s.y}%` }}>
             <i aria-hidden="true" className="nuu-seat absolute inset-[7px] rounded-full border-[1.5px] border-[#ffe2b4]" style={{ animationDelay: `${i * 0.7}s` }} />
@@ -100,7 +100,7 @@ export function Seats() {
         ))}
         {SEATS.map((s, i) => (
           <motion.div key={s.name} aria-hidden={i !== at} className="pointer-events-none absolute inset-0" initial={false} animate={{ clipPath: `circle(${i === at ? 105 : 0}% at ${s.x}% ${s.y}%)`, zIndex: i === at ? 2 : 1 }} transition={{ duration: calm ? 0 : i === at ? 0.85 : 0.45, ease: [0.5, 0, 0.2, 1], zIndex: { duration: 0 } }}>
-            <Image src={`/media/nuu/${s.src}.webp`} alt={`The view ${s.name.toLowerCase()}`} fill sizes="(min-width: 1100px) 1040px, 96vw" className="object-cover" />
+            <Image src={`/media/cafe/${s.src}.webp`} alt={`The view ${s.name.toLowerCase()}`} fill sizes="(min-width: 1100px) 1040px, 96vw" className="object-cover" />
           </motion.div>
         ))}
         {seat && (

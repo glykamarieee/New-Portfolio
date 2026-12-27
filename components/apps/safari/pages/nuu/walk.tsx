@@ -10,8 +10,8 @@ import { Wordmark } from "./wordmark";
 
 /** Frames of the hall, rendered in Blender for the cafe's website. */
 const REELS = {
-  wide: { dir: "/media/nuu/wide", count: 33, canvas: [1440, 900], site: "/media/projects/nuu-hall.webp", step: 0.033 },
-  tall: { dir: "/media/nuu/tall", count: 19, canvas: [585, 1266], site: "/media/projects/nuu-phone-hall.webp", step: 0.044 },
+  wide: { dir: "/media/cafe/wide", count: 33, canvas: [1440, 900], site: "/media/projects/cafe-hall.webp", step: 0.033 },
+  tall: { dir: "/media/cafe/tall", count: 19, canvas: [585, 1266], site: "/media/projects/cafe-phone-hall.webp", step: 0.044 },
 } as const;
 /** Up to here you walk. After it the hall shrinks into the screen it was made for. */
 const TABLE = 0.7;
