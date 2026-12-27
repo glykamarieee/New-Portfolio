@@ -101,12 +101,13 @@ export function Startup() {
     // From here on this decides when it ends, not the stylesheet.
     if (black.current) black.current.style.animation = "none";
     film.muted = true;
+    if (!film.src) (window as { gmFilm?: (film: HTMLVideoElement) => void }).gmFilm?.(film);
     let at = -1;
     let moved = Infinity;
     const cancel = whenSettled(film, () => {
       moved = performance.now();
       film.play()?.catch((e: Error) => {
-        if (e.name === "NotAllowedError") end(); // A phone saving power, for one.
+        if (e.name !== "AbortError") end(); // Blocked, or a phone that is saving power.
       });
     });
     const watch = window.setInterval(() => {

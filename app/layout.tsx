@@ -48,6 +48,7 @@ export const viewport: Viewport = {
 // tab starts up with the logo, every reload shows the lock screen, and a link shared to
 // one app opens it right away the first time. On a slow connection the lock screen can
 // be there before the rest of the site, so a click or a key on it is noted for later.
+// gmFilm picks the opening's film: upright or wide, and a light one for a slow device or line.
 // If the site never starts, on a browser it does not know, that click leads to the simple
 // page instead, so nobody stays stuck. Very old browsers have to be able to read this part.
 const beforePaint = `(function(){try{
@@ -57,6 +58,8 @@ if(s.accent)d.dataset.accent=s.accent;
 if(s.motion)d.dataset.motion=s.motion;
 d.dataset.start=sessionStorage.getItem("gm.entered")?"lock":/[?&]app=/.test(location.search)?"desktop":"boot";
 if(d.dataset.start==="boot")d.dataset.film="";
+window.gmFilm=function(v){var n=navigator,c=n.connection||{},weak=(n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=2||c.saveData||/2g|3g/.test(c.effectiveType||"");
+v.src="/media/opening/"+(matchMedia("(max-aspect-ratio: 3/4)").matches?"tall":"wide")+(weak?"-light":"")+".mp4"};
 var early=window.gmEarly=new AbortController(),broke=0,leave=0,plain=function(){if(!early.signal.aborted)location.href="/simple"};
 addEventListener("error",function(e){if(e.message||(e.target&&e.target.tagName==="SCRIPT"))broke=1},true);
 var knock=function(e){
