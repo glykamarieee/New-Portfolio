@@ -5,10 +5,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useCalm } from "@/lib/hooks";
 import { useUI } from "@/lib/store/ui";
 import { LockScreen } from "./lock-screen";
-import { BOOT_MS, Opening } from "./opening";
+import { FILM_S, Opening } from "./opening";
 
 /** With reduced motion the logo stands still, so it needs less time. */
 const CALM_MS = 1100;
+/** The lock screen comes in over the last moment of the film. */
+const FADE_S = 0.35;
+/** A film that has not moved for this long is not coming: a slow line, or a browser that blocks it. */
+const STALL_MS = 2500;
 /** Long enough to see the password type itself. */
 const OPEN_MS = 380;
 /** Set after the first visit in a tab. app/layout.tsx reads it before the first paint. */
@@ -58,11 +62,27 @@ export function Startup() {
     const { start } = document.documentElement.dataset;
     if (knocked() || start === "desktop") return enterDesktop();
     if (start === "lock") return useUI.getState().setPhase("lock");
-    // The film started with the page, not with this script, so ask it how far it is.
-    const played = Number(black.current?.getAnimations()[0]?.currentTime ?? 0);
-    const left = Math.max(150, (calm ? CALM_MS : BOOT_MS) - played);
-    const boot = window.setTimeout(() => useUI.getState().setPhase("lock"), left);
-    return () => window.clearTimeout(boot);
+    const end = () => useUI.getState().setPhase("lock");
+    const film = black.current?.querySelector("video");
+    if (calm || !film) {
+      // The logo started with the page, not with this script, so ask it how far it is.
+      const played = Number(black.current?.getAnimations?.()[0]?.currentTime ?? 0);
+      const still = window.setTimeout(end, Math.max(150, CALM_MS - played));
+      return () => window.clearTimeout(still);
+    }
+    film.muted = true;
+    film.play()?.catch(() => {}); // Blocked: the watch below moves on.
+    let at = -1;
+    let moved = performance.now();
+    const watch = window.setInterval(() => {
+      const now = performance.now();
+      if (film.currentTime !== at) {
+        at = film.currentTime;
+        moved = now;
+      }
+      if (film.ended || at >= FILM_S - FADE_S || now - moved > STALL_MS) end();
+    }, 40);
+    return () => window.clearInterval(watch);
   }, [phase, calm]);
 
   const open = useCallback(() => {
