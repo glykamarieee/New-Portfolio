@@ -2,7 +2,7 @@
  * The opening is a short film, rendered in Blender: my logo on a closed laptop, the lid
  * opens, my work flies out, and the camera flies into the screen, which shows the lock
  * screen's own picture. An upright screen gets its own, taller film.
- * It is in the first HTML and starts by itself, before any script. Startup watches it.
+ * Its first frame is in the first HTML. Startup plays it once the page has settled.
  */
 export const FILM_S = 88 / 24;
 
@@ -11,7 +11,7 @@ const LOGO = "M15.041 4.505A8.45 8.45 0 1 0 16.65 11.513V8.5H8.8V11.4H13.682A5.5
 
 // As plain HTML, because React leaves `muted` out of the first HTML and browsers only start silent films.
 // The tall one goes first: phones too old to read `media` take the first they can play.
-const FILM = `<video muted autoplay playsinline preload="auto" disablepictureinpicture tabindex="-1">
+const FILM = `<video muted playsinline preload="auto" disablepictureinpicture tabindex="-1">
 <source src="/media/opening/tall.mp4" type="video/mp4" media="(max-aspect-ratio: 3/4)">
 <source src="/media/opening/wide.mp4" type="video/mp4">
 </video>`;

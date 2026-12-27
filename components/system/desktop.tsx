@@ -68,7 +68,7 @@ export function Desktop() {
     <MotionConfig reducedMotion={calm ? "always" : "never"}>
       <IconDefs />
       <main data-desktop data-shell={mounted ? shell : undefined} className="fixed inset-0 select-none overflow-hidden overscroll-none">
-        <div inert={busy} className="absolute inset-0">
+        <div inert={busy} data-behind className="absolute inset-0">
           <div data-wall={wallpaper} className="absolute inset-0" />
           {/* Its own layer: the icons lie on top of the title, and both stay under the windows. */}
           <div className="absolute inset-0 isolate max-sm:hidden">

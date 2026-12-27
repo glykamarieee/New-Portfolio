@@ -56,6 +56,7 @@ d.dataset.theme=a==="dark"||(a==="auto"&&matchMedia("(prefers-color-scheme: dark
 if(s.accent)d.dataset.accent=s.accent;
 if(s.motion)d.dataset.motion=s.motion;
 d.dataset.start=sessionStorage.getItem("gm.entered")?"lock":/[?&]app=/.test(location.search)?"desktop":"boot";
+if(d.dataset.start==="boot")d.dataset.film="";
 var early=window.gmEarly=new AbortController(),broke=0,leave=0,plain=function(){if(!early.signal.aborted)location.href="/simple"};
 addEventListener("error",function(e){if(e.message||(e.target&&e.target.tagName==="SCRIPT"))broke=1},true);
 var knock=function(e){

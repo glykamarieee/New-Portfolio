@@ -13,10 +13,37 @@ const CALM_MS = 1100;
 const FADE_S = 0.35;
 /** A film that has not moved for this long is not coming: a slow line, or a browser that blocks it. */
 const STALL_MS = 2500;
+/** The film waits for this many smooth frames in a row, so it does not start while the page is still busy. */
+const SMOOTH = 6;
+/** But not longer than this. */
+const SETTLE_MS = 1600;
 /** Long enough to see the password type itself. */
 const OPEN_MS = 380;
 /** Set after the first visit in a tab. app/layout.tsx reads it before the first paint. */
 const SEEN = "gm.entered";
+
+/** Whether the opening is on. What lies under it is not drawn until it is over. See "opening" in globals.css. */
+function setFilm(on: boolean) {
+  if (on) document.documentElement.dataset.film = "";
+  else delete document.documentElement.dataset.film;
+}
+
+/** Once the film can play to its end and the page has stopped working. */
+function whenSettled(film: HTMLVideoElement, go: () => void) {
+  const from = performance.now();
+  let last = from;
+  let smooth = 0;
+  let frame = requestAnimationFrame(function look(now) {
+    smooth = now - last < 34 ? smooth + 1 : 0;
+    last = now;
+    const waited = performance.now() - from;
+    // An iPhone loads nothing before play, and rests instead.
+    const canPlay = film.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA || film.networkState === HTMLMediaElement.NETWORK_IDLE;
+    if ((canPlay && smooth >= SMOOTH) || waited > (canPlay ? SETTLE_MS : STALL_MS)) go();
+    else frame = requestAnimationFrame(look);
+  });
+  return () => cancelAnimationFrame(frame);
+}
 
 function enterDesktop() {
   sessionStorage.setItem(SEEN, "1");
@@ -27,6 +54,7 @@ function show(phase: "lock" | "boot") {
   // How this page began no longer counts. It would keep the screen hidden.
   delete document.documentElement.dataset.start;
   useUI.getState().setOverlay(null);
+  setFilm(phase === "boot");
   useUI.getState().setPhase(phase);
 }
 
@@ -70,10 +98,15 @@ export function Startup() {
       const still = window.setTimeout(end, Math.max(150, CALM_MS - played));
       return () => window.clearTimeout(still);
     }
+    // From here on this decides when it ends, not the stylesheet.
+    if (black.current) black.current.style.animation = "none";
     film.muted = true;
-    film.play()?.catch(() => {}); // Blocked: the watch below moves on.
     let at = -1;
-    let moved = performance.now();
+    let moved = Infinity;
+    const cancel = whenSettled(film, () => {
+      moved = performance.now();
+      film.play()?.catch(() => {}); // Blocked: the watch below moves on.
+    });
     const watch = window.setInterval(() => {
       const now = performance.now();
       if (film.currentTime !== at) {
@@ -82,10 +115,21 @@ export function Startup() {
       }
       if (film.ended || at >= FILM_S - FADE_S || now - moved > STALL_MS) end();
     }, 40);
-    return () => window.clearInterval(watch);
+    return () => {
+      cancel();
+      window.clearInterval(watch);
+    };
   }, [phase, calm]);
 
+  // The desktop is drawn once the lock screen has faded in, or right away when someone is quick.
+  useEffect(() => {
+    if (phase === "boot") return;
+    const draw = window.setTimeout(() => setFilm(false), phase === "ready" ? 0 : 500);
+    return () => window.clearTimeout(draw);
+  }, [phase]);
+
   const open = useCallback(() => {
+    setFilm(false);
     if (timer.current) return;
     if (calm) return enterDesktop();
     setOpening(true);
