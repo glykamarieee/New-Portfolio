@@ -65,7 +65,7 @@ export const FOLDERS: Record<SkillCategory, string> = {
   Backend: "backend",
   Databases: "databases",
   "AI and machine learning": "ai",
-  "IoT and hardware": "hardware",
+  "Networking and IoT": "hardware",
   "Maps and APIs": "apis",
   "Cloud and deployment": "cloud",
   Testing: "testing",

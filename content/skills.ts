@@ -300,9 +300,20 @@ const shelves: Shelf[] = [
         usedFor: "The assistant in Messages. What it says about me comes from the files in this portfolio.",
         file: { name: "gemini.ts", language: "ts", snippet: "assistant-rules.txt", source: from("This site", "lib/assistant/prompt.ts") },
       },
-      { name: "OpenAI", usedFor: "ChatGPT, for questions and ideas while I work." },
+      { name: "ChatGPT", usedFor: "OpenAI's assistant, for questions and ideas while I work.", everyday: true },
       { name: "Claude", usedFor: "Thinking through a problem, and a second look at code and writing.", everyday: true },
       { name: "MCP", usedFor: "Model Context Protocol. Connects Claude to Figma and Vercel, so designs and releases can be worked on from the editor." },
+    ],
+  },
+  {
+    category: "AI and machine learning",
+    group: "AI coding tools",
+    items: [
+      { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
+      { name: "Codex", usedFor: "OpenAI's coding agent, for changes and fixes in a project.", everyday: true },
+      { name: "Antigravity", usedFor: "Google's app for handing coding tasks to AI agents.", everyday: true },
+      { name: "OmniRoute", usedFor: "One address on my computer that passes requests to different AI models." },
+      { name: "Ollama", usedFor: "Runs open AI models on my own computer." },
     ],
   },
   {
@@ -334,12 +345,26 @@ const shelves: Shelf[] = [
     ],
   },
 
-  /* --------------------------------------------------------- IoT and hardware */
+  /* ------------------------------------------------------- Networking and IoT */
   {
-    category: "IoT and hardware",
+    category: "Networking and IoT",
+    group: "Networking",
+    items: [
+      { name: "Cisco Packet Tracer", usedFor: "Practice networks: placing routers and switches, connecting them and testing the result." },
+      { name: "Routing and switching", usedFor: "Getting data from one network to another. Studied in Cisco's CCNA course." },
+      { name: "VLANs", usedFor: "Splitting one network into separate, safer parts." },
+      { name: "Wireless networks", usedFor: "Setting up Wi-Fi. Part of the same Cisco course." },
+    ],
+  },
+  {
+    category: "Networking and IoT",
+    group: "Electronics and robotics",
     items: [
       { name: "ESP32", projects: ["restocksense"], usedFor: "The Wi-Fi board inside each RestockSense dispenser." },
       { name: "HX711 load cell", projects: ["restocksense"], usedFor: "Weighs the soap, so the dashboard knows how much is left." },
+      { name: "Arduino", projects: ["restocksense"], usedFor: "The program on the RestockSense board is an Arduino sketch, written in C++." },
+      { name: "Tinkercad", usedFor: "Trying out circuits on screen before wiring them." },
+      { name: "Robotics" },
     ],
   },
 
@@ -432,6 +457,14 @@ const shelves: Shelf[] = [
   /* ---------------------------------------------------------- developer tools */
   {
     category: "Developer tools",
+    group: "Code editors",
+    items: [
+      { name: "VS Code", usedFor: "Where the code gets written.", everyday: true },
+      { name: "Antigravity IDE", usedFor: "Google's code editor, with AI agents built in.", everyday: true },
+    ],
+  },
+  {
+    category: "Developer tools",
     group: "Everyday",
     items: [
       {
@@ -442,8 +475,6 @@ const shelves: Shelf[] = [
         everyday: true,
       },
       { name: "GitHub", projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"], usedFor: "Sharing code and working with teammates.", everyday: true },
-      { name: "VS Code", usedFor: "Where the code gets written.", everyday: true },
-      { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
       { name: "npm", projects: ["safetrack", "nuu", "restocksense"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
       { name: "ESLint", usedFor: "Catches mistakes before the code runs." },
       { name: "XAMPP", usedFor: "A local server for PHP and MySQL.", everyday: true },

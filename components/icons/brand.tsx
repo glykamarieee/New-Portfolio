@@ -8,8 +8,10 @@
  */
 const flat: Record<string, [color: string, ...skills: string[]]> = {
   android: ["#3ddc84", "WorkManager", "DataStore", "ADB and Android emulator"],
+  arduino: ["#00878f", "Arduino"],
   arcgis: ["#2c7ac3", "Esri ArcGIS"],
   capcut: ["#000000", "CapCut"],
+  cisco: ["#1ba0d7", "Cisco Packet Tracer"],
   claude: ["#d97757", "Claude"],
   claudecode: ["#d97757", "Claude Code"],
   createreactapp: ["#09d3ac", "Create React App"],
@@ -28,7 +30,8 @@ const flat: Record<string, [color: string, ...skills: string[]]> = {
   modelcontextprotocol: ["#000000", "MCP"],
   motion: ["#000000", "Motion"],
   nextdotjs: ["#000000", "Next.js", "Next.js API routes"],
-  openai: ["#000000", "OpenAI"],
+  ollama: ["#000000", "Ollama"],
+  openai: ["#000000", "ChatGPT"],
   openstreetmap: ["#7ebc6f", "OpenStreetMap"],
   react: ["#61dafb", "React", "React Native", "React Native Web", "React Native Maps", "React Native SVG", "AsyncStorage"],
   render: ["#000000", "Render"],
@@ -37,15 +40,18 @@ const flat: Record<string, [color: string, ...skills: string[]]> = {
   vercel: ["#000000", "Vercel"],
   webgl: ["#990000", "WebGL"],
   xml: ["#005fad", "XML"],
+  tinkercad: ["#1477d1", "Tinkercad"],
 };
 
 /** A logo of several colors has a file in /public/brand/logos. Each row is the skills that show it. */
 const full: Record<string, string[]> = {
   aftereffects: ["After Effects"],
+  antigravity: ["Antigravity", "Antigravity IDE"],
   batch: ["Batch"],
   blender: ["Blender"],
   c: ["C"],
   canva: ["Canva"],
+  codex: ["Codex"],
   cplusplus: ["C++"],
   csharp: ["C#"],
   css: ["CSS"],
@@ -76,6 +82,7 @@ const full: Record<string, string[]> = {
   nodejs: ["Node.js"],
   npm: ["npm"],
   numpy: ["NumPy"],
+  omniroute: ["OmniRoute"],
   photoshop: ["Photoshop"],
   php: ["PHP"],
   postgresql: ["PL/pgSQL", "PostgreSQL", "Row Level Security", "pg_cron", "pg_net"],
@@ -95,7 +102,7 @@ const full: Record<string, string[]> = {
   xampp: ["XAMPP"],
 };
 /** Logos that are a whole app tile already, so they need no tile behind them. */
-const TILES = new Set(["aftereffects", "davinciresolve", "lightroom", "photoshop", "premierepro"]);
+const TILES = new Set(["aftereffects", "codex", "davinciresolve", "lightroom", "omniroute", "photoshop", "premierepro"]);
 
 const bySkill = new Map<string, { id: string; color?: string }>([
   ...Object.entries(flat).flatMap(([id, [color, ...skills]]) => skills.map((skill) => [skill, { id, color }] as const)),

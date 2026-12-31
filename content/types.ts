@@ -158,7 +158,7 @@ export type SkillCategory =
   | "Backend"
   | "Databases"
   | "AI and machine learning"
-  | "IoT and hardware"
+  | "Networking and IoT"
   | "Maps and APIs"
   | "Cloud and deployment"
   | "Testing"
