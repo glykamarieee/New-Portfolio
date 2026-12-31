@@ -65,7 +65,7 @@ HTML, CSS, JavaScript, Node.js, C++, ESP32, Supabase, Vercel
 
 | Open | To |
 | --- | --- |
-| [Messages](https://glykamarie.com/?app=messages) | Ask the AI assistant about my work, or anything else |
+| [Messages](https://glykamarie.com/?app=messages) | Ask the AI assistant about my work, or anything else. It uses RAG to answer from real facts |
 | [Blueprint](https://glykamarie.com/?app=blueprint) | Plan a project, see it drawn, and send it to me |
 | [Contacts](https://glykamarie.com/?app=contacts) | Slide between the developer and the video editor, and flip through the cards |
 | [VS Code](https://glykamarie.com/?app=vscode) | Read real code from my projects |
@@ -78,6 +78,16 @@ It works on phones too, where the desktop becomes a home screen. It has light an
 ## Built with
 
 Next.js, React, TypeScript, Tailwind CSS, Motion, Zustand and the Gemini API. Hosted on Vercel, designed in Figma.
+
+### How the assistant answers
+
+The assistant uses retrieval-augmented generation (RAG), so it answers from the facts in `content/` instead of guessing.
+
+1. Before each build, the facts are split into short passages, and Gemini turns each one into an embedding.
+2. A question is searched two ways: by words (BM25) and by meaning (embeddings). The two rankings are joined.
+3. The best eight passages go to Gemini with the question, and the reply streams into the chat.
+
+If the search by meaning does not answer in time, the search by words carries on alone. The code is in [`lib/assistant`](lib/assistant).
 
 ## Run it
 
