@@ -37,6 +37,7 @@
   --color-bad: var(--bad);
 
   --font-jakarta: var(--font-jakarta-file), "Plus Jakarta Sans", var(--font-inter), sans-serif;
+  --font-overpass: var(--font-overpass-file), Overpass, var(--font-inter), sans-serif;
   --font-geist: var(--font-geist-file), Geist, var(--font-inter), sans-serif;
   --font-nuu: var(--font-nuu-file), Candara, var(--font-inter), sans-serif;
 

@@ -93,6 +93,46 @@ export const projects: Project[] = [
     emblem: "safetrack-watch",
   },
   {
+    slug: "queueai",
+    title: "QueueAI",
+    year: "2026",
+    role: "Design and development",
+    tagline: "Take a number, then wait where you like",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Vitest", "Playwright"],
+    problem: "Waiting in line means standing in one place, with no idea how long it will take.",
+    outcome:
+      "QueueAI gives each person a ticket on their phone and each counter one button. Clinics, schools and offices can all use it, and each one's data stays separate. It is still in development, with a live version online.",
+    flow: [
+      { step: "Join", detail: "Scan a code or pick a place. Walk-ins and appointments share one queue." },
+      { step: "Wait", detail: "The ticket shows how many people are ahead and a range of minutes, so there is no need to stand by." },
+      { step: "Call", detail: "Staff press one button. The database picks the ticket, so two counters never call the same one." },
+      { step: "Plan", detail: "Managers see busy hours, reports they can export, and what one more counter would change." },
+    ],
+    sections: [
+      {
+        heading: "Fair to everyone in line",
+        body: "Priority tickets go first, but after a set number in a row a regular ticket is always called. Nobody is held back all day.",
+      },
+      {
+        heading: "Try a change before making it",
+        body: "The what-if simulator plays the queue forward 200 times with the counters and arrivals you choose. It shows the likely wait before anyone changes a schedule.",
+      },
+    ],
+    live: "https://queueai-app.vercel.app",
+    code: "https://github.com/glykamarieee/QueueAI",
+    video: "",
+    images: [
+      { src: "/media/projects/queueai-home.webp", alt: "QueueAI home page: Take a number, wait where you like, beside an example ticket numbered B-042", caption: "The home page, with an example ticket", width: 1600, height: 1000 },
+      { src: "/media/projects/queueai-branch.webp", alt: "A branch page with two services, the people waiting for each, and a box to ask a question", caption: "A branch: join a queue or ask a question", width: 1600, height: 1000 },
+      { src: "/media/projects/queueai-explore.webp", alt: "A search page listing one open branch with four people waiting", caption: "Find a place and see its line", width: 1600, height: 1000 },
+      { src: "/media/projects/queueai-signup.webp", alt: "The sign-up form, shaped like a paper ticket", caption: "Sign up, on a ticket", width: 1600, height: 1000 },
+      { src: "/media/projects/queueai-phone.webp", alt: "The QueueAI home page on a phone, with the example ticket below", caption: "On a phone", width: 780, height: 1688 },
+      { src: "/media/projects/queueai-phone-branch.webp", alt: "A branch page on a phone with a Join queue button under each service", caption: "Join a queue from a phone", width: 780, height: 1688 },
+    ],
+    color: { base: "#1f3a5f", ink: "#ffffff" },
+    emblem: "queueai",
+  },
+  {
     slug: "nuu",
     title: "NÚU Cafe",
     year: "2026",

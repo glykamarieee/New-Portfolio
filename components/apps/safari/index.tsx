@@ -15,6 +15,7 @@ import { Lightbox } from "../../ui/lightbox";
 import { Act, Away, type PageProps } from "./kit";
 import { NuuPage } from "./pages/nuu";
 import { PlainPage } from "./pages/plain";
+import { QueueAiPage } from "./pages/queueai";
 import { RestockSensePage } from "./pages/restocksense";
 import { SafeTrackPage } from "./pages/safetrack";
 import { WatchPage } from "./pages/watch";
@@ -24,6 +25,7 @@ const START = "Start Page";
 const pages: Record<string, ComponentType<PageProps>> = {
   safetrack: SafeTrackPage,
   "safetrack-watch": WatchPage,
+  queueai: QueueAiPage,
   nuu: NuuPage,
   restocksense: RestockSensePage,
 };

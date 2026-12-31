@@ -41,6 +41,16 @@ Kotlin, Jetpack Compose, Wear OS, Material 3, WorkManager, OkHttp, Supabase
 
 [Case study](https://glykamarie.com/?app=safari&project=safetrack-watch) | [Code](https://github.com/glykamarieee/SafeTrack-Wear-Os)
 
+### QueueAI
+
+A queue management platform for clinics, schools and offices, in development. People take a ticket on their phone, staff call the next one with a single button, and priority tickets can never hold back everyone else.
+
+<img src="public/media/projects/queueai-home.webp" alt="QueueAI home page: Take a number, wait where you like, beside an example ticket" width="600">
+
+Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Vitest, Playwright
+
+[Case study](https://glykamarie.com/?app=safari&project=queueai) | [Live site](https://queueai-app.vercel.app) | [Code](https://github.com/glykamarieee/QueueAI)
+
 ### NÚU Cafe
 
 A cafe website you walk into: scroll from the door, past the bamboo columns, to a table. The hall and every dish on the menu are modeled and rendered in Blender. A design concept for a real cafe in Mactan, Cebu.

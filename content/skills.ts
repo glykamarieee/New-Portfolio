@@ -35,7 +35,7 @@ const shelves: Shelf[] = [
       {
         name: "TypeScript",
         level: 4,
-        projects: ["safetrack", "nuu"],
+        projects: ["safetrack", "nuu", "queueai"],
         usedFor: "Every app I start, so a wrong shape fails in the editor and not in front of a user.",
         file: { name: "typescript.ts", language: "ts", snippet: "describe-event.txt", source: from("SafeTrack", "hooks/useGuardianSosRealtime.ts") },
       },
@@ -78,7 +78,7 @@ const shelves: Shelf[] = [
       { name: "SQL", projects: ["safetrack"], usedFor: "Tables, access rules and queries for SafeTrack." },
       {
         name: "PL/pgSQL",
-        projects: ["safetrack"],
+        projects: ["safetrack", "queueai"],
         usedFor: "Checks inside the database, such as whether a child has left a safe zone.",
         file: { name: "safe-zones.sql", language: "sql", snippet: "safe-zones.txt", source: from("SafeTrack", "supabase/migrations/20261128_safe_zone_accuracy_aware.sql", "supabase/migrations") },
       },
@@ -113,20 +113,20 @@ const shelves: Shelf[] = [
       {
         name: "React",
         level: 4,
-        projects: ["nuu"],
+        projects: ["nuu", "queueai"],
         usedFor: "Interfaces with a lot of state, like the windows on this site.",
         file: { name: "react.tsx", language: "tsx", snippet: "use-in-view.txt", source: from("An earlier site", "lib/hooks/useInView.ts") },
       },
       {
         name: "Next.js",
-        projects: ["nuu"],
+        projects: ["nuu", "queueai"],
         usedFor: "Routing, server rendering and API routes in one project.",
         file: { name: "nextjs.ts", language: "ts", snippet: "chat-route.txt", source: from("This site", "app/api/chat/route.ts") },
       },
       {
         name: "Tailwind CSS",
         level: 4,
-        projects: ["nuu"],
+        projects: ["nuu", "queueai"],
         usedFor: "Styling from one set of design tokens, in light and dark.",
         file: { name: "tailwind.css", language: "css", snippet: "tokens.txt", source: from("An earlier site", "styles/tokens.css") },
       },
@@ -261,8 +261,8 @@ const shelves: Shelf[] = [
     category: "Databases",
     group: "Databases",
     items: [
-      { name: "PostgreSQL", projects: ["safetrack"], usedFor: "Where SafeTrack keeps families, locations and alerts." },
-      { name: "Supabase", projects: ["safetrack", "safetrack-watch", "restocksense"], usedFor: "Accounts, live updates and storage on top of PostgreSQL." },
+      { name: "PostgreSQL", projects: ["safetrack", "queueai"], usedFor: "Where SafeTrack keeps families and alerts, and where QueueAI picks the next ticket." },
+      { name: "Supabase", projects: ["safetrack", "safetrack-watch", "restocksense", "queueai"], usedFor: "Accounts, live updates and storage on top of PostgreSQL." },
       { name: "MySQL", level: 3, file: { name: "mysql.sql", language: "sql" } },
       { name: "Cloud Firestore", usedFor: "Live queue data in QueueFree, a team project." },
     ],
@@ -271,7 +271,7 @@ const shelves: Shelf[] = [
     category: "Databases",
     group: "Supabase features",
     items: [
-      { name: "Supabase Auth", projects: ["safetrack"], usedFor: "Sign-in for SafeTrack." },
+      { name: "Supabase Auth", projects: ["safetrack", "queueai"], usedFor: "Sign-in for SafeTrack." },
       {
         name: "Supabase Realtime",
         projects: ["safetrack"],
@@ -281,7 +281,7 @@ const shelves: Shelf[] = [
       { name: "Supabase Storage", projects: ["safetrack"], usedFor: "Profile pictures in SafeTrack." },
       {
         name: "Row Level Security",
-        projects: ["safetrack"],
+        projects: ["safetrack", "queueai"],
         usedFor: "Rules in the database for who may read each row, such as a guardian and their own children.",
         file: { name: "row-level-security.sql", language: "sql", snippet: "private-table.txt", source: from("SafeTrack", "supabase/migrations/20260923_child_mobile_devices_rls.sql") },
       },
@@ -417,7 +417,7 @@ const shelves: Shelf[] = [
   {
     category: "Cloud and deployment",
     items: [
-      { name: "Vercel", projects: ["safetrack", "nuu", "restocksense"], usedFor: "Hosts this site, NÚU Cafe, RestockSense and SafeTrack's web version." },
+      { name: "Vercel", projects: ["safetrack", "nuu", "restocksense", "queueai"], usedFor: "Hosts this site, NÚU Cafe, QueueAI, RestockSense and SafeTrack's web version." },
       { name: "Render", projects: ["safetrack"], usedFor: "Hosts SafeTrack's AI service." },
       {
         name: "Docker",
@@ -444,6 +444,8 @@ const shelves: Shelf[] = [
         usedFor: "Checks SafeTrack's screens and rules.",
         file: { name: "jest.test.tsx", language: "tsx", snippet: "choose-child-test.txt", source: from("SafeTrack", "__tests__/dashboard/multi-child.test.tsx") },
       },
+      { name: "Vitest", projects: ["queueai"], usedFor: "Checks QueueAI's forecasts, simulator and reports." },
+      { name: "Playwright", projects: ["queueai"], usedFor: "Opens QueueAI in a real browser and walks through it as a visitor or as staff." },
       { name: "React Native Testing Library", projects: ["safetrack"], usedFor: "Presses buttons and reads the screen the way a person would." },
       {
         name: "pytest",
@@ -481,13 +483,13 @@ const shelves: Shelf[] = [
     items: [
       {
         name: "Git",
-        projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"],
+        projects: ["safetrack", "safetrack-watch", "nuu", "restocksense", "queueai"],
         usedFor: "Version history for every project.",
         file: { name: "git.sh", language: "bash", snippet: "git.txt" },
         everyday: true,
       },
-      { name: "GitHub", projects: ["safetrack", "safetrack-watch", "nuu", "restocksense"], usedFor: "Sharing code and working with teammates.", everyday: true },
-      { name: "npm", projects: ["safetrack", "nuu", "restocksense"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
+      { name: "GitHub", projects: ["safetrack", "safetrack-watch", "nuu", "restocksense", "queueai"], usedFor: "Sharing code and working with teammates.", everyday: true },
+      { name: "npm", projects: ["safetrack", "nuu", "restocksense", "queueai"], usedFor: "Installs packages and runs scripts in JavaScript projects.", everyday: true },
       { name: "ESLint", usedFor: "Catches mistakes before the code runs." },
       { name: "XAMPP", usedFor: "A local server for PHP and MySQL.", everyday: true },
     ],

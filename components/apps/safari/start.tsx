@@ -20,14 +20,16 @@ type Go = (slug: string) => void;
 
 /** Where each product stands. `left` and `width` are shares of the stage, `up` is how far back it stands. */
 const spots: Record<string, { left: number; up: number; width: number; layer: number; drift: number }> = {
-  restocksense: { left: 23, up: 9.5, width: 45, layer: 2, drift: 14 },
-  safetrack: { left: 11.5, up: 3.4, width: 14, layer: 3, drift: 30 },
-  nuu: { left: 64.5, up: 3.4, width: 14, layer: 3, drift: 26 },
-  "safetrack-watch": { left: 82, up: 3.4, width: 11.6, layer: 3, drift: 34 },
+  restocksense: { left: 28, up: 9.5, width: 41, layer: 2, drift: 14 },
+  queueai: { left: 2.5, up: 5.2, width: 13, layer: 3, drift: 24 },
+  safetrack: { left: 18, up: 3, width: 13.6, layer: 4, drift: 30 },
+  nuu: { left: 66, up: 3.4, width: 13.6, layer: 3, drift: 26 },
+  "safetrack-watch": { left: 84, up: 3.4, width: 11.6, layer: 3, drift: 34 },
 };
 const voices: Record<string, string> = {
   safetrack: "font-jakarta font-extrabold tracking-[-0.06em]",
   "safetrack-watch": "font-jakarta font-extrabold tracking-[-0.06em]",
+  queueai: "font-overpass font-extrabold tracking-[-0.055em]",
   nuu: "font-nuu",
   restocksense: "font-geist font-light tracking-[-0.07em]",
 };
@@ -176,7 +178,7 @@ function Slides({ go }: { go: Go }) {
               <p className={`mt-4 text-[38px] leading-[.98] ${voices[p.slug] ?? plainVoice}`}>{p.title}</p>
               <p className="mt-2 max-w-[24ch] text-base leading-[1.35] opacity-90">{p.tagline}</p>
             </div>
-            <div aria-hidden="true" className={`absolute ${p.slug === "safetrack" || p.slug === "nuu" ? "left-1/2 top-[212px] w-[232px] -translate-x-1/2" : watch ? "left-1/2 top-[214px] w-[196px] -translate-x-1/2" : "-right-[38%] bottom-9 w-[126%]"}`}>
+            <div aria-hidden="true" className={`absolute ${["safetrack", "nuu", "queueai"].includes(p.slug) ? "left-1/2 top-[212px] w-[232px] -translate-x-1/2" : watch ? "left-1/2 top-[214px] w-[196px] -translate-x-1/2" : "-right-[38%] bottom-9 w-[126%]"}`}>
               <Product slug={p.slug} eager={i < 2} strap={0.3} sizes="380px" />
             </div>
             <button type="button" onClick={() => go(p.slug)} aria-label={`Open ${p.title}`} className="absolute inset-0 rounded-[30px] outline-offset-[-6px] outline-current" />
@@ -222,13 +224,19 @@ function Closeups({ go }: { go: Go }) {
       ),
     },
     {
-      slug: "restocksense", title: "Take some soap", says: "Watch the level fall, then refill it.", wide: true, full: true, dark: false, paint: "#e1e3e1",
+      slug: "restocksense", title: "Take some soap", says: "Watch the level fall, then refill it.", wide: true, dark: false, paint: "#e1e3e1",
       art: (
         <div className="absolute inset-y-0 right-0 @3xl:right-6">
           <Crop src="/media/projects/restocksense-detail.webp" of={LAPTOP_SCREEN} box={[592, 292, 470, 462]} alt="" radius={0} sizes="840px" className="h-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]" />
           <i className="absolute inset-y-0 -left-px w-[90px] bg-[linear-gradient(90deg,#e1e3e1,transparent)]" />
           <i className="absolute inset-y-0 -right-px w-[40px] bg-[linear-gradient(270deg,#e1e3e1,transparent)]" />
         </div>
+      ),
+    },
+    {
+      slug: "queueai", title: "Call the next ticket", says: "See who goes first, and why.", wide: false, dark: true, paint: "#1f3a5f",
+      art: (
+        <Crop src="/media/projects/queueai-home.webp" of={LAPTOP_SCREEN} box={[796, 142, 460, 362]} alt="" radius={10} sizes="300px" className="!absolute -right-[112px] top-[44%] w-[262px] -translate-y-1/2 rotate-[7deg] shadow-[0_20px_40px_-14px_rgb(0_0_0/.6)] transition-transform duration-500 ease-out-soft group-hover:-translate-x-4 group-hover:rotate-[3deg] @3xl:-right-[136px] @3xl:w-[300px]" />
       ),
     },
   ];

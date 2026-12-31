@@ -544,6 +544,15 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
       </g>
     ),
   },
+  queueai: {
+    tint: "slate",
+    load: (
+      <>
+        {print("queueai-home", [38, 6, 52, 41], [796, 142, 460], 9)}
+        {handset("queueai-phone", 18, 3, -7)}
+      </>
+    ),
+  },
   nuu: {
     tint: "bamboo",
     load: (

@@ -40,3 +40,12 @@ export const isShake = (readings: number[], turn: number) => turn >= SHAKE.turn 
 export const SCALE = { snap: 5, smoothing: 0.5 };
 export const steady = (before: number | null, grams: number) =>
   before === null || Math.abs(grams - before) > SCALE.snap ? grams : before + (grams - before) * SCALE.smoothing;
+
+/** QueueAI: supabase/migrations/0006_queue_engine.sql. After this many priority tickets in a row, a regular one goes. */
+export const PRIORITY_RATIO = 2;
+export function nextTicket(waiting: { priority: boolean }[], streak: number, ratio = PRIORITY_RATIO): { at: number; streak: number } | null {
+  const regular = waiting.findIndex((t) => !t.priority);
+  const priority = waiting.findIndex((t) => t.priority);
+  if (priority >= 0 && (streak < ratio || regular < 0)) return { at: priority, streak: Math.min(streak + 1, ratio) };
+  return regular < 0 ? null : { at: regular, streak: 0 };
+}

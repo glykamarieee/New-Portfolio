@@ -13,7 +13,7 @@ import { CRAFT } from "./craft";
 /* --------------------------------------------------------------- short bio */
 
 /** The two halves of the offer, marked with a pen. */
-const MARKED = ["build your product", "cut the film"];
+const MARKED = ["web and mobile applications", "edit the films"];
 
 /** Cuts a text at the phrases it contains, in order. */
 function cut(text: string, phrases: string[]): { text: string; phrase: boolean }[] {
@@ -64,6 +64,7 @@ interface Smart { find: string; project?: string; pass?: string }
 const SMART: Smart[] = [
   { find: "SafeTrack", project: "safetrack" },
   { find: "NÚU Cafe", project: "nuu" },
+  { find: "QueueAI", project: "queueai" },
   { find: "RestockSense", project: "restocksense" },
   { find: "third in a UI/UX Figma competition", pass: "uiux-figma-3rd-place" },
   { find: "TOPCIT exam at Level 2", pass: "topcit-level-2" },

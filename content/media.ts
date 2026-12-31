@@ -126,6 +126,40 @@ export const albums: Album[] = [
     ],
   },
   {
+    name: "QueueAI",
+    color: "#1f3a5f",
+    photos: [
+      {
+        src: "/media/projects/queueai-home.webp",
+        alt: "QueueAI home page beside an example ticket",
+        caption: "Take a number",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/queueai-branch.webp",
+        alt: "A QueueAI branch with two services to join",
+        caption: "A branch and its services",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/queueai-signup.webp",
+        alt: "The QueueAI sign-up form, shaped like a ticket",
+        caption: "Sign up, on a ticket",
+        width: 1600,
+        height: 1000,
+      },
+      {
+        src: "/media/projects/queueai-phone.webp",
+        alt: "QueueAI on a phone",
+        caption: "On a phone",
+        width: 780,
+        height: 1688,
+      },
+    ],
+  },
+  {
     name: "RestockSense",
     color: "#d3ddd3",
     photos: [

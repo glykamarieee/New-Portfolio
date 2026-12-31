@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fillLevel, insideZone, isShake, SOS_CANCEL, SOS_HOLD, steady } from "../lib/rules/index.ts";
+import { fillLevel, insideZone, isShake, nextTicket, SOS_CANCEL, SOS_HOLD, steady } from "../lib/rules/index.ts";
 
 test("a poor indoor fix does not report a child as gone", () => {
   assert.equal(insideZone(true, 190, 100, 100), true);
@@ -37,4 +37,16 @@ test("the scale averages noise and jumps to real changes", () => {
   assert.equal(steady(null, 300), 300);
   assert.equal(steady(300, 304), 302, "small noise moves it half way");
   assert.equal(steady(300, 285), 285, "a press of the pump shows at once");
+});
+
+test("priority tickets go first, but never more than two in a row while others wait", () => {
+  const line = [false, true, true, true, false].map((priority) => ({ priority }));
+  const order: boolean[] = [];
+  for (let streak = 0, next = nextTicket(line, streak); next; next = nextTicket(line, streak)) {
+    order.push(line.splice(next.at, 1)[0].priority);
+    streak = next.streak;
+  }
+  assert.deepEqual(order, [true, true, false, true, false]);
+  assert.equal(nextTicket([], 0), null);
+  assert.deepEqual(nextTicket([{ priority: true }], 2), { at: 0, streak: 2 }, "nobody else is waiting");
 });

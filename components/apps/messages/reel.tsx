@@ -85,10 +85,28 @@ function Soap({ on, calm }: { on: boolean; calm: boolean }) {
   );
 }
 
+/** A line of tickets that moves up one place at a time. */
+function Line({ on, calm }: { on: boolean; calm: boolean }) {
+  return (
+    <span className="absolute inset-0 block bg-[#1f3a5f]">
+      <motion.span className="absolute right-[27%] top-[20%] flex gap-[10px] font-overpass" initial={false} animate={{ x: on && !calm ? ["0%", "16%", "16%", "33%", "33%", "50%"] : "0%" }} transition={{ duration: on && !calm ? 4.6 : 0, times: [0, 0.12, 0.42, 0.54, 0.84, 1], ease: soft }}>
+        {["A-017", "P-016", "A-014", "P-013", "A-012"].map((label) => (
+          <span key={label} className={`tnum block rounded-[6px] px-3 py-2 text-lg font-extrabold leading-none text-[#20262d] ${label[0] === "P" ? "bg-[#f6b93b]" : "bg-[#f5f5f2]"}`}>{label}</span>
+        ))}
+      </motion.span>
+      <motion.span className="absolute right-[5%] top-[14%] block w-[24%]" initial={false} animate={{ y: on || calm ? "0%" : "40%" }} transition={{ duration: calm ? 0 : 0.9, ease: soft }}>
+        <PhoneFrame bar={false}><Image src="/media/projects/queueai-phone.webp" alt="" fill sizes="120px" className="object-cover" /></PhoneFrame>
+      </motion.span>
+      <i className="absolute inset-0 bg-[linear-gradient(80deg,rgb(16_32_56/.86),transparent_60%)]" />
+    </span>
+  );
+}
+
 const SCENES: { slug: string; art: (p: { on: boolean; calm: boolean }) => ReactNode }[] = [
   { slug: "nuu", art: Cafe },
   { slug: "safetrack", art: Home },
   { slug: "restocksense", art: Soap },
+  { slug: "queueai", art: Line },
 ];
 
 /** The projects, playing in turn. Moving the pointer along the card picks one. */
