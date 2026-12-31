@@ -32,6 +32,8 @@ const initials = (name: string) => {
 const LABEL = 15;
 const SHORT: Partial<Record<SkillCategory, string>> = { "AI and machine learning": "AI", "Cloud and deployment": "Cloud", "Mobile and wearable": "Mobile", "Networking and IoT": "Networks", "Design and 3D": "Design", "Developer tools": "Tools", "Video and filming": "Video", "Learning now": "Learning" };
 /** A skill used in more projects gets more of the chip. */
+/** The largest text at which the longest word of a name stays inside its cell. */
+const fits = (c: { w: number; skill: Skill }) => (c.w - 3) / (Math.max(...c.skill.name.split(" ").map((word) => word.length)) * 0.6);
 const weigh = (s: Skill) => 1 + Math.max(0, projectsUsing(s.projects).length - 1) * 0.65;
 
 const types = byType(site.skills)
@@ -156,11 +158,11 @@ export function Die({ picked, type, project, found, onPick, onType, still }: {
                     const body = (
                       <>
                         {c.text ? (
-                          <span className="font-semibold leading-[1.12] tracking-[-0.01em]" style={{ fontSize: near === b ? 12.5 / zoom : c.text }}>{near === b ? c.skill.name : (c.mark ?? c.skill.name)}</span>
+                          <span className="font-semibold leading-[1.12] tracking-[-0.01em]" style={{ fontSize: near === b ? Math.min(12.5 / zoom, fits(c)) : c.text }}>{near === b ? c.skill.name : (c.mark ?? c.skill.name)}</span>
                         ) : (
                           <>
                             <Brand name={c.skill.name} size={Math.min(c.w, c.h) * (near === b ? 0.4 : c.w < 30 ? 0.62 : 0.52)} />
-                            {near === b && <span className="mt-[5%] max-w-full px-[3%] font-medium leading-[1.15]" style={{ fontSize: 11 / zoom }}>{c.skill.name}</span>}
+                            {near === b && <span className="mt-[5%] max-w-full px-[3%] font-medium leading-[1.15]" style={{ fontSize: Math.min(11 / zoom, fits(c)) }}>{c.skill.name}</span>}
                           </>
                         )}
                       </>

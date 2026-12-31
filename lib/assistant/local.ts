@@ -138,7 +138,7 @@ const TYPES: [RegExp, string[]][] = [
   [/\b(front[ -]?end|user interface|ui code|css|animation)\b/, ["Frontend"]],
   [/\b(back[ -]?end|servers?|apis?)\b/, ["Backend", "Maps and APIs"]],
   [/\b(databases?|sql|data)\b/, ["Databases"]],
-  [/\b(ai|machine learning|ml|artificial intelligence|models?)\b/, ["AI and machine learning"]],
+  [/\b(ai|machine learning|ml|artificial intelligence|models?|llms?|rag)\b/, ["AI and machine learning"]],
   [/\b(mobile|phone|android|ios|watch)\b/, ["Mobile and wearable"]],
   [/\b(hardware|arduino|esp32|iot|sensors?|electronics|circuits?|robot\w*|network\w*|cisco|routing|switching)\b/, ["Networking and IoT"]],
   [/\b(test\w*|qa|quality)\b/, ["Testing"]],

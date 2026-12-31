@@ -307,6 +307,17 @@ const shelves: Shelf[] = [
   },
   {
     category: "AI and machine learning",
+    group: "Working with LLMs",
+    items: [
+      { name: "LLM integration", usedFor: "Connecting a language model to an app, like Gemini to Messages on this site." },
+      { name: "RAG", usedFor: "Retrieval-augmented generation: finding the right documents first, so a model answers from them." },
+      { name: "Grounded answers", usedFor: "Keeping the assistant in Messages to the facts in this portfolio." },
+      { name: "Streaming responses", usedFor: "Showing a reply in Messages while the model is still writing it." },
+      { name: "Model fallback", usedFor: "When one Gemini model is busy, the next one answers." },
+    ],
+  },
+  {
+    category: "AI and machine learning",
     group: "AI coding tools",
     items: [
       { name: "Claude Code", usedFor: "Help with writing, checking and understanding code.", everyday: true },
@@ -335,6 +346,7 @@ const shelves: Shelf[] = [
         usedFor: "Spotting movement that does not fit a child's own routine, with an Isolation Forest.",
         file: { name: "isolation-forest.py", language: "python", snippet: "isolation-forest.txt", source: from("SafeTrack", "ai-service/detection/anomaly_detector.py") },
       },
+      { name: "Isolation Forest", projects: ["safetrack"], usedFor: "The model that learns a child's usual movement and spots what does not fit." },
       { name: "Feature engineering", projects: ["safetrack"], usedFor: "Turning raw locations into distance, speed and time of day." },
       {
         name: "Model evaluation",
