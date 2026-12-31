@@ -303,7 +303,6 @@ const shelves: Shelf[] = [
       { name: "OpenAI", usedFor: "ChatGPT, for questions and ideas while I work." },
       { name: "Claude", usedFor: "Thinking through a problem, and a second look at code and writing.", everyday: true },
       { name: "MCP", usedFor: "Model Context Protocol. Connects Claude to Figma and Vercel, so designs and releases can be worked on from the editor." },
-      { name: "Prompt engineering", usedFor: "The rules that keep the assistant in Messages on the facts, and private details out of it." },
     ],
   },
   {
