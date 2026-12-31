@@ -19,10 +19,10 @@ import { Button, Todo } from "../ui/bits";
 import { Donut } from "./reminders/donut";
 import { Easing, Keyframes } from "./reminders/pieces";
 
-/** Something to play with for each thing being learned. */
+/** Something to play with for each thing learned. */
 const PIECES: Record<string, { Piece: ComponentType; about: string }> = {
   "After Effects": { Piece: Keyframes, about: "Two moments in time, and everything that happens between them. Slide across the picture to scrub." },
-  Blender: { Piece: Donut, about: "3D starts where it starts for everyone: with a donut. Drag to turn it, or move across it to see the wires." },
+  Blender: { Piece: Donut, about: "Drag the donut to turn it, or move across it to see the wires." },
   "Motion graphics": { Piece: Easing, about: "The curve decides how a move feels. Pull the two blue handles." },
 };
 
@@ -144,8 +144,14 @@ function Learning({ item, wide }: { item: LearningItem; wide: boolean }) {
 
 function Finished({ item, tilt, color }: { item: LearningItem; tilt: number; color: string }) {
   const paper = site.certificates.find((c) => c.id === item.certificate);
+  const { Piece, about } = PIECES[item.title] ?? {};
   return (
     <li>
+      {Piece && (
+        <div className="relative mb-4 aspect-[340/212] w-full overflow-hidden rounded-[12px] shadow-[0_0_0_0.5px_rgb(0_0_0/.3),0_10px_24px_-14px_rgb(0_0_0/.6)]">
+          <Piece />
+        </div>
+      )}
       {paper?.image && (
         <button
           type="button"
@@ -166,7 +172,7 @@ function Finished({ item, tilt, color }: { item: LearningItem; tilt: number; col
         <Ring done color={color} />
         <div className="min-w-0">
           <h3 className="text-base font-semibold leading-[22px]">{item.title}</h3>
-          <p className="text-label-2">{item.note}</p>
+          <p className="text-label-2">{[item.note, about].filter(Boolean).join(" ")}</p>
           <p className="tnum text-sm text-label-2">{month(item.done)}</p>
         </div>
       </div>

@@ -85,7 +85,8 @@ export const useDesktop = create<DesktopState>()(
     }),
     {
       name: "gm.desktop",
-      version: 2,
+      // Raise this by one whenever the to-do list in content/extras.ts changes.
+      version: 3,
       skipHydration: true,
       // The first note changed. Someone who has been here before gets the new one, where they left it.
       migrate: (old) => {

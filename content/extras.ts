@@ -6,17 +6,17 @@ export const todos: StickyItem[] = [
   { text: "Pass TOPCIT Level 2", done: true },
   { text: "Place in a Figma competition", done: true },
   { text: "Finish my capstone", done: true },
+  { text: "Build a cafe in Blender", done: true },
   { text: "Get good at After Effects", done: false },
-  { text: "Get better at Blender", done: false },
   { text: "Meet my first client", done: false },
 ];
 
 // Reminders.
 export const learning: LearningItem[] = [
   { title: "After Effects", note: "", done: "" },
-  { title: "Blender", note: "", done: "" },
   { title: "Motion graphics", note: "", done: "" },
   { title: "TOPCIT, Competency Level 2", note: "Passed the 14th examination.", done: "2026", certificate: "topcit-level-2" },
+  { title: "Blender", note: "Modeled the hall and the whole menu for the NÚU Cafe website.", done: "2026" },
   { title: "UI/UX in Figma", note: "3rd place in the UCLM CCS competition.", done: "2026-03", certificate: "uiux-figma-3rd-place" },
 ];
 
