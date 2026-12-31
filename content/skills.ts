@@ -310,7 +310,7 @@ const shelves: Shelf[] = [
     group: "Working with LLMs",
     items: [
       { name: "LLM integration", usedFor: "Connecting a language model to an app, like Gemini to Messages on this site." },
-      { name: "RAG", usedFor: "Retrieval-augmented generation: finding the right documents first, so a model answers from them." },
+      { name: "RAG", usedFor: "The assistant in Messages searches the facts about my work by words and by meaning, then answers from what it finds." },
       { name: "Grounded answers", usedFor: "Keeping the assistant in Messages to the facts in this portfolio." },
       { name: "Streaming responses", usedFor: "Showing a reply in Messages while the model is still writing it." },
       { name: "Model fallback", usedFor: "When one Gemini model is busy, the next one answers." },

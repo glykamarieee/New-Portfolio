@@ -3,8 +3,11 @@ import { test } from "node:test";
 import { actions, MAX_BUTTONS, splitter } from "../lib/assistant/actions";
 import { bubbles, pieces } from "../lib/assistant/bubbles";
 import { LIMITS, readTurns } from "../lib/assistant/config";
+import { passages } from "../lib/assistant/knowledge";
 import { answerFromFiles, type Said } from "../lib/assistant/local";
-import { instructions, rightNow } from "../lib/assistant/prompt";
+import { instructionsFor, rightNow } from "../lib/assistant/prompt";
+import { byMeaning, join } from "../lib/assistant/retrieve";
+import { search } from "../lib/assistant/search";
 import { site } from "../lib/content";
 import { limiter } from "../lib/rate-limit";
 
@@ -63,6 +66,7 @@ test("unfinished and oversized codes do no harm", () => {
 });
 
 test("the assistant knows the content, but not the private parts", () => {
+  const instructions = instructionsFor(passages);
   for (const p of site.projects) assert.ok(instructions.includes(p.title), p.title);
   for (const c of site.certificates) assert.ok(instructions.includes(c.title), c.title);
   assert.ok(!instructions.includes(site.profile.email), "email address");
@@ -70,6 +74,19 @@ test("the assistant knows the content, but not the private parts", () => {
   assert.ok(!instructions.includes(String(site.profile.latitude)), "coordinates");
   assert.ok(!instructions.includes("[TODO]") && !instructions.includes("undefined"));
   assert.ok(instructions.length < 40_000, `${instructions.length} characters`);
+});
+
+test("the search finds the facts that fit the question", async () => {
+  const ids = async (...asked: string[]) => (await search(asked.map((text) => ({ role: "user" as const, text })))).found.map((p) => p.id);
+  assert.ok((await ids("Which tools does Glyka edit video with?")).slice(0, 3).includes("skills/video-and-filming-software"));
+  assert.ok((await ids("How does the SafeTrack watch send an SOS?")).includes("safetrack-watch/how-it-works"));
+  assert.ok((await ids("Tell me about RestockSense", "How does it work?")).includes("restocksense/how-it-works"), "a follow-up question");
+  assert.deepEqual(await ids("???"), []);
+  // Every project is still named when nothing was found.
+  for (const p of site.projects) assert.ok(instructionsFor([]).includes(p.title), p.title);
+  assert.equal(new Set(passages.map((p) => p.id)).size, passages.length, "every passage has its own name");
+  assert.deepEqual(byMeaning([[0, 1], [1, 0.1], undefined], [1, 0]), [1]);
+  assert.deepEqual(join([[2, 1], [1, 3]], 2), [1, 2]);
 });
 
 test("suggested questions are cut out of a reply too", () => {

@@ -1,8 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
 import { splitter } from "@/lib/assistant/actions";
 import { LIMITS, MODELS, readTurns, type Line, type Reason } from "@/lib/assistant/config";
-import { instructions, rightNow } from "@/lib/assistant/prompt";
+import { instructionsFor, rightNow } from "@/lib/assistant/prompt";
 import { firstToSpeak } from "@/lib/assistant/race";
+import { search } from "@/lib/assistant/search";
 import { limiter } from "@/lib/rate-limit";
 
 export const maxDuration = 30;
@@ -32,6 +33,10 @@ export async function POST(request: Request) {
   const ai = new GoogleGenAI({ apiKey });
   const models = inOrder();
   const asked = Date.now();
+  // Retrieval first: find the facts that fit this question, then let the model answer from them.
+  const { found, how } = await search(turns, ai, signal);
+  console.info(`Found by ${how} in ${Date.now() - asked} ms: ${found.map((p) => p.id).join(", ") || "nothing"}`);
+  const system = `${instructionsFor(found)}\n\n${rightNow()}`;
   const reasons: Reason[] = [];
   try {
     const { winner, events } = await firstToSpeak<Event>({
@@ -40,7 +45,7 @@ export async function POST(request: Request) {
           ai.interactions.create(
             {
               model: id,
-              system_instruction: `${instructions}\n\n${rightNow()}`,
+              system_instruction: system,
               input: turns.map(({ role, text }) => ({
                 type: role === "user" ? ("user_input" as const) : ("model_output" as const),
                 content: [{ type: "text" as const, text }],

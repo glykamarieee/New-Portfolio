@@ -7,6 +7,8 @@ const root = new URL("../", import.meta.url);
 
 registerHooks({
   resolve(specifier, context, next) {
+    // Installed packages find their own files.
+    if (context.parentURL?.includes("/node_modules/")) return next(specifier, context);
     const url = specifier.startsWith("@/")
       ? new URL(specifier.slice(2), root)
       : specifier.startsWith(".") && context.parentURL?.startsWith("file:")
