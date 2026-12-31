@@ -41,9 +41,9 @@ Kotlin, Jetpack Compose, Wear OS, Material 3, WorkManager, OkHttp, Supabase
 
 [Case study](https://glykamarie.com/?app=safari&project=safetrack-watch) | [Code](https://github.com/glykamarieee/SafeTrack-Wear-Os)
 
-### QueueAI
+### QueueAI (ongoing)
 
-A queue management platform for clinics, schools and offices, in development. People take a ticket on their phone, staff call the next one with a single button, and priority tickets can never hold back everyone else.
+A queue management platform for clinics, schools and offices. People take a ticket on their phone, staff call the next one with a single button, and priority tickets can never hold back everyone else.
 
 <img src="public/media/projects/queueai-home.webp" alt="QueueAI home page: Take a number, wait where you like, beside an example ticket" width="600">
 

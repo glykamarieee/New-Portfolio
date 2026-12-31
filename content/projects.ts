@@ -101,7 +101,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Vitest", "Playwright"],
     problem: "Waiting in line means standing in one place, with no idea how long it will take.",
     outcome:
-      "QueueAI gives each person a ticket on their phone and each counter one button. Clinics, schools and offices can all use it, and each one's data stays separate. It is still in development, with a live version online.",
+      "QueueAI gives each person a ticket on their phone and each counter one button. Clinics, schools and offices can all use it, and each one's data stays separate. This is an ongoing project, with a live version already online.",
     flow: [
       { step: "Join", detail: "Scan a code or pick a place. Walk-ins and appointments share one queue." },
       { step: "Wait", detail: "The ticket shows how many people are ahead and a range of minutes, so there is no need to stand by." },

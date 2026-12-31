@@ -93,7 +93,7 @@ function Hero({ project: p, go }: PageProps) {
           <div>
             <div className="flex items-start gap-4">
               <ProjectIcon slug={p.slug} size={62} eager className="rounded-[14px] ring-1 ring-white/30" />
-              <p className="pt-1 text-sm font-medium leading-[1.5]">{p.role}<br />{p.year}, in development</p>
+              <p className="pt-1 text-sm font-medium leading-[1.5]">{p.role}<br />{p.year}, ongoing</p>
             </div>
             <h2 className="mt-7 text-[min(76px,19cqw)] font-extrabold leading-[.92] tracking-[-0.05em] @5xl:text-[112px]">{p.title}</h2>
             <p className="mt-4 max-w-[26ch] text-[22px] [text-wrap:balance] leading-[1.24] tracking-[-0.015em] @3xl:text-[27px]">{p.tagline}</p>
