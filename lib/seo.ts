@@ -6,7 +6,7 @@ const { profile } = site;
 export const PERSON = `${SITE_URL}/#person`;
 
 /** What shows under the title in search results. The name comes first, because that is what people search for. */
-export const description = `${profile.name} is a software developer and video editor in ${profile.city}, ${profile.country}. See projects, skills, experience, certificates and contact details.`;
+export const description = `${profile.name} is a full-stack developer and video editor in ${profile.city}, ${profile.country}. See projects, skills, experience, certificates and contact details.`;
 
 function person() {
   const school = site.education.find((e) => e.organization);

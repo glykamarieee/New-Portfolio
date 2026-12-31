@@ -4,7 +4,7 @@ export const profile: Profile = {
   name: "Glyka Marie Amahan",
   firstName: "Glyka",
   monogram: "GM",
-  role: "Software developer and video editor",
+  role: "Full-stack developer and video editor",
 
   // City level only. Never put a street address here.
   city: "Cebu",

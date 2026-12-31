@@ -2,7 +2,7 @@
 
 # Glyka Marie Amahan
 
-**Software developer and video editor**
+**Full-stack developer and video editor**
 
 A portfolio that works like a desktop. Open the windows, drag them around, ask the assistant a question.
 
