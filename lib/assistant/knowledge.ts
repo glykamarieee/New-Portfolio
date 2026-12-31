@@ -20,7 +20,6 @@ const gaps = [
   !site.edits.some((e) => e.src) && "finished video edits to watch",
   !site.books.some((b) => b.title) && "books",
   "prices and rates",
-  "phone number and home address",
   "age and family",
 ].filter(Boolean);
 
@@ -46,7 +45,7 @@ export const basics = [
   block("All skills, by type", byType(site.skills.filter((s) => s.name)).map((t) => `- ${t.category}: ${t.skills.map((s) => s.name).join(", ")}`)),
   block("All services", [site.services.filter((s) => s.name).map((s) => s.name).join(", ")]),
   block("Learning", site.learning.filter((l) => l.title).map((l) => `- ${l.title}${l.done ? `, finished ${month(l.done)}` : ", in progress"}`)),
-  block("What you do not know", [`${gaps.join(", ")}. Say so if asked.`]),
+  block("What you do not know", [`${gaps.join(", ")}. Say so if asked.`, "Kept private, so not shared here: phone number and home address."]),
 ]
   .filter(Boolean)
   .join("\n\n");
