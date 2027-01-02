@@ -20,7 +20,7 @@ export const certificates: Certificate[] = [
     id: "deans-list-2025-2026",
     mark: "Dean’s List",
     title: "Dean's Lister, 3rd year",
-    issuer: "University of Cebu Lapu-Lapu and Mandaue",
+    issuer: "University of Cebu - Lapu-Lapu and Mandaue",
     date: "2026",
     detail: "Second semester, S.Y. 2025–2026, BS Information Technology.",
     url: "",

@@ -29,8 +29,8 @@ export interface CalendarEvent {
   mark: string;
 }
 
-/** "BS Information Technology" is BSIT. */
-const initials = (text: string) => text.split(/\s+/).map((w) => (w === w.toUpperCase() ? w : w[0].toUpperCase())).join("").replace(/[^A-Z0-9]/g, "");
+/** "Bachelor of Science in Information Technology" is BSIT. */
+const initials = (text: string) => text.split(/\s+/).filter((w) => !/^(of|in|and|the)$/.test(w)).map((w) => (w === w.toUpperCase() ? w : w[0].toUpperCase())).join("").replace(/[^A-Z0-9]/g, "");
 
 export function eventsAt(now: Date): CalendarEvent[] {
   const long = (kind: Kind, list: typeof site.education | typeof site.experience) =>

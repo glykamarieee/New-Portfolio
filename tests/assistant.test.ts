@@ -124,7 +124,7 @@ test("without AI, questions still get an answer in sentences", () => {
     ["does glyka use rust?", /don't see \*\*rust\*\*/],
     ["Does Glyka know After Effects?", /learning right now/],
     ["what languages does glyka use?", /Kotlin/],
-    ["What did Glyka study?", /BS Information Technology/],
+    ["What did Glyka study?", /Bachelor of Science in Information Technology/],
     ["any awards?", /TOPCIT/],
     ["what experience does glyka have", /Media Officer/],
     ["Where is Glyka based?", /Cebu, Philippines/],

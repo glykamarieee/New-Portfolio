@@ -5,7 +5,7 @@ import type { Education, Experience } from "./types";
 
 export const experience: Experience[] = [
   {
-    organization: "CCS-CARES, University of Cebu Lapu-Lapu and Mandaue",
+    organization: "CCS-CARES, University of Cebu - Lapu-Lapu and Mandaue",
     role: "Media Officer and Graphic Designer",
     start: "2024-08",
     end: "2025-05",
@@ -29,8 +29,8 @@ export const experience: Experience[] = [
 
 export const education: Education[] = [
   {
-    organization: "University of Cebu Lapu-Lapu and Mandaue",
-    role: "BS Information Technology",
+    organization: "University of Cebu - Lapu-Lapu and Mandaue",
+    role: "Bachelor of Science in Information Technology",
     // The certificates place 3rd year in S.Y. 2025–2026, so first year was
     // 2023–2024. The earlier site said 2022: change this if that is right.
     start: "2023-08",
