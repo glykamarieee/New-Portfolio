@@ -2,7 +2,7 @@
 
 # Glyka Marie Amahan
 
-**Full-stack developer and video editor**
+**Software developer and video editor**
 
 A portfolio that works like a desktop. Open the windows, drag them around, ask the assistant a question.
 
@@ -18,7 +18,7 @@ A portfolio that works like a desktop. Open the windows, drag them around, ask t
 
 ### SafeTrack
 
-Child-safety tracking for families: live location, safe zones, SOS alerts, and a notice when something looks unusual. Capstone project, built in a team.
+Child-safety tracking for families: live location, safe zones, SOS alerts, and a machine learning model that flags unusual movement. Capstone project, built in a team.
 
 <p>
   <img src="public/media/projects/safetrack-home.webp" alt="SafeTrack home screen showing that a child is safe at school" width="190">
@@ -41,15 +41,15 @@ Kotlin, Jetpack Compose, Wear OS, Material 3, WorkManager, OkHttp, Supabase
 
 [Case study](https://glykamarie.com/?app=safari&project=safetrack-watch) | [Code](https://github.com/glykamarieee/SafeTrack-Wear-Os)
 
-### QueueAI (ongoing)
+### Ducq
 
-A queue management platform for clinics, schools and offices. People take a ticket on their phone, staff call the next one with a single button, and priority tickets can never hold back everyone else.
+A queue management platform for clinics, schools and offices. People take a ticket on their phone, staff call the next one with a single button, and priority tickets can never hold back everyone else. An AI assistant searches each organization's documents by meaning and shows its sources.
 
-<img src="public/media/projects/queueai-home.webp" alt="QueueAI home page: Take a number, wait where you like, beside an example ticket" width="600">
+<img src="public/media/projects/ducq-home.webp" alt="Ducq home page: Leave the line. Keep your place. Plush ducks wait in the water beside a phone with ticket B-042" width="600">
 
 Next.js, React, TypeScript, Tailwind CSS, Supabase, PostgreSQL, Vitest, Playwright
 
-[Case study](https://glykamarie.com/?app=safari&project=queueai) | [Live site](https://queueai-app.vercel.app) | [Code](https://github.com/glykamarieee/QueueAI)
+[Case study](https://glykamarie.com/?app=safari&project=queueai) | [Live site](https://ducq.vercel.app) | [Code](https://github.com/glykamarieee/QueueAI)
 
 ### NÚU Cafe
 

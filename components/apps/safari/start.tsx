@@ -29,7 +29,7 @@ const spots: Record<string, { left: number; up: number; width: number; layer: nu
 const voices: Record<string, string> = {
   safetrack: "font-jakarta font-extrabold tracking-[-0.06em]",
   "safetrack-watch": "font-jakarta font-extrabold tracking-[-0.06em]",
-  queueai: "font-overpass font-extrabold tracking-[-0.055em]",
+  queueai: "font-host font-extrabold tracking-[-0.055em]",
   nuu: "font-nuu",
   restocksense: "font-geist font-light tracking-[-0.07em]",
 };
@@ -234,9 +234,9 @@ function Closeups({ go }: { go: Go }) {
       ),
     },
     {
-      slug: "queueai", title: "Call the next ticket", says: "See who goes first, and why.", wide: false, dark: true, paint: "#1f3a5f",
+      slug: "queueai", title: "Call the next ticket", says: "See who goes first, and why.", wide: false, dark: true, paint: "#0859ac",
       art: (
-        <Crop src="/media/projects/queueai-home.webp" of={LAPTOP_SCREEN} box={[796, 142, 460, 362]} alt="" radius={10} sizes="300px" className="!absolute -right-[112px] top-[44%] w-[262px] -translate-y-1/2 rotate-[7deg] shadow-[0_20px_40px_-14px_rgb(0_0_0/.6)] transition-transform duration-500 ease-out-soft group-hover:-translate-x-4 group-hover:rotate-[3deg] @3xl:-right-[136px] @3xl:w-[300px]" />
+        <Crop src="/media/projects/ducq-home.webp" of={LAPTOP_SCREEN} box={[44, 500, 500, 393]} alt="" radius={10} sizes="300px" className="!absolute -right-[112px] top-[44%] w-[262px] -translate-y-1/2 rotate-[7deg] shadow-[0_20px_40px_-14px_rgb(0_0_0/.6)] transition-transform duration-500 ease-out-soft group-hover:-translate-x-4 group-hover:rotate-[3deg] @3xl:-right-[136px] @3xl:w-[300px]" />
       ),
     },
   ];

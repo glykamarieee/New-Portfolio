@@ -38,7 +38,7 @@ const ALSO: [RegExp, string][] = [
   [/\b(smart ?watch|watch app|wear ?os|the watch)\b/, "safetrack-watch"],
   [/\b(capstone|thesis|child safety|tracking app|safety app)\b/, "safetrack"],
   [/\b(soap|dispensers?)\b/, "restocksense"],
-  [/\b(queue ?ai|queue|queueing|queuing|ticketing)\b/, "queueai"],
+  [/\b(ducq|puddle|queue ?ai|queue|queueing|queuing|ticketing)\b/, "queueai"],
   [/\b(nuu|n[uú]+ cafe|cafe (website|site|project)|bamboo)\b/, "nuu"],
 ];
 

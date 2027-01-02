@@ -22,17 +22,25 @@ export const projects: Project[] = [
     problem:
       "A guardian needs to know three things quickly: where a child is, whether they are somewhere safe, and whether they need help.",
     outcome:
-      "One app for guardians, children and administrators, with live location, safe zones, SOS alerts and a notice when something looks unusual.",
+      "One app for guardians, children and administrators, with live location, safe zones, SOS alerts and a machine learning model that reports unusual movement.",
     flow: [
       { step: "A location arrives", detail: "From the child's smartwatch or phone." },
       { step: "Safe zones are checked", detail: "Arriving and leaving are recorded for each zone the guardian drew." },
-      { step: "Unusual movement is scored", detail: "A Python service compares the newest point with that child's own routine." },
+      { step: "Unusual movement is scored", detail: "A machine learning model checks the newest point for unusual speed, distance and time of day." },
       { step: "The guardian is told", detail: "A notification says what happened and where." },
     ],
     sections: [
       {
         heading: "Fewer false alarms",
         body: "Indoors, a watch without GPS can be 100 to 250 metres off. That was enough to tell a parent their child had left home while the child was sitting in it. The safe-zone check now waits until the child is outside by more than the reading's own margin of error.",
+      },
+      {
+        heading: "Machine learning for unusual movement",
+        body: "SafeTrack uses an Isolation Forest model, built with scikit-learn and served through FastAPI. It is trained on past location history and scores each new point by travel speed, distance and time of day. When one stands out, the guardian is told what was unusual.",
+      },
+      {
+        heading: "An SOS that does not go quiet",
+        body: "An alert nobody answers is sent again, then passed on to the secondary guardians and the administrators.",
       },
       {
         heading: "Tested where it counts",
@@ -94,14 +102,14 @@ export const projects: Project[] = [
   },
   {
     slug: "queueai",
-    title: "QueueAI",
+    title: "Ducq",
     year: "2026",
     role: "Design and development",
     tagline: "Take a number, then wait where you like",
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Vitest", "Playwright"],
     problem: "Waiting in line means standing in one place, with no idea how long it will take.",
     outcome:
-      "QueueAI gives each person a ticket on their phone and each counter one button. Clinics, schools and offices can all use it, and each one's data stays separate. This is an ongoing project, with a live version already online.",
+      "Ducq gives each person a ticket on their phone and each counter one button. Clinics, schools and offices can all use it, and each one's data stays separate. An AI assistant answers visitors' questions from the organization's own documents, and a live version is already online.",
     flow: [
       { step: "Join", detail: "Scan a code or pick a place. Walk-ins and appointments share one queue." },
       { step: "Wait", detail: "The ticket shows how many people are ahead and a range of minutes, so there is no need to stand by." },
@@ -114,22 +122,26 @@ export const projects: Project[] = [
         body: "Priority tickets go first, but after a set number in a row a regular ticket is always called. Nobody is held back all day.",
       },
       {
+        heading: "An AI assistant that shows its sources",
+        body: "Visitors can ask a question on a branch page. An open embedding model searches the organization's documents by meaning as well as by keyword, and every answer names the document it came from.",
+      },
+      {
         heading: "Try a change before making it",
         body: "The what-if simulator plays the queue forward 200 times with the counters and arrivals you choose. It shows the likely wait before anyone changes a schedule.",
       },
     ],
-    live: "https://queueai-app.vercel.app",
+    live: "https://ducq.vercel.app",
     code: "https://github.com/glykamarieee/QueueAI",
     video: "",
     images: [
-      { src: "/media/projects/queueai-home.webp", alt: "QueueAI home page: Take a number, wait where you like, beside an example ticket numbered B-042", caption: "The home page, with an example ticket", width: 1600, height: 1000 },
-      { src: "/media/projects/queueai-branch.webp", alt: "A branch page with two services, the people waiting for each, and a box to ask a question", caption: "A branch: join a queue or ask a question", width: 1600, height: 1000 },
-      { src: "/media/projects/queueai-explore.webp", alt: "A search page listing one open branch with four people waiting", caption: "Find a place and see its line", width: 1600, height: 1000 },
-      { src: "/media/projects/queueai-signup.webp", alt: "The sign-up form, shaped like a paper ticket", caption: "Sign up, on a ticket", width: 1600, height: 1000 },
-      { src: "/media/projects/queueai-phone.webp", alt: "The QueueAI home page on a phone, with the example ticket below", caption: "On a phone", width: 780, height: 1688 },
-      { src: "/media/projects/queueai-phone-branch.webp", alt: "A branch page on a phone with a Join queue button under each service", caption: "Join a queue from a phone", width: 780, height: 1688 },
+      { src: "/media/projects/ducq-home.webp", alt: "Ducq home page: Leave the line. Keep your place. Plush ducks wait in the water beside a phone with ticket B-042", caption: "The home page, where ducks wait in line", width: 1600, height: 1000 },
+      { src: "/media/projects/ducq-branch.webp", alt: "A branch page with two services, the people waiting for each, and a box to ask a question", caption: "A branch: join a queue or ask a question", width: 1600, height: 1000 },
+      { src: "/media/projects/ducq-explore.webp", alt: "A search page listing one open branch with four people waiting", caption: "Find a place and see its line", width: 1600, height: 1000 },
+      { src: "/media/projects/ducq-signup.webp", alt: "The sign-up form in white and pond blue", caption: "Sign up", width: 1600, height: 1000 },
+      { src: "/media/projects/ducq-phone.webp", alt: "The Ducq home page on a phone", caption: "On a phone", width: 780, height: 1688 },
+      { src: "/media/projects/ducq-phone-branch.webp", alt: "A branch page on a phone with a Join queue button under each service", caption: "Join a queue from a phone", width: 780, height: 1688 },
     ],
-    color: { base: "#1f3a5f", ink: "#ffffff" },
+    color: { base: "#0859ac", ink: "#ffffff" },
     emblem: "queueai",
   },
   {

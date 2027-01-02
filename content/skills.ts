@@ -50,7 +50,7 @@ const shelves: Shelf[] = [
         name: "Python",
         level: 3,
         projects: ["safetrack", "nuu"],
-        usedFor: "The SafeTrack service that learns a child's routine, and the script that builds NÚU Cafe's hall in Blender.",
+        usedFor: "The SafeTrack service that detects unusual movement, and the script that builds NÚU Cafe's hall in Blender.",
         file: { name: "python.py", language: "python", snippet: "distance.txt", source: from("SafeTrack", "ai-service/features/feature_engineering.py", "feature_engineering.py") },
       },
       { name: "Java", level: 3, file: { name: "java.java", language: "java" } },
@@ -261,7 +261,7 @@ const shelves: Shelf[] = [
     category: "Databases",
     group: "Databases",
     items: [
-      { name: "PostgreSQL", projects: ["safetrack", "queueai"], usedFor: "Where SafeTrack keeps families and alerts, and where QueueAI picks the next ticket." },
+      { name: "PostgreSQL", projects: ["safetrack", "queueai"], usedFor: "Where SafeTrack keeps families and alerts, and where Ducq picks the next ticket." },
       { name: "Supabase", projects: ["safetrack", "safetrack-watch", "restocksense", "queueai"], usedFor: "Accounts, live updates and storage on top of PostgreSQL." },
       { name: "MySQL", level: 3, file: { name: "mysql.sql", language: "sql" } },
       { name: "Cloud Firestore", usedFor: "Live queue data in QueueFree, a team project." },
@@ -343,10 +343,10 @@ const shelves: Shelf[] = [
       {
         name: "Anomaly detection",
         projects: ["safetrack"],
-        usedFor: "Spotting movement that does not fit a child's own routine, with an Isolation Forest.",
+        usedFor: "Spotting movement with unusual speed, distance or time of day, with an Isolation Forest.",
         file: { name: "isolation-forest.py", language: "python", snippet: "isolation-forest.txt", source: from("SafeTrack", "ai-service/detection/anomaly_detector.py") },
       },
-      { name: "Isolation Forest", projects: ["safetrack"], usedFor: "The model that learns a child's usual movement and spots what does not fit." },
+      { name: "Isolation Forest", projects: ["safetrack"], usedFor: "The model behind SafeTrack's alerts, trained on past location history." },
       { name: "Feature engineering", projects: ["safetrack"], usedFor: "Turning raw locations into distance, speed and time of day." },
       {
         name: "Model evaluation",
@@ -417,7 +417,7 @@ const shelves: Shelf[] = [
   {
     category: "Cloud and deployment",
     items: [
-      { name: "Vercel", projects: ["safetrack", "nuu", "restocksense", "queueai"], usedFor: "Hosts this site, NÚU Cafe, QueueAI, RestockSense and SafeTrack's web version." },
+      { name: "Vercel", projects: ["safetrack", "nuu", "restocksense", "queueai"], usedFor: "Hosts this site, NÚU Cafe, Ducq, RestockSense and SafeTrack's web version." },
       { name: "Render", projects: ["safetrack"], usedFor: "Hosts SafeTrack's AI service." },
       {
         name: "Docker",
@@ -444,8 +444,8 @@ const shelves: Shelf[] = [
         usedFor: "Checks SafeTrack's screens and rules.",
         file: { name: "jest.test.tsx", language: "tsx", snippet: "choose-child-test.txt", source: from("SafeTrack", "__tests__/dashboard/multi-child.test.tsx") },
       },
-      { name: "Vitest", projects: ["queueai"], usedFor: "Checks QueueAI's forecasts, simulator and reports." },
-      { name: "Playwright", projects: ["queueai"], usedFor: "Opens QueueAI in a real browser and walks through it as a visitor or as staff." },
+      { name: "Vitest", projects: ["queueai"], usedFor: "Checks Ducq's forecasts, simulator and reports." },
+      { name: "Playwright", projects: ["queueai"], usedFor: "Opens Ducq in a real browser and walks through it as a visitor or as staff." },
       { name: "React Native Testing Library", projects: ["safetrack"], usedFor: "Presses buttons and reads the screen the way a person would." },
       {
         name: "pytest",

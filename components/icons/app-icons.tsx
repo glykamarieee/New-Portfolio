@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { AppId } from "@/lib/apps";
-import { hasProjectIcon, ProjectIcon } from "./project-icon";
+import { hasProjectIcon, ProjectIcon, projectIcon } from "./project-icon";
 
 /**
  * The app icons, drawn for this site in the style of the current Mac icons:
@@ -518,7 +518,7 @@ const print = (name: string, [x, y, w, h]: number[], from: [left: number, top: n
 );
 
 const tileOf = (slug: string, x: number, y: number, size: number, turn: number) => (
-  <image href={picture(`/brand/projects/${slug}.webp`, 128)} x={x} y={y} width={size} height={size} transform={`rotate(${turn} ${x + size / 2} ${y + size})`} />
+  <image href={picture(projectIcon(slug), 128)} x={x} y={y} width={size} height={size} transform={`rotate(${turn} ${x + size / 2} ${y + size})`} />
 );
 
 /** What looks out of a folder: the project itself. */
@@ -548,8 +548,8 @@ const scenes: Record<string, { tint: keyof typeof tints; live?: boolean; load: R
     tint: "slate",
     load: (
       <>
-        {print("queueai-home", [38, 6, 52, 41], [796, 142, 460], 9)}
-        {handset("queueai-phone", 18, 3, -7)}
+        {print("ducq-home", [38, 6, 52, 41], [44, 496, 500], 9)}
+        {handset("ducq-phone", 18, 3, -7)}
       </>
     ),
   },

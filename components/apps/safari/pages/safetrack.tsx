@@ -37,6 +37,7 @@ type Alarm = "" | "active" | "acknowledged" | "cancelled";
 
 export function SafeTrackPage(props: PageProps) {
   const { project: p } = props;
+  const last = p.sections.length > 1 ? p.sections.at(-1) : undefined;
   return (
     <Sheet skin={safetrackSkin} label={p.title}>
       <Hero {...props} />
@@ -49,7 +50,8 @@ export function SafeTrackPage(props: PageProps) {
       )}
       <Screens {...props} />
       <Install project={p} />
-      {p.sections[1] && <Tests title={p.sections[1].heading} body={p.sections[1].body} />}
+      {p.sections.slice(1, -1).map((s) => <Chapter key={s.heading} title={s.heading} lead={s.body} wide />)}
+      {last && <Tests title={last.heading} body={last.body} />}
       <BuiltWith project={p} />
       <NextUp {...props} />
     </Sheet>

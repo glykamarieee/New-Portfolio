@@ -41,7 +41,7 @@ export const SCALE = { snap: 5, smoothing: 0.5 };
 export const steady = (before: number | null, grams: number) =>
   before === null || Math.abs(grams - before) > SCALE.snap ? grams : before + (grams - before) * SCALE.smoothing;
 
-/** QueueAI: supabase/migrations/0006_queue_engine.sql. After this many priority tickets in a row, a regular one goes. */
+/** Ducq: supabase/migrations/0006_queue_engine.sql. After this many priority tickets in a row, a regular one goes. */
 export const PRIORITY_RATIO = 2;
 export function nextTicket(waiting: { priority: boolean }[], streak: number, ratio = PRIORITY_RATIO): { at: number; streak: number } | null {
   const regular = waiting.findIndex((t) => !t.priority);

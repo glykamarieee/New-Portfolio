@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { FileArt } from "@/lib/files";
 import { AppIcon, FolderIcon, picture } from "../../icons/app-icons";
 import { Brand, BrandShape, hasBrand, isShape, isTile } from "../../icons/brand";
-import { hasProjectIcon } from "../../icons/project-icon";
+import { hasProjectIcon, projectIcon } from "../../icons/project-icon";
 import { SkillMark } from "../activity/marks";
 
 /** How everything in Finder looks: a file shows what is in it, not a stock icon. */
@@ -124,7 +124,7 @@ function Package({ project, size }: { project: string; size: number }) {
       <path d="M9 34h82v50a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5Z" fill="#cfa877" />
       <path d="M9 34h82v5H9Z" opacity=".1" />
       <path d="M41.5 34 43 15h14l1.5 19v13.5l-2.8-2-2.9 2-2.8-2-2.8 2-2.9-2-2.8 2Z" fill="#f6ead2" opacity=".86" />
-      {hasProjectIcon(project) && <image href={picture(`/brand/projects/${project}.webp`, 256)} x="31" y="46" width="38" height="38" style={{ filter: "drop-shadow(0 1px 1px rgb(60 36 8 / .45))" }} />}
+      {hasProjectIcon(project) && <image href={picture(projectIcon(project), 256)} x="31" y="46" width="38" height="38" style={{ filter: "drop-shadow(0 1px 1px rgb(60 36 8 / .45))" }} />}
       <path d="M9.6 34.5h80.8" stroke="#fff" strokeOpacity=".5" strokeWidth=".8" />
     </svg>
   );

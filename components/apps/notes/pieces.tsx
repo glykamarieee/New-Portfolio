@@ -64,7 +64,7 @@ interface Smart { find: string; project?: string; pass?: string }
 const SMART: Smart[] = [
   { find: "SafeTrack", project: "safetrack" },
   { find: "NÚU Cafe", project: "nuu" },
-  { find: "QueueAI", project: "queueai" },
+  { find: "Ducq", project: "queueai" },
   { find: "RestockSense", project: "restocksense" },
   { find: "third in a UI/UX Figma competition", pass: "uiux-figma-3rd-place" },
   { find: "TOPCIT exam at Level 2", pass: "topcit-level-2" },
