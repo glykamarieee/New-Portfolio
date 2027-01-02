@@ -2,9 +2,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
 import { profile } from "./content/profile";
+import { projects } from "./content/projects";
 import { resumeName } from "./lib/resume";
+import { contentPolicy, SAFETRACK_MAP, securityHeaders } from "./lib/security";
 
 const inPublic = (file: string) => existsSync(path.join(process.cwd(), "public", file));
+
+const live = projects.map((p) => p.live ?? "");
+const dev = process.env.NODE_ENV === "development";
 
 const config: NextConfig = {
   // Checked once, when the site starts or is built. These say that something
@@ -45,11 +50,11 @@ const config: NextConfig = {
     },
     {
       source: "/:path*",
-      headers: [
-        { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
-      ],
+      headers: securityHeaders(live, dev),
+    },
+    {
+      source: "/apps/safetrack/:path*",
+      headers: [{ key: "Content-Security-Policy", value: contentPolicy(live, dev, SAFETRACK_MAP) }],
     },
     {
       // Vercel names static files itself, and a header beats the name in a download link.

@@ -4,7 +4,7 @@ import { LIMITS, MODELS, readTurns, type Line, type Reason } from "@/lib/assista
 import { instructionsFor, rightNow } from "@/lib/assistant/prompt";
 import { firstToSpeak } from "@/lib/assistant/race";
 import { search } from "@/lib/assistant/search";
-import { limiter } from "@/lib/rate-limit";
+import { limiter, visitor } from "@/lib/rate-limit";
 
 export const maxDuration = 30;
 
@@ -151,8 +151,6 @@ function fromThisSite(request: Request): boolean {
     return false;
   }
 }
-
-const visitor = (request: Request) => request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 
 /** Reads at most 40 KB, whatever size the request claims to be. */
 async function readBody(request: Request): Promise<unknown> {

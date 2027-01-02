@@ -21,3 +21,6 @@ export function limiter(limits: { max: number; ms: number }[], room = 5000) {
     return 0;
   };
 }
+
+/** The visitor's address as the host reports it. Used for counting only, and never logged. */
+export const visitor = (request: Request) => request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
